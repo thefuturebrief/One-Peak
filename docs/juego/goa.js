@@ -225,7 +225,7 @@ const OBJETOS_GOA = () => [
   { scene: 'town', at: [84.2, 47], label: 'Mirar el Memorial', act: () => narr(['El mástil quemado de un barco, plantado en el suelo. De la verga cuelgan cintas de colores, y al pie arden velas.', 'En una tabla, con letra cuidada, cuarenta y tres nombres.']) },
   { scene: 'town', at: [104.6, 7.2], label: 'Leer el cartel', act: () => narr(['Hacia el este: «Villa Foosha». Hacia el norte: «Monte Colubo · Peligro: bandidos».', '(Más adelante habrá motivo para ir. Hoy, no.)']) },
   { scene: 'town', at: [35, 10.6], label: 'Llamar al palacio', act: () => bubble(P('guardia_3') || { x: 32.6 * T, y: 10.2 * T, scene: 'town' }, 'El palacio no recibe. Ni hoy ni nunca.', 2200) },
-  { scene: 'town', at: [94, 62.4], label: 'Mirar la grada', act: () => narr(barcoDe() ? [`La ${MODELOS[barcoDe().modelo].n}${barcoDe().nombre ? ', «' + barcoDe().nombre + '»' : ''}, en la grada. ${progresoBarco() >= 2 ? 'Terminada: palos, velas y jarcia.' : 'El casco ya está; mañana suben los palos y las velas.'}`]
+  { scene: 'town', at: [94, 62.4], label: 'Mirar la grada', act: () => narr(barcoDe() ? [`La ${MODELOS[barcoDe().modelo].n}${barcoDe().nombre ? ', «' + barcoDe().nombre + '»' : ''}, en la grada. ${progresoBarco() >= 2 ? 'Terminada: palos, velas y jarcia. Por la escala del costado se sube a bordo.' : 'El casco ya está; mañana suben los palos y las velas.'}`]
     : ['Una grada de madera que baja hasta el agua. Encima, las cuadernas de un barco a medio hacer, como las costillas de una ballena.']) },
 ];
 
@@ -277,7 +277,7 @@ function goaTick(now) { if (G.lapse) return;
   if (!F.goaTerminal && G.scene === 'town' && G.x > 71.2 * T && G.y > 38.6 * T && G.y < 41.6 * T) { G.x = 70.4 * T; const b = P('bram'); if (b) { b.dir = 'left'; bubble(b, pick(['Alto. Forasteros, no.', 'Ni un paso más. Hoy no.', 'Que no. Que te des la vuelta.']), 2000); } }
   // el compañero te sigue de escena en escena
   const c = F.stCompa && F.goaSigue !== false && P(F.stCompa);
-  if (c && !c.ocupado) seguirCompa(c); compaCitaTick();
+  if (c && !c.ocupado && !tripulacionBarco(performance.now())) seguirCompa(c); compaCitaTick();
   // a veces, dos vecinos se paran a charlar
   if (Math.random() < .08) charlaGoa(); }
 const CHARLAS = [['¿Te has enterado de lo del edicto?', 'Cinco días. Pobre gente.'], ['Dicen que el marqués da una fiesta.', 'El marqués siempre da una fiesta.'], ['¿Has visto el barco de la Marina?', '¿Qué barco? Yo no he visto nada.'], ['El pan ha subido otra vez.', 'Todo sube menos mi paga.'],

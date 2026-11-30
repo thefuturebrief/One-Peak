@@ -27,13 +27,13 @@ function construirBarco(id) {
   // casco y borda
   g.fillStyle = 'rgba(0,15,35,.35)'; poly(g, P.map(([x, y]) => [x + 6, y + 10])); g.fill();
   poly(g, P); g.fillStyle = O; g.fill(); g.lineWidth = 4; g.strokeStyle = O; g.stroke();
-  poly(g, P); g.fillStyle = M ? '#e8ecf2' : '#2c2c34'; g.fill();
+  poly(g, P); g.fillStyle = def.colorCasco || (M ? '#e8ecf2' : '#2c2c34'); g.fill();
   const inner = P.map(([x, y]) => [x + (x < W / 2 ? 7 : x > W / 2 ? -7 : 0), y + (y < H / 2 ? 7 : -7)]);
   g.save(); poly(g, inner); g.clip(); g.fillStyle = pat(g, R.planks); g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; for (let y = MARGEN * T; y < H; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   for (let k = 0; k < 160; k++) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(hash(k, 1, 71) * W | 0, (MARGEN * T + hash(k, 2, 71) * def.H * T) | 0, 1, 1); }
   const gr = g.createLinearGradient(0, MARGEN * T, 0, (MARGEN + def.H) * T); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
-  g.strokeStyle = M ? '#2f4f9a' : '#8a2a2a'; g.lineWidth = 2; poly(g, P.map(([x, y]) => [x + (x < W / 2 ? 3 : -3), y + (y < H / 2 ? 3 : -3)])); g.stroke();
+  g.strokeStyle = def.colorFranja || (M ? '#2f4f9a' : '#8a2a2a'); g.lineWidth = 2; poly(g, P.map(([x, y]) => [x + (x < W / 2 ? 3 : -3), y + (y < H / 2 ? 3 : -3)])); g.stroke();
   for (let i = 0; i < P.length; i++) { const [a, b] = [P[i], P[(i + 1) % P.length]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = 10; d < L - 6; d += 26) { const x = a[0] + (b[0] - a[0]) * d / L, y = a[1] + (b[1] - a[1]) * d / L; g.fillStyle = O; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = M ? '#ffffff' : '#4a4a56'; g.fillRect(x - 1, y - 1, 3, 3); } }
   // escotilla
   const [ex, ey] = def.escotilla.map(v => (v + MARGEN) * T); g.fillStyle = O; g.fillRect(ex - 16, ey - 16, 32, 32); g.fillStyle = '#4a3020'; g.fillRect(ex - 14, ey - 14, 28, 28); g.fillStyle = '#2a1a10'; for (let k = 0; k < 4; k++) g.fillRect(ex - 14, ey - 12 + k * 7, 28, 2); g.fillStyle = '#c8962e'; g.fillRect(ex - 3, ey + 9, 6, 4);
@@ -44,7 +44,7 @@ function construirBarco(id) {
   for (const mxT of def.mastiles) { const mx = (mxT + MARGEN) * T, my = (MARGEN + def.H / 2) * T + 4;
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(mx + 4, my + 4, 12, 6, 0, 0, 7); g.fill();
     items.push({ key: my, fn: gg => { gg.fillStyle = O; gg.fillRect(mx - 6, my - 190, 12, 192); gg.fillStyle = '#6a4228'; gg.fillRect(mx - 4, my - 190, 8, 190); gg.fillStyle = '#8a5a34'; gg.fillRect(mx - 4, my - 190, 2, 190);
-      for (const [yy, w] of [[my - 170, 120], [my - 100, 150]]) { gg.fillStyle = O; gg.fillRect(mx - w / 2, yy - 4, w, 8); gg.fillStyle = M ? '#f0f2f6' : def.estilo === 'corneja' ? '#3a3a42' : '#2a2428'; gg.beginPath(); gg.ellipse(mx, yy + 2, w / 2 - 4, 7, 0, 0, 7); gg.fill(); gg.strokeStyle = 'rgba(0,0,0,.35)'; gg.lineWidth = 1; for (let k = -2; k <= 2; k++) { gg.beginPath(); gg.moveTo(mx + k * w / 6, yy - 4); gg.lineTo(mx + k * w / 6 + 2, yy + 8); gg.stroke(); } }
+      for (const [yy, w] of [[my - 170, 120], [my - 100, 150]]) { gg.fillStyle = O; gg.fillRect(mx - w / 2, yy - 4, w, 8); gg.fillStyle = def.colorVela || (M ? '#f0f2f6' : def.estilo === 'corneja' ? '#3a3a42' : '#2a2428'); gg.beginPath(); gg.ellipse(mx, yy + 2, w / 2 - 4, 7, 0, 0, 7); gg.fill(); gg.strokeStyle = 'rgba(0,0,0,.35)'; gg.lineWidth = 1; for (let k = -2; k <= 2; k++) { gg.beginPath(); gg.moveTo(mx + k * w / 6, yy - 4); gg.lineTo(mx + k * w / 6 + 2, yy + 8); gg.stroke(); } }
       gg.fillStyle = O; gg.fillRect(mx - 14, my - 140, 28, 6); gg.fillStyle = '#ffd98a'; gg.fillRect(mx + 6, my - 60, 6, 8); } });
     blocks.push([mx - 9, my - 8, 18, 12]); fires.push({ x: mx + 9, y: my - 56, r: 90, kind: 'vela' }); }
   // cañones a lo largo de la borda (barco de la Marina)
@@ -94,7 +94,7 @@ function construirBarco(id) {
   return { scenes: [S0, ...B.scenes], entrance: S0, sceneOfPt: B.sceneOfPt, def };
 }
 // dibujo en el pueblo: el barco amarrado, solo cuando corresponde
-function barcosEnPueblo() { for (const [id, def] of Object.entries(BARCOS)) { if ((def.isla || 'kale') !== S.isla) continue; const [x, wl, L] = def.sprite, s = barcoSprite(def.estilo, x * T, wl * T, L * T); s.visible = def.visible; WORLD.sprites.push(s);
+function barcosEnPueblo() { for (const [id, def] of Object.entries(BARCOS)) { if ((def.isla || 'kale') !== S.isla || !def.sprite) continue; const [x, wl, L] = def.sprite, s = barcoSprite(def.estilo, x * T, wl * T, L * T); s.visible = def.visible; WORLD.sprites.push(s);
   const [px] = def.pasarela.map(v => v * T), a = def.tablon * T, b = wl * T - 56, top = Math.min(a, b) - 2, bot = Math.max(a, b) + 2, [c, g] = mkCanvas(18, bot - top); g.fillStyle = '#2a1a10'; g.fillRect(0, 0, 18, c.height); g.fillStyle = '#8a5a34'; g.fillRect(2, 0, 14, c.height); g.fillStyle = '#5a3a22'; for (let y = 4; y < c.height; y += 7) g.fillRect(2, y, 14, 1);
   WORLD.sprites.push({ canvas: c, x: px - 9, y: top, key: Math.max(top + 2, wl * T + 6), visible: () => def.visible() && (!def.plancha || def.plancha()) }); s.id = id; } }
 // pasarela más cercana (en el pueblo)
