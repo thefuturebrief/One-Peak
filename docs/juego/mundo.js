@@ -379,6 +379,9 @@ function sceneGroups(I) {
 const sceneName = (b, g) => b.n + ' · ' + [...new Set(g.map(r => r.n))].map((n, i) => i ? n[0].toLowerCase() + n.slice(1) : n).join(' y ');
 // tramos de un borde horizontal (y) entre x1 y x2 donde del otro lado no hay escena
 function runs(x1, x2, outside) { const out = []; let start = null; for (let x = x1; x <= x2 + 1e-6; x += .25) { const o = x < x2 - 1e-6 && outside(x + .125); if (o && start === null) start = x; if (!o && start !== null) { out.push([start, x]); start = null; } } if (start !== null) out.push([start, x2]); return out; } // el último tramo se cierra aunque el ancho no sea múltiplo de 0,25
+// ojo de buey: aro de latón y cristal redondo
+function ojoDeBuey(g, x, y) { g.fillStyle = '#140c08'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.fillStyle = '#b08a2a'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#e8c860'; g.beginPath(); g.arc(x - 2, y - 2, 11, 3.6, 5.2); g.lineTo(x, y); g.fill();
+  g.fillStyle = '#2a4a6a'; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill(); g.fillStyle = '#9fd0f0'; g.beginPath(); g.arc(x - 2, y - 2, 4, 0, 7); g.fill(); for (const a of [0, 1.57, 3.14, 4.71]) { g.fillStyle = '#6a4a14'; g.fillRect(x + Math.cos(a) * 9 - 1, y + Math.sin(a) * 9 - 1, 2, 2); } }
 function buildInteriors(b) {
   const I = b.int, groups = sceneGroups(I), scenes = groups.map((g, k) => ({ id: b.id + ':' + k, rooms: g, name: sceneName(b, g), bid: b.id }));
   const sceneOfPt = (x, y) => scenes.find(s => s.rooms.some(r => x >= r.x - 1e-6 && x <= r.x + r.w + 1e-6 && y >= r.y - 1e-6 && y <= r.y + r.h + 1e-6));
@@ -392,7 +395,7 @@ function buildInteriors(b) {
   }
   for (const s of scenes) for (const d of s.doors) if (d.twin) d.at = d.twin.s.doorArrival(d.twin.x, d.twin.y, d.twin.o, d.twin.len, d.twin.side);
   // una puerta al fondo que da a otro cuarto lleva una ventanita al lado: así se lee que detrás sigue la casa
-  for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin) continue;
+  if (!I.barco) for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin) continue;
     const dc = s.X(x + len / 2), wy = s.Y(y) - 2 * T + 8, libre = cx => cx - 18 > WALL && cx + 18 < s.w - WALL && !s.items.some(it => it.x < cx + 20 && it.x + it.img[3] > cx - 20 && it.y < wy + 46 && it.y + it.img[4] > wy)
       && !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - cx) < 40) && !s.doors.some(e => e !== d && e.args[4] === 'N' && Math.abs(s.X(e.args[0] + e.args[3] / 2) - cx) < 44);
     const cx = [dc + len * T / 2 + 26, dc - len * T / 2 - 26].find(libre); if (cx) put(s.canvas.getContext('2d'), R.winTall, cx - 16, wy); }
@@ -411,7 +414,8 @@ function buildScene(b, sc, all) {
   if (I.redondo) { g.save(); g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.ellipse(W / 2, (H + 2 * T) / 2, W / 2 - 2, (H - 2 * T) / 2, 0, 0, 7); g.rect(0, 0, W, 2 * T + 8); g.fill(); g.restore(); }
   // caras de pared en cada borde superior
   for (const [ly, x1, x2] of lines) { const top = Y(ly) - 2 * T, x = X(x1), w = (x2 - x1) * T;
-    g.fillStyle = pat(g, R.wallUp); g.fillRect(x, top, w, T); g.fillStyle = pat(g, R.wainscot); g.fillRect(x, top + T, w, T);
+    if (I.barco) { g.fillStyle = pat(g, R.planks); g.fillRect(x, top, w, 2 * T); g.fillStyle = 'rgba(30,16,8,.45)'; g.fillRect(x, top, w, 2 * T); for (let yy = top + 7; yy < top + 2 * T; yy += 8) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, yy, w, 1); } for (let xx = x + 30; xx < x + w; xx += 64) { g.fillStyle = '#2a1a10'; g.fillRect(xx, top, 6, 2 * T); g.fillStyle = '#4a2c18'; g.fillRect(xx + 1, top, 2, 2 * T); } } // bajo cubierta: tablas y cuadernas
+    else { g.fillStyle = pat(g, R.wallUp); g.fillRect(x, top, w, T); g.fillStyle = pat(g, R.wainscot); g.fillRect(x, top + T, w, T); }
     g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, top + 2 * T, w, 5); g.fillStyle = '#24160f'; g.fillRect(x - 4, top - 6, w + 8, 7); g.fillStyle = '#4e3424'; g.fillRect(x - 4, top - 6, w + 8, 2);
     blocks.push([x, top - 8, w, 2 * T + 2]); }
   // bordes de los costados y de abajo: muro visto desde arriba
@@ -423,7 +427,7 @@ function buildScene(b, sc, all) {
   // ventanas que dan afuera desde esta escena
   for (const [x, y, o, len, dir] of I.ventanas) {
     if (o === 'h') { const cxp = x + len / 2; if (inS(cxp, y + .1) && lines.some(l => near0(l[0], y) && l[1] <= cxp && l[2] >= cxp)) { const cx = X(cxp), wy = Y(y) - 2 * T + 8;
-        if (len > 1.6) { put(g, R.winTall, cx - 32, wy); put(g, R.winTall, cx, wy); } else put(g, R.winTall, cx - 16, wy); lights.push({ dir, x: cx, y: wy + 22, w: len * T, wall: 'N' }); }
+        if (I.barco) ojoDeBuey(g, cx, wy + 18); else if (len > 1.6) { put(g, R.winTall, cx - 32, wy); put(g, R.winTall, cx, wy); } else put(g, R.winTall, cx - 16, wy); lights.push({ dir, x: cx, y: wy + 22, w: len * T, wall: 'N' }); }
       else if (inS(cxp, y - .1)) { const x0 = X(x), yy = Y(y); g.fillStyle = '#9fd0f0'; g.fillRect(x0, yy + 2, len * T, 5); g.fillStyle = '#e8f6ff'; g.fillRect(x0, yy + 2, len * T, 1); lights.push({ dir, x: x0 + len * T / 2, y: yy, w: len * T, wall: 'S' }); } }
     else { const cyp = y + len / 2, left = inS(x + .1, cyp), right = inS(x - .1, cyp); if (!left && !right) continue; const px = left ? X(x) - WALL : X(x), y0 = Y(y), hh = Y(y + len) - Y(y);
       g.fillStyle = '#9fd0f0'; g.fillRect(px + 2, y0, WALL - 4, hh); g.fillStyle = '#e8f6ff'; g.fillRect(left ? px + WALL - 4 : px + 2, y0, 2, hh); lights.push({ dir, x: left ? X(x) : X(x), y: y0 + hh / 2, w: hh, wall: left ? 'O' : 'E' }); } }

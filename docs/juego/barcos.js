@@ -22,6 +22,7 @@ const MARGEN = 2; // casillas de mar alrededor del casco en la escena de cubiert
 function casco(def) { const x0 = MARGEN * T, x1 = (MARGEN + def.L) * T, y0 = MARGEN * T, y1 = (MARGEN + def.H) * T, ym = (y0 + y1) / 2;
   return [[x0 + .7 * T, y0], [x1 - 2.6 * T, y0], [x1 - .8 * T, ym - .9 * T], [x1, ym], [x1 - .8 * T, ym + .9 * T], [x1 - 2.6 * T, y1], [x0 + .7 * T, y1], [x0, y1 - .9 * T], [x0, y0 + .9 * T]]; }
 function construirBarco(id) {
+  if (BARCOS[id].construir) return BARCOS[id].construir(id, BARCOS[id]);
   const def = BARCOS[id], W = (def.L + 2 * MARGEN) * T, H = (def.H + 2 * MARGEN + 1) * T, [c, g] = mkCanvas(W, H), O = '#1a1210', P = casco(def), M = def.estilo === 'marina';
   const items = [], blocks = [], fires = [], doors = [], dentroP = P.map(([x, y]) => [x + (x < W / 2 ? 9 : -9), y + (y < H / 2 ? 9 : -9)]);
   // casco y borda

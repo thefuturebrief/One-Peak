@@ -479,7 +479,7 @@ function draw(now) {
   const toScr = (x, y) => [(x - cam[0]) * G.scale, (y - cam[1]) * G.scale + parseFloat(cv.style.top)];
   G.bubbles = G.bubbles.filter(b => { if (now > b.until || b.npc.scene !== G.scene) { b.el.remove(); return false; } const [x, y] = toScr(b.npc.x, b.npc.y - 58); b.el.style.left = x + 'px'; b.el.style.top = y + 'px'; return true; });
   const ov = document.getElementById('overlays'); let pr = ov.querySelector('.prompt'); const t = !G.talking && !G.paused && nearest();
-  if (t) { if (!pr) { pr = document.createElement('div'); pr.className = 'prompt'; ov.appendChild(pr); } const lbl = t.type === 'npc' ? 'Hablar' : t.type === 'obj' ? t.o.label : t.type === 'barco' ? 'Subir a ' + t.def.n : t.type === 'idoor' ? (t.d.salida ? (t.d.etiqueta || 'Bajar al muelle') : t.d.to === 'town' ? 'Salir' : t.d.to.endsWith(':cubierta') ? 'Subir a cubierta' : 'Abrir') : 'Entrar'; pr.innerHTML = `<kbd>E</kbd>${lbl}`;
+  if (t) { if (!pr) { pr = document.createElement('div'); pr.className = 'prompt'; ov.appendChild(pr); } const lbl = t.type === 'npc' ? 'Hablar' : t.type === 'obj' ? t.o.label : t.type === 'barco' ? 'Subir a ' + t.def.n : t.type === 'idoor' ? (t.d.salida ? (t.d.etiqueta || 'Bajar al muelle') : t.d.to === 'town' ? 'Salir' : t.d.to.endsWith(':cubierta') ? 'Subir a cubierta' : t.d.etiqueta || (t.d.to.startsWith('propio:') ? 'Ir a: ' + interior(t.d.to).rooms.map(r => r.n).join(', ') : 'Abrir')) : 'Entrar'; pr.innerHTML = `<kbd>E</kbd>${lbl}`;
     const [px, py] = t.type === 'npc' ? [t.n.x, t.n.y - 62] : t.type === 'obj' ? [t.x, t.y - 26] : t.type === 'door' ? [t.s.door[0], t.s.door[1] - 56] : t.type === 'barco' ? [t.def.pasarela[0] * T, t.def.pasarela[1] * T - 44] : [G.x, G.y - 62]; const [sx, sy] = toScr(px, py); pr.style.left = sx + 'px'; pr.style.top = sy + 'px'; } else if (pr) pr.remove();
   drawBrujula(now); const pb = document.querySelector('.purse span'); if (pb && pb.textContent != berries()) pb.textContent = berries().toLocaleString('es-ES');
   const dia = 'Día ' + (Math.floor(G.minutes / 1440) + 1), de = document.getElementById('day'); if (de.textContent !== dia) de.textContent = dia;
@@ -605,7 +605,8 @@ function drawInterior(g, I, cam, VW, VH, chars, now, h) {
   for (const c of chars) list.push({ key: c.y, draw: (g, [cx, cy]) => drawActor(g, c, cx, cy, now) });
   drawSorted(g, list, cam);
   const night = isNight(h), day = !night;
-  g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? 'rgb(96,92,128)' : 'rgb(208,198,192)'; g.fillRect(0, 0, VW, VH);
+  if (I.mar) { const [r, gg, b, a] = ambient(h); if (a > 0) { g.fillStyle = `rgba(${r | 0},${gg | 0},${b | 0},${a})`; g.fillRect(0, 0, VW, VH); } } // la cubierta está al aire libre: la luz es la de la calle
+  else { g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? 'rgb(96,92,128)' : 'rgb(208,198,192)'; g.fillRect(0, 0, VW, VH); }
   g.globalCompositeOperation = 'screen';
   for (const L of I.lights) {
     if (L.wall === 'N') { if (day) { const gr = g.createRadialGradient(L.x - cx, L.y - cy, 0, L.x - cx, L.y - cy, 60); gr.addColorStop(0, 'rgba(220,235,255,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(L.x - cx - 60, L.y - cy - 60, 120, 120); } continue; }
