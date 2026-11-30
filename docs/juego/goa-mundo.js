@@ -233,4 +233,4 @@ function goaLuces(g, [cx, cy], now, VW, VH) { const h = hourNow(), t = now / 100
   const enTerminal = Math.max(0, Math.min(1, ((cx + VW / 2) / T - 66) / 8)), enAlta = Math.max(0, Math.min(1, (26 - (cy + VH / 2) / T) / 6)) * (1 - enTerminal);
   if (enTerminal > 0) { g.fillStyle = `rgba(150,90,40,${.1 * enTerminal})`; g.fillRect(0, 0, VW, VH); }
   if (enAlta > 0) { g.fillStyle = `rgba(150,180,230,${.08 * enAlta})`; g.fillRect(0, 0, VW, VH); }
-  if (!(typeof S !== 'undefined' && S.efectos === 'bajos')) { const vg = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .45, VW / 2, VH / 2, Math.max(VW, VH) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,4,.32)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); } }
+  if (!(typeof PREFS !== 'undefined' && PREFS.visual === 'bajos')) { const vg = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .45, VW / 2, VH / 2, Math.max(VW, VH) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,4,.32)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); } }

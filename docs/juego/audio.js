@@ -1,6 +1,6 @@
 // Sonido generado en el navegador, sin archivos: ambiente (mar, viento, grillos, crujidos), efectos y temas cortos.
 // Arranca con el primer clic o tecla (los navegadores no dejan sonar antes). Música y efectos se apagan por separado.
-const PREFS = (() => { try { return { musica: true, efectos: true, rapido: false, ...JSON.parse(localStorage.getItem('onepeak-prefs') || '{}') }; } catch (e) { return { musica: true, efectos: true, rapido: false }; } })();
+const PREFS = (() => { try { return { musica: true, efectos: true, rapido: false, visual: 'altos', ...JSON.parse(localStorage.getItem('onepeak-prefs') || '{}') }; } catch (e) { return { musica: true, efectos: true, rapido: false, visual: 'altos' }; } })();
 const guardarPrefs = () => { try { localStorage.setItem('onepeak-prefs', JSON.stringify(PREFS)); } catch (e) {} aplicarPrefs(); };
 const AU = { ctx: null };
 function audioInit() {

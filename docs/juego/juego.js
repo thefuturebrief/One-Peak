@@ -86,8 +86,8 @@ function menu() {
   const items = [...root.querySelectorAll('.mi:not(:disabled)')]; items.forEach(b => b.onclick = () => ({ new: create, cont: continuar, esc: escenasMenu, opt: options, cred: credits })[b.dataset.a]());
   keys(e => { const i = items.indexOf(document.activeElement); if (e.key === 'ArrowDown') { items[(i + 1) % items.length].focus(); e.preventDefault(); } if (e.key === 'ArrowUp') { items[(i - 1 + items.length) % items.length].focus(); e.preventDefault(); } });
 }
-function options() { show(`<div class="col"><div class="kick">Opciones</div><div class="glass" style="padding:8px 22px"><div class="tog">Música<button class="sw" type="button" aria-pressed="true" aria-label="Música"></button></div><div class="tog">Efectos de sonido<button class="sw" type="button" aria-pressed="true" aria-label="Efectos"></button></div><div class="tog" style="border:0">Textos rápidos<button class="sw" type="button" aria-pressed="false" aria-label="Textos rápidos"></button></div></div><div class="row"><button class="btn ghost" type="button" id="back">Volver</button></div></div>`);
-  root.querySelectorAll('.sw').forEach((s, i) => { const k = ['musica', 'efectos', 'rapido'][i]; s.setAttribute('aria-pressed', PREFS[k]); s.onclick = () => { PREFS[k] = !PREFS[k]; s.setAttribute('aria-pressed', PREFS[k]); guardarPrefs(); sfx('ui'); }; }); document.getElementById('back').onclick = menu; keys(e => { if (e.key === 'Escape') menu(); }); }
+function options() { show(`<div class="col"><div class="kick">Opciones</div><div class="glass" style="padding:8px 22px"><div class="tog">Música<button class="sw" type="button" aria-pressed="true" aria-label="Música"></button></div><div class="tog">Efectos de sonido<button class="sw" type="button" aria-pressed="true" aria-label="Efectos"></button></div><div class="tog">Textos rápidos<button class="sw" type="button" aria-pressed="false" aria-label="Textos rápidos"></button></div><div class="tog" style="border:0">Efectos visuales<div class="seg" role="radiogroup" aria-label="Efectos visuales">${[['altos', 'Altos'], ['normales', 'Normales'], ['bajos', 'Bajos']].map(([v, n]) => `<button type="button" role="radio" data-vis="${v}" class="${PREFS.visual === v ? 'on' : ''}" aria-checked="${PREFS.visual === v}">${n}</button>`).join('')}</div></div></div><p class="nota" style="margin:10px 4px 0">Altos: brillo de luces, color según la hora y viñeta (WebGL). Bajos: sin polvo, niebla ni viñeta, para equipos lentos.</p><div class="row"><button class="btn ghost" type="button" id="back">Volver</button></div></div>`);
+  root.querySelectorAll('.sw').forEach((s, i) => { const k = ['musica', 'efectos', 'rapido'][i]; s.setAttribute('aria-pressed', PREFS[k]); s.onclick = () => { PREFS[k] = !PREFS[k]; s.setAttribute('aria-pressed', PREFS[k]); guardarPrefs(); sfx('ui'); }; }); root.querySelectorAll('[data-vis]').forEach(b => b.onclick = () => { PREFS.visual = b.dataset.vis; guardarPrefs(); sfx('ui'); options(); }); document.getElementById('back').onclick = menu; keys(e => { if (e.key === 'Escape') menu(); }); }
 function credits() { show(`<div class="col"><div class="kick">Créditos</div><h2 class="t">One Peak</h2><div class="glass credits" style="padding:20px 22px">
   <p style="margin-top:0"><b>Personajes y escenarios:</b> piezas del Liberated Pixel Cup (LPC), bajo licencias ${CREDITOS.licencias.join(', ')}.</p>
   <p><b>Personajes:</b> ${CREDITOS.personajes.join(', ')}.</p><p><b>Escenarios:</b> ${CREDITOS.escenarios.join(', ')}.</p>
@@ -465,7 +465,7 @@ function loop(now) {
   }
   stepWalkers(dt); moverCamara(now); if (G.cam) pasos(now, G.cam); cv.style.transform = F.navegando && G.scene !== 'town' ? `scale(1.04) rotate(${(Math.sin(now / 1300) * .7).toFixed(3)}deg) translateY(${(Math.sin(now / 900) * 2).toFixed(1)}px)` : '';
   if (G.zoomT && Math.abs(G.zoomT - G.zoom) > .002) { G.zoom += (G.zoomT - G.zoom) * Math.min(1, dt * 12); fitGame(); }
-  draw(now); dibujarMinimapa(now); if (!cv.hidden) requestAnimationFrame(loop);
+  draw(now); fxPintar(now); dibujarMinimapa(now); if (!cv.hidden) requestAnimationFrame(loop); else fxPintar(now);
 }
 function draw(now) {
   const VW = G.VW, VH = G.VH, inside = G.scene !== 'town', I = inside && interior(G.scene), SW = inside ? I.w : WORLD.w, SH = inside ? I.h : WORLD.h;
@@ -527,7 +527,7 @@ function pisada(x, y, corre, now) { const t = sueloEn(x, y), n = corre ? 2 : 1; 
     PISADAS.push({ t, x: x + s * (2 + Math.random() * 4), y: y - 1, vx: s * (6 + Math.random() * 10) * (corre ? 1.5 : 1), vy: t === 'pasto' ? -(18 + Math.random() * 16) : -(2 + Math.random() * 4), t0: now, vida: t === 'pasto' ? 360 : t === 'tierra' ? (corre ? 560 : 440) : 300, r: corre ? 1.4 : 1 }); }
   if (PISADAS.length > 240) PISADAS.splice(0, PISADAS.length - 240); }
 // marca la pisada cuando el pie apoya (cuadros 2 y 6 del paso LPC), solo a quien se ve
-function pasos(now, cam) { if (G.scene !== 'town' || S.efectos === 'bajos') { PISADAS.length = 0; return; } const [cx, cy] = cam, ve = o => o.x > cx - 40 && o.x < cx + G.VW + 40 && o.y > cy - 40 && o.y < cy + G.VH + 60;
+function pasos(now, cam) { if (G.scene !== 'town' || PREFS.visual === 'bajos') { PISADAS.length = 0; return; } const [cx, cy] = cam, ve = o => o.x > cx - 40 && o.x < cx + G.VW + 40 && o.y > cy - 40 && o.y < cy + G.VH + 60;
   const marca = (o, f, corre) => { if (o._pf !== f && (f === 2 || f === 6)) pisada(o.x, o.y, corre, now); o._pf = f; };
   if (G.moving && !G.oculto) marca(G, 1 + Math.floor(G.walk) % 8, G.corre); else G._pf = 0;
   for (const n of PEOPLE) if (n.scene === 'town' && (n.paso || n.route) && ve(n)) marca(n, n.frame | 0, false); }
