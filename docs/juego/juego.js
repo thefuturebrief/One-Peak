@@ -311,7 +311,7 @@ function enter(scene, [x, y], dir) { G.scene = scene; G.x = x; G.y = y; G.dir = 
 let OBJS = [];
 function startGame(rest) {
   attract.on = false; keyHandler = null; show(''); app.classList.add('playing'); cv.hidden = false; document.getElementById('hud').hidden = false; fitGame();
-  poblar();
+  poblar(); montarMinimapa();
   if (matchMedia('(pointer:coarse)').matches) document.getElementById('pad').hidden = false;
   else { const tip = document.createElement('div'); tip.className = 'tip glass'; tip.innerHTML = CONTROLES.slice(0, 5).map(([k, v]) => `<span><kbd>${k}</kbd>${v}</span>`).join(''); document.getElementById('overlays').appendChild(tip); setTimeout(() => tip.classList.add('out'), 9000); setTimeout(() => tip.remove(), 9800); }
   G.listo = false; const [sc, at] = place('casa', [8.6, 4.2]); enter(sc, at, 'down'); G.paused = false; G.minutes = 8 * 60;
@@ -392,7 +392,8 @@ function interact() {
   if (G.talking) { if (G.talking.typing || !document.querySelector('.dlg .ch')) advance(); return; }
   if (G.paused) return; const t = nearest(); if (!t) return;
   if (t.type === 'npc') talkTo(t.n);
-  else if (t.type === 'obj' && t.o.act) t.o.act();
+  if (t.type === 'obj' && t.o.label) F['visto ' + t.o.label] = true; // el minimapa deja de marcarlo
+  if (t.type === 'obj' && t.o.act) t.o.act();
   else if (t.type === 'obj' && t.o.cartel) { verCartel(t.o.cartel); t.o.learn && learn(t.o.learn); }
   else if (t.type === 'obj') say({ name: '', sprite: 'grumete' }, { lines: [t.o.text], learn: t.o.learn ? [t.o.learn] : [] });
   else if (t.type === 'barco') subirA(t.id);
@@ -418,12 +419,13 @@ document.addEventListener('keydown', e => { if (cv.hidden) return; const k = e.k
   if (k === 'j' && !G.talking && !G.paused) openDiary();
   if ((k === 'i' || k === 'tab') && !G.talking && !G.paused) { e.preventDefault(); openPanel('bolsa'); }
   if (k === 'k' && !G.talking && !G.paused) openPanel('cuerpo');
-  if (k === 'c' && !G.talking) toggleBrujula(); });
+  if (k === 'c' && !G.talking) toggleBrujula();
+  if (k === 'm' && !G.talking) { MINI.on = !MINI.on; } });
 document.addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { G.keys = {}; });
 document.getElementById('openBag').onclick = () => !G.talking && !G.paused && openPanel(document.getElementById('openBag').classList.contains('new-d') && !document.getElementById('openBag').classList.contains('new') ? 'diario' : 'bolsa');
 document.getElementById('compBtn').onclick = () => toggleBrujula();
-const CONTROLES = [['WASD / flechas', 'Caminar'], ['Mayús', 'Correr'], ['E · Espacio', 'Hablar, abrir, mirar'], ['I', 'Bolsa'], ['K', 'Cuerpo'], ['J', 'Diario'], ['C', 'Brújula (cuando la tengas)'], ['Rueda · + −', 'Acercar y alejar'], ['Esc', 'Pausa']];
+const CONTROLES = [['WASD / flechas', 'Caminar'], ['Mayús', 'Correr'], ['E · Espacio', 'Hablar, abrir, mirar'], ['I', 'Bolsa'], ['K', 'Cuerpo'], ['J', 'Diario'], ['C', 'Brújula (cuando la tengas)'], ['M', 'Mapa (clic para agrandar)'], ['Rueda · + −', 'Acercar y alejar'], ['Esc', 'Pausa']];
 function openPause() { G.paused = true; G.keys = {}; const ov = document.getElementById('overlays'), el = document.createElement('div'); el.className = 'pausa glass'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pausa');
   el.innerHTML = `<div class="kick">Pausa</div><dl>${CONTROLES.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="pb"><button class="btn" type="button" data-a="c">Continuar</button><button class="btn ghost" type="button" data-a="g">Guardar</button><button class="btn ghost" type="button" data-a="m">Salir al menú</button></div><small>${sePuedeGuardar() ? 'La partida también se guarda sola cada vez que cambias de lugar.' : 'Ahora no se puede guardar: pasa algo en la plaza. Al salir, vuelves al último guardado.'}</small>`;
   ov.appendChild(el); el.querySelector('[data-a="c"]').onclick = closePause; el.querySelector('[data-a="m"]').onclick = () => location.reload(); el.querySelector('[data-a="g"]').onclick = () => { if (guardar(true)) closePause(); }; el.querySelector('button').focus(); }
@@ -463,7 +465,7 @@ function loop(now) {
   }
   stepWalkers(dt); moverCamara(now); if (G.cam) pasos(now, G.cam); cv.style.transform = F.navegando && G.scene !== 'town' ? `scale(1.04) rotate(${(Math.sin(now / 1300) * .7).toFixed(3)}deg) translateY(${(Math.sin(now / 900) * 2).toFixed(1)}px)` : '';
   if (G.zoomT && Math.abs(G.zoomT - G.zoom) > .002) { G.zoom += (G.zoomT - G.zoom) * Math.min(1, dt * 12); fitGame(); }
-  draw(now); if (!cv.hidden) requestAnimationFrame(loop);
+  draw(now); dibujarMinimapa(now); if (!cv.hidden) requestAnimationFrame(loop);
 }
 function draw(now) {
   const VW = G.VW, VH = G.VH, inside = G.scene !== 'town', I = inside && interior(G.scene), SW = inside ? I.w : WORLD.w, SH = inside ? I.h : WORLD.h;

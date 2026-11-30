@@ -76,6 +76,12 @@ input.name:focus{border-color:var(--gold)}
 #hud > *{pointer-events:auto}
 .clock{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));padding:8px 14px;display:flex;flex-direction:column;line-height:1.1}
 .clock b{font-size:17px;font-weight:800}.clock span{font-size:13px;color:var(--gold2);font-weight:600}
+.mini{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(max(14px,env(safe-area-inset-top,0px)) + 52px);padding:6px;border-radius:16px;cursor:zoom-in;transition:width .2s}
+.mini canvas{display:block;width:200px;height:auto;border-radius:11px}.mini.grande{cursor:zoom-out}.mini.grande canvas{width:min(460px,70vw)}
+.mini .ley{display:none;gap:12px;flex-wrap:wrap;padding:8px 6px 2px;font-size:12px;color:var(--dim)}.mini.grande .ley{display:flex}
+.mini .ley span{display:flex;align-items:center;gap:5px}.mini .ley i{font-style:normal;font-weight:900;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.mini .ley .m{background:#f2c14e;color:#2a1206}.mini .ley .a{background:#fffaf0;color:#2a3a6a}.mini .ley .q{background:#6fa8dc;color:#fff}.mini .ley .c{background:#5ad0c0;width:10px;height:10px}
+@media (max-width:640px){.mini canvas{width:130px}}
 .purse{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
 .purse i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cc,#f0c450 45%,#b07a1e 80%);display:block}
 .place{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);padding:6px 14px;transition:opacity .6s}
@@ -338,6 +344,7 @@ input.name:focus{border-color:var(--gold)}
 <script src="personaje.js"></script>
 <script src="armas.js"></script>
 <script src="bolsa.js"></script>
+<script src="minimapa.js"></script>
 <script src="economia.js"></script>
 <script src="barcos.js"></script>
 <script src="guardado.js"></script>

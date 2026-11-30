@@ -183,9 +183,37 @@ function compaGoa() { const id = F.stCompa, c = COMPA[id];
     niklas: { ciudad: ['La Guardia Real no es la Marina, pero se mueve igual. Dos en la puerta, uno de ronda, uno que mira desde la muralla.'], terminal: ['Aquí la gente se defiende sola. Me cae bien.'], alta: ['Guardias con alabarda. Más para lucir que para pelear.'] } }[id];
   return { id, scene: 'town', at: [36, 68.2], sprite: SPRITE_COMPA[id], dir: 'up', name: c.nc, quieto: true, barks: { dia: [], tarde: [], noche: [] },
     greet: () => { const zona = G.x > 70 * T ? 'terminal' : G.y < 24 * T ? 'alta' : 'ciudad'; return pick(DICE[zona]); },
-    topics: [{ id: 'espera', need: () => F.goaSigue !== false, ask: 'Espérame aquí.', a: () => (F.goaSigue = false, P(id).quieto = true, ['Vale. Aquí estaré. No tardes.']) },
-      { id: 'vamos', need: () => F.goaSigue === false, ask: 'Vámonos.', a: () => (F.goaSigue = true, ['¡Por fin!']) },
+    topics: [{ id: 'espera', need: () => F.goaSigue !== false && !F.goaCita, ask: 'Espérame aquí.', a: () => (F.goaSigue = false, P(id).quieto = true, ['Vale. Aquí estaré. No tardes.']) },
+      { id: 'vamos', need: () => F.goaSigue === false, ask: 'Vámonos.', a: () => (F.goaSigue = true, F.goaCita = '', ['¡Por fin!']) },
+      { id: 'separa', need: () => F.goaSigue !== false && !F.goaCita && G.scene === 'town' && !F.goaPista, ask: 'Separémonos un rato: cubrimos más ciudad.', a: () => compaSepara(id) },
+      { id: 'pista', need: () => F.goaCita === 'llego', ask: '¿Te has enterado de algo?', a: () => compaPista(id) },
+      { id: 'compra', need: () => G.scene !== 'town' && COMPRA_COMPA[id] && !F['compra ' + id + ' ' + G.scene.split(':')[0]], ask: '¿Y tú no quieres nada de aquí?', a: () => compaMira(id) },
       { id: 'plan', once: true, ask: '¿Qué hacemos ahora?', a: () => [F.goaSelMedusa ? 'Ya tenemos barco, o casi. Ahora hay que conseguir que no echen a esa gente antes de que lo terminen.' : 'Lo que dijo la Medusa: encontrar a Ama Sel, en la Terminal Gris. Al otro lado del barranco, por el puente.'] }] }; }
+
+// ---------- el compañero no es una sombra: a veces se va por su cuenta y te espera en un sitio ----------
+const CITAS = { rufo: ['mercado', 31, 49.6, 'en el mercado, junto al puesto de especias', 'Me paseo por el mercado. Donde se cocina, se habla.'],
+  nerea: ['muelle', 37.5, 70.6, 'en el muelle, donde atracó la Tortuga', 'Me voy al puerto. Los barcos cuentan más que la gente, si sabes mirarlos.'],
+  niklas: ['puerta', 30.2, 26.4, 'en la plaza de la Puerta Real', 'Voy a mirar a la Guardia un rato. Turnos, rondas, quién duerme y quién no.'] };
+const PISTAS = { rufo: ['La cocinera del marqués ha encargado veinte cajas de vino de las islas del sur. Para la fiesta del cuarto día.', 'Veinte cajas. Esa fiesta no es para cuatro nobles: viene gente de fuera. Gente con dinero.'],
+  nerea: ['Hay un barco negro fondeado detrás del cabo. Sin bandera. Entra de noche, sale antes del alba.', 'Nadie en el puerto lo nombra. Y cuando pregunto, cambian de tema.'],
+  niklas: ['La Guardia cambia el turno de la Puerta Real a medianoche. Durante un rato, solo queda uno.', 'Y ese uno se duerme. Lo he visto con mis propios ojos.'] };
+function compaSepara(id) { const [, x, y, donde, que] = CITAS[id], c = P(id); F.goaSigue = false; F.goaCita = 'va'; F.goaCitaHora = Math.round(G.minutes);
+  later(400, () => { if (!c) return; emote(c, '!', 900); c.quieto = true; const lejos = [c.x + (c.x > G.x ? 160 : -160), c.y]; c.goal = { x: lejos[0], y: lejos[1], speed: 110, done: n => { n.scene = 'none'; } }; });
+  learn(['goa', 'Nos separamos', `${COMPA[id].n} se fue por su cuenta. Me espera ${donde}.`]); return [que, `Nos vemos ${donde}. No te metas en líos sin mí.`]; }
+function compaPista(id) { F.goaCita = ''; F.goaPista = true; F.goaSigue = true; learn(['goa', 'Lo que averiguó ' + COMPA[id].n, PISTAS[id].join(' ')]); return [...PISTAS[id], 'Bueno. ¿Seguimos juntos?']; }
+// cuando ya pasó un rato, aparece en su sitio; si llegas y no lo ves, es que todavía no ha vuelto
+function compaCitaTick() { if (F.goaCita !== 'va') return; const id = F.stCompa, c = P(id); if (!c || G.minutes - (F.goaCitaHora || 0) < 45) return; const [, x, y] = CITAS[id];
+  if (G.scene === 'town' && Math.hypot(G.x - x * T, G.y - y * T) < 260) return; // no aparece delante de tus narices
+  Object.assign(c, { scene: 'town', x: x * T, y: y * T, goal: null, dir: 'down', quieto: true }); F.goaCita = 'llego'; }
+// en las tiendas: le preguntas, mira, encuentra algo que le va y se lo lleva (con su propio dinero)
+const COMPRA_COMPA = { rufo: { armeria_goa: ['Un cuchillo de carnicero, de acero bueno. Para la cocina...', '...y para lo que surja.'], mercado: ['Pimienta negra de las islas del sur. Esto no se encuentra en Kalé ni a tiros.'], panaderia_goa: ['Levadura madre. Con esto, el pan del barco va a ser otra cosa.'] },
+  nerea: { cartografa: ['Una carta de las corrientes del cabo. El viejo Tadeo habría matado por ella.'], veleria: ['Un rollo de cabo encerado. Nunca sobra.'], armeria_goa: ['Nada de hierro para mí. Bueno... este puñal pequeño. Por si acaso.'] },
+  niklas: { armeria_goa: ['Una piedra de afilar. La lanza de mi padre se lo merece.'], herreria: ['Una punta de repuesto. Si se mella la buena, al menos tengo esta.'], botica: ['Vendas. Muchas vendas. Con vosotros, las voy a necesitar.'] } };
+function compaMira(id) { const tienda = G.scene.split(':')[0], c = P(id), L = (COMPRA_COMPA[id] || {})[tienda]; F['compra ' + id + ' ' + tienda] = true;
+  if (!L) return [pick(['Aquí no hay nada para mí. Mira tú tranquilo.', 'No, gracias. Ya llevo lo que necesito.'])];
+  c.ocupado = true; const I = interior(G.scene), lado = c.x < I.w / 2 ? .22 : .78; let tx = I.w * lado, ty = c.y; for (let k = 0; k < 20 && blocked(tx, ty); k++) ty += 8;
+  later(300, () => { c.goal = { x: tx, y: ty, speed: 80, done: n => { n.dir = 'up'; emote(n, '…', 1400); later(1500, () => { emote(n, '!', 900); bubble(n, L[0], 2600); later(2700, () => { if (L[1]) bubble(n, L[1], 2000); n.ocupado = false; }); }); } }; });
+  return ['A ver, a ver...', '(Se pone a mirar.)']; }
 
 // ---------- cosas que se miran y se tocan ----------
 const OBJETOS_GOA = () => [
@@ -249,7 +277,7 @@ function goaTick(now) { if (G.lapse) return;
   if (!F.goaTerminal && G.scene === 'town' && G.x > 71.2 * T && G.y > 38.6 * T && G.y < 41.6 * T) { G.x = 70.4 * T; const b = P('bram'); if (b) { b.dir = 'left'; bubble(b, pick(['Alto. Forasteros, no.', 'Ni un paso más. Hoy no.', 'Que no. Que te des la vuelta.']), 2000); } }
   // el compañero te sigue de escena en escena
   const c = F.stCompa && F.goaSigue !== false && P(F.stCompa);
-  seguirCompa(c);
+  if (c && !c.ocupado) seguirCompa(c); compaCitaTick();
   // a veces, dos vecinos se paran a charlar
   if (Math.random() < .08) charlaGoa(); }
 const CHARLAS = [['¿Te has enterado de lo del edicto?', 'Cinco días. Pobre gente.'], ['Dicen que el marqués da una fiesta.', 'El marqués siempre da una fiesta.'], ['¿Has visto el barco de la Marina?', '¿Qué barco? Yo no he visto nada.'], ['El pan ha subido otra vez.', 'Todo sube menos mi paga.'],
