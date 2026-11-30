@@ -489,9 +489,13 @@ function emote(o, s, ms = 1500) { o.emo = { s, t0: performance.now(), ms }; }
 function actor(o, id, f, now, w) { const p = poseOf(o, now); return { id, x: o.x + (o.dx || 0), y: o.y, dir: o.dir, f: p ? p[1] : f, a: p ? p[0] : 'walk', w: w || (o.arma && arma(o.arma)), o }; }
 function drawActor(g, c, cx, cy, now) { const x = c.x - cx, y = c.y - cy, tumbado = c.a === 'hurt' && c.f >= 4;
   shade(g, x, y, tumbado ? 16 : 11);
-  if (c.w) drawArma(g, c.w, x, y, c.dir, c.a, c.f, true);
+  // tú llevas lo tuyo colgado (cinto y espalda) y solo desenvainas para pelear
+  const yo = c.o === G && !tumbado, enMano = !yo || (c.a !== 'walk' && c.a !== 'hurt'), fuera = enMano && c.w ? c.w.id : null;
+  if (yo) drawEquipo(g, x, y, c.dir, true, fuera);
+  if (c.w && enMano) drawArma(g, c.w, x, y, c.dir, c.a, c.f, true);
   drawLPC(g, c.id, x, y, c.dir, c.f, 1, c.a);
-  if (c.w) drawArma(g, c.w, x, y, c.dir, c.a, c.f, false);
+  if (yo) drawEquipo(g, x, y, c.dir, false, fuera);
+  if (c.w && enMano) drawArma(g, c.w, x, y, c.dir, c.a, c.f, false);
   const E = c.o && c.o.emo; if (E) { const t = now - E.t0; if (t > E.ms) c.o.emo = null; else drawEmote(g, E.s, x, y - (tumbado ? 30 : 62), t); } }
 // globito de píxel con un signo: ! ? … !! zzz o gota
 function drawEmote(g, s, x, y, t) { const k = Math.min(1, t / 120), bob = Math.round(Math.sin(t / 140)), w = s === '…' || s === 'zzz' ? 17 : 13, h = 13, X = Math.round(x - w / 2), Y = Math.round(y - h * k + bob);
@@ -550,6 +554,7 @@ function drawTown(g, cam, VW, VH, chars, now, h) {
     for (const s of WORLD.doors) for (const [x, y, w, hh] of s.wins) if (x > cx - 60 && x < cx + VW + 60 && y > cy - 60 && y < cy + VH + 60) { g.fillStyle = 'rgba(255,200,110,.55)'; g.fillRect(x - cx, y - cy, w, hh); glow(x - cx + w / 2, y - cy + hh, 50, 'rgba(255,170,80,.25)'); }
     for (const [x, y] of WORLD.lamps) glow(x - cx, y - cy - 50, 90, 'rgba(255,200,110,.35)');
     for (const s of WORLD.doors) if (s.lantern) glow(s.lantern[0] - cx, s.lantern[1] - cy, 160 + Math.sin(now / 300) * 10, 'rgba(255,230,150,.45)');
+    if (llevaFarol() && !G.oculto) glow(G.x - cx, G.y - cy - 18, 150 + Math.sin(now / 210) * 6, 'rgba(255,214,140,.5)'); // tu farol
     g.globalCompositeOperation = 'source-over'; }
 }
 // sol que entra por una ventana según hacia dónde mira y la hora
@@ -569,6 +574,7 @@ function drawInterior(g, I, cam, VW, VH, chars, now, h) {
     if (L.wall === 'E' || L.wall === 'O') { const sg = L.wall === 'E' ? -1 : 1, x0 = L.x - cx, y0 = L.y - cy; pts = [[x0, y0 - L.w / 2], [x0, y0 + L.w / 2], [x0 + sg * len, y0 + L.w / 2 + len * .35], [x0 + sg * len, y0 - L.w / 2 + len * .35]]; gr = g.createLinearGradient(x0, 0, x0 + sg * len, 0); }
     else { const x0 = L.x - cx, y0 = L.y - cy, sk = (12 - h) * 10; pts = [[x0 - L.w / 2, y0], [x0 + L.w / 2, y0], [x0 + L.w / 2 + sk, y0 - len], [x0 - L.w / 2 + sk, y0 - len]]; gr = g.createLinearGradient(0, y0, 0, y0 - len); }
     gr.addColorStop(0, `rgba(255,232,180,${al})`); gr.addColorStop(1, 'rgba(255,232,180,0)'); g.fillStyle = gr; poly(g, pts); g.fill(); }
+  if (llevaFarol() && !G.oculto) { const x = G.x - cx, y = G.y - cy - 18, gr = g.createRadialGradient(x, y, 0, x, y, 130); gr.addColorStop(0, `rgba(255,214,140,${night ? .55 : .15})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 130, y - 130, 260, 260); }
   for (const f of I.fires) { const fl = f.kind === 'fuego' ? 1 + Math.sin(now / 90) * .05 + Math.sin(now / 37) * .04 : 1, r = f.r * fl, x = f.x - cx, y = f.y - cy, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, f.kind === 'fuego' ? `rgba(255,140,50,${night ? .7 : .4})` : `rgba(255,200,120,${night ? .55 : .2})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   g.globalCompositeOperation = 'source-over';
   for (const f of I.fires) if (f.kind === 'fuego' && f.flame !== false) { const k = Math.floor(now / 110); g.fillStyle = 'rgba(255,220,120,.6)'; for (let i = 0; i < 3; i++) if (hash(k, i, 7) < .5) g.fillRect(Math.round(f.x - cx - 8 + hash(k, i, 8) * 16), Math.round(f.y - cy - 4 - hash(k, i, 9) * 8), 2, 2); }

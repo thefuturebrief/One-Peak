@@ -36,6 +36,7 @@ const ARMAS = [
   ['viento_sur', 'Viento Sur', 'espada_corta', 'waza', 'acero', null, 'Espada de oficial retirado. Bien equilibrada, mejor cuidada.'],
   ['lenadora', 'Leñadora', 'hacha', 'waza', 'acero', null, 'Empezó cortando troncos en un astillero y acabó cortando otras cosas.'],
   ['aguja', 'Aguja de Plata', 'estoque', 'waza', 'plata', null, 'Fina como un hilo. Se dobla y no se rompe.'],
+  ['garza', 'Garza', 'lanza', 'waza', 'acero', null, 'Lanza de punta larga y asta de fresno. Un pescador de Goa la usaba para los tiburones del cabo.'],
   ['escama', 'Escama', 'daga', 'waza', 'verdemar', null, 'Daga corta de hoja verdosa. Cabe en una bota.'],
   ['astillero', 'Martillo de Astillero', 'martillo', 'waza', 'acero', null, 'Clavaba quillas. Ahora rompe cascos.'],
   ['colmillo_negro', 'Colmillo Negro', 'guadana', 'ryo', 'negra', null, 'La guadaña de «Garra» Dorne. La hoja es curva como un garfio y está mellada en tres sitios.'],
@@ -126,39 +127,134 @@ function drawFuego(g, a, x, y, dir, anim, f, tras) {
   g.restore();
 }
 
-// ---------- icono (bolsa, avisos) ----------
-// dibujado en 32x32 y escalado sin suavizar. Las espadas salen de unos pocos números: largo, ancho, curva y guarda.
-const FORMA_ESPADA = { daga: [11, 3, 0, 'cruz'], espada_corta: [15, 3, 0, 'cruz'], sable: [17, 2.6, .35, 'cazoleta'], mandoble: [22, 4, 0, 'cruz'], mandoble_fino: [21, 2.4, 0, 'cruz'], cimitarra: [16, 3.6, .6, 'cruz'], katana: [19, 2, .22, 'tsuba'], estoque: [21, 1.4, 0, 'taza'] };
-function iconoArma(a, px = 64) {
-  const [c, g] = mkCanvas(32, 32), H = HOJA[a.hoja || 'acero'], O = '#1a1210', wood = ['#3a2414', '#6a4228', '#9a6a3e'], t = a.tipo;
-  if (a.aura) { const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16); gr.addColorStop(0, a.aura + 'aa'); gr.addColorStop(1, a.aura + '00'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
-  const line = (pts, w, col, cap = 'square') => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = cap; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
-  const palo = (a0, a1, w = 2) => { line([a0, a1], w + 2, O); line([a0, a1], w, wood[2]); };
-  const metal = (path, fill = H[2]) => { g.fillStyle = O; path(1.2); g.fill(); g.fillStyle = fill; path(0); g.fill(); };
-  if (FORMA_ESPADA[t]) { const [L, W, cur, guard] = FORMA_ESPADA[t], bx = 10, by = 22, ex = bx + L * .72, ey = by - L * .72, cx = (bx + ex) / 2 - cur * 6, cy = (by + ey) / 2 - cur * 6;
-    line([[4, 28], [bx - 1, by + 1]], 5, O); line([[4, 28], [bx - 1, by + 1]], 3, t === 'katana' ? '#2a2a3a' : wood[1]); if (t === 'katana') for (const k of [.3, .65]) { g.fillStyle = '#d8d0c0'; g.fillRect(4 + (bx - 5) * k, 28 - (28 - by - 1) * k - 1, 2, 2); }
-    g.lineCap = 'round'; g.strokeStyle = O; g.lineWidth = W + 2; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(cx, cy, ex, ey); g.stroke(); g.strokeStyle = H[2]; g.lineWidth = W; g.stroke(); g.strokeStyle = H[3]; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, by - 1); g.quadraticCurveTo(cx - .6, cy - .6, ex - .5, ey - .5); g.stroke();
-    if (guard === 'cruz') { line([[bx - 4, by - 4], [bx + 3, by + 3]], 4, O); line([[bx - 4, by - 4], [bx + 3, by + 3]], 2, '#c8a040'); }
-    if (guard === 'tsuba') { g.fillStyle = O; g.beginPath(); g.ellipse(bx, by, 3.5, 2.2, -.8, 0, 7); g.fill(); g.fillStyle = '#c8a040'; g.beginPath(); g.ellipse(bx, by, 2.6, 1.4, -.8, 0, 7); g.fill(); }
-    if (guard === 'cazoleta' || guard === 'taza') { g.strokeStyle = O; g.lineWidth = 3; g.beginPath(); g.arc(bx - 1, by + 1, guard === 'taza' ? 4 : 3, 0, 7); g.stroke(); g.strokeStyle = '#c8a040'; g.lineWidth = 1.5; g.stroke(); }
-    g.fillStyle = '#c8a040'; g.fillRect(3, 27, 3, 3); }
-  else if (t === 'hacha' || t === 'hacha_guerra') { palo([5, 29], [21, 9], 2); const d = t === 'hacha_guerra';
-    metal(o => { g.beginPath(); g.moveTo(18 - o, 7 - o); g.quadraticCurveTo(29 + o, 6, 28 + o, 18 + o); g.lineTo(20, 13); g.closePath(); if (d) { g.moveTo(17 + o, 9); g.quadraticCurveTo(6 - o, 6, 8 - o, 18 + o); g.lineTo(15, 13); g.closePath(); } }); g.fillStyle = H[3]; g.fillRect(25, 10, 1, 5); }
-  else if (t === 'martillo' || t === 'maza' || t === 'pico' || t === 'garrote' || t === 'mangual') { if (t === 'garrote') { line([[5, 29], [23, 9]], 7, O, 'round'); line([[5, 29], [23, 9]], 5, wood[1], 'round'); line([[14, 19], [24, 8]], 7, O, 'round'); line([[14, 19], [24, 8]], 5, wood[2], 'round'); }
-    else if (t === 'mangual') { palo([4, 29], [13, 18]); g.strokeStyle = '#6a6878'; g.lineWidth = 1; for (let k = 0; k < 4; k++) g.strokeRect(13 + k * 2.5, 15 - k * 2.5, 2, 2); g.fillStyle = O; g.beginPath(); g.arc(24, 8, 5.5, 0, 7); g.fill(); g.fillStyle = H[1]; g.beginPath(); g.arc(24, 8, 4, 0, 7); g.fill(); g.fillStyle = H[0]; for (const [dx, dy] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) g.fillRect(24 + dx - 1, 8 + dy - 1, 2, 2); }
-    else { palo([5, 29], [19, 13]); if (t === 'martillo') metal(o => { g.beginPath(); g.rect(14 - o, 4 - o, 14 + 2 * o, 8 + 2 * o); }); else if (t === 'pico') { line([[11, 6], [20, 9], [29, 6]], 5, O, 'round'); line([[11, 6], [20, 9], [29, 6]], 3, H[2], 'round'); } else { metal(o => { g.beginPath(); g.arc(22, 10, 6.5 + o, 0, 7); }); g.fillStyle = H[0]; for (const [dx, dy] of [[-7, 0], [7, 0], [0, -7], [0, 7]]) g.fillRect(22 + dx - 1, 10 + dy - 1, 3, 3); }
-      if (t === 'martillo') { g.fillStyle = H[3]; g.fillRect(15, 5, 12, 1); } } }
-  else if (['lanza', 'lanza_larga', 'lanza_dragon', 'tridente', 'alabarda', 'guadana', 'baston'].includes(t)) { palo([3, 30], [24, 9], t === 'baston' ? 2.5 : 2);
-    if (t === 'tridente') { for (const [a0, a1] of [[[24, 9], [29, 3]], [[22, 7], [25, 1]], [[26, 11], [31, 7]]]) { line([a0, a1], 4, O); line([a0, a1], 2, H[2]); } }
-    else if (t === 'guadana') { g.lineCap = 'round'; g.strokeStyle = O; g.lineWidth = 4.5; g.beginPath(); g.moveTo(24, 9); g.quadraticCurveTo(14, 1, 4, 6); g.stroke(); g.strokeStyle = H[2]; g.lineWidth = 2.5; g.stroke(); }
-    else if (t === 'alabarda') { metal(o => { g.beginPath(); g.moveTo(19 - o, 9); g.quadraticCurveTo(19, 18 + o, 27 + o, 15 + o); g.lineTo(23, 11); g.closePath(); }); metal(o => { g.beginPath(); g.moveTo(30 + o, 2 - o); g.lineTo(21 - o, 8); g.lineTo(25, 12 + o); g.closePath(); }); }
-    else if (t !== 'baston') metal(o => { g.beginPath(); g.moveTo(30 + o, 2 - o); g.lineTo(20 - o, 8); g.lineTo(24, 13 + o); g.closePath(); }, t === 'lanza_dragon' ? '#c8402e' : H[2]); }
-  else if (t === 'arco' || t === 'ballesta') { if (t === 'arco') { g.strokeStyle = O; g.lineWidth = 4; g.beginPath(); g.arc(4, 28, 22, -1.45, -.12); g.stroke(); g.strokeStyle = wood[2]; g.lineWidth = 2; g.stroke(); line([[6, 6], [26, 25]], 1, '#e8e2d0'); line([[9, 24], [27, 6]], 3, O); line([[9, 24], [27, 6]], 1.5, wood[1]); g.fillStyle = H[2]; g.fillRect(25, 5, 3, 3); }
-    else { palo([6, 26], [24, 8], 3); g.strokeStyle = O; g.lineWidth = 4; g.beginPath(); g.moveTo(11, 5); g.quadraticCurveTo(20, 9, 26, 19); g.stroke(); g.strokeStyle = H[1]; g.lineWidth = 2; g.stroke(); line([[11, 5], [26, 19]], 1, '#e8e2d0'); } }
-  else if (t === 'tirachinas') { line([[13, 30], [15, 18]], 4, O); line([[13, 30], [15, 18]], 2, wood[2]); line([[15, 18], [10, 8]], 4, O); line([[15, 18], [10, 8]], 2, wood[2]); line([[15, 18], [22, 9]], 4, O); line([[15, 18], [22, 9]], 2, wood[2]); line([[10, 8], [16, 14], [22, 9]], 1.2, '#7a4a2a'); }
-  else if (t === 'bumeran') { g.lineCap = 'round'; for (const [w, col] of [[6, O], [4, wood[2]]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(5, 24); g.quadraticCurveTo(10, 8, 16, 9); g.quadraticCurveTo(22, 8, 28, 24); g.stroke(); } }
-  else if (t === 'latigo') { line([[4, 29], [9, 23]], 5, O); line([[4, 29], [9, 23]], 3, wood[1]); g.strokeStyle = O; g.lineWidth = 2.5; g.beginPath(); g.moveTo(9, 23); g.bezierCurveTo(30, 18, 2, 6, 27, 4); g.stroke(); g.strokeStyle = '#7a4a2a'; g.lineWidth = 1.2; g.stroke(); }
-  else if (t === 'pistola' || t === 'mosquete') { const L = t === 'mosquete' ? 26 : 16, x0 = t === 'mosquete' ? 3 : 8; g.fillStyle = O; g.fillRect(x0 + 6, 11, L - 4, 5); g.fillStyle = H[2]; g.fillRect(x0 + 7, 12, L - 6, 2); g.fillStyle = H[3]; g.fillRect(x0 + 7, 12, L - 6, 1);
-    g.fillStyle = O; g.beginPath(); g.moveTo(x0 + 9, 15); g.lineTo(x0 + 2, 25); g.lineTo(x0 + 7, 26); g.lineTo(x0 + 13, 16); g.fill(); g.fillStyle = wood[2]; g.beginPath(); g.moveTo(x0 + 9, 16); g.lineTo(x0 + 3.5, 24); g.lineTo(x0 + 6.5, 24.5); g.lineTo(x0 + 11.5, 16); g.fill(); g.fillStyle = '#c8a040'; g.fillRect(x0 + 8, 9, 2, 3); }
-  const [o, og] = mkCanvas(px, px); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, px, px); return o;
+// ---------- icono (bolsa, tienda, avisos) ----------
+// Pixel art de 32 x 32: cada pieza se traza en vector, se pasa a píxeles enteros (sin medios tonos) y al final se contornea.
+// Casi todas se diseñan de pie (punta arriba, centro en 0,0, de -20 a 20) y se giran 45° para que apunten arriba a la derecha.
+// espadas: largo de hoja, ancho, curva, guarda, largo del puño
+const FORMA_ESPADA = { daga: [12, 3, 0, 'cruz', 4], espada_corta: [17, 3, 0, 'cruz', 5], sable: [20, 2.6, .5, 'cazoleta', 5], mandoble: [24, 4, 0, 'cruz', 7], mandoble_fino: [24, 2.6, 0, 'cruz', 7],
+  cimitarra: [18, 3.4, .9, 'cruz', 5], katana: [22, 2.2, .35, 'tsuba', 7], estoque: [24, 1.4, 0, 'taza', 5] };
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+// pintaArma: la misma pieza para el icono (icono: true, cabe en 32 x 32) o para llevarla encima (ángulo y escala libres; funda: envainada).
+// Devuelve el lienzo recortado y el punto de enganche (la guarda en las espadas; el centro, o «ancla», en lo demás).
+function pintaArma(a, { ang = Math.PI / 4, k: k0 = 1, funda = false, icono = false, ancla = [0, 0] } = {}) {
+  const N = 32, W2 = 64, [lc, lg] = mkCanvas(W2, W2), H = HOJA[a.hoja || 'acero'], O = '#140c08', M = ['#3a2414', '#6a4228', '#9a6a3e', '#c8965a'], Au = ['#6a4a14', '#b08a2a', '#e8c860'], t = a.tipo;
+  let k = k0, work = new ImageData(W2, W2), anc = ancla;
+  // pinta una pieza: fn traza con fill/stroke en blanco; lo que cubre más de la mitad del píxel queda del color dado
+  const capa = (col, fn, rot = true) => { lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, W2, W2); lg.translate(W2 / 2, W2 / 2); lg.scale(k, k); if (rot) lg.rotate(ang); else lg.translate(-16, -16);
+    lg.fillStyle = lg.strokeStyle = '#fff'; lg.lineCap = 'round'; lg.lineJoin = 'round'; fn(lg); const s = lg.getImageData(0, 0, W2, W2).data, d = work.data, [r, gg, b] = hexRGB(col);
+    for (let i = 0; i < s.length; i += 4) if (s[i + 3] >= 128) { d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255; } };
+  const caja = () => { let x0 = W2, y0 = W2, x1 = -1, y1 = -1; for (let y = 0; y < W2; y++) for (let x = 0; x < W2; x++) if (work.data[(y * W2 + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0, y0, x1 - x0 + 1, y1 - y0 + 1]; };
+  const dibuja = () => {
+  const R = (x, y, w, h) => q => q.fillRect(x, y, w, h), P = pts => q => { q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.fill(); },
+    Ln = (pts, w) => q => { q.lineWidth = w; q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.stroke(); }, C = (x, y, r) => q => { q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
+  const asta = (y0, y1, w = 2.4) => { capa(M[1], R(-w / 2, y1, w, y0 - y1)); capa(M[2], R(-w / 2, y1, w / 2, y0 - y1)); };
+  if (FORMA_ESPADA[t]) { const [Lb, W, cur, guard, gl] = FORMA_ESPADA[t], tot = Lb + gl + 4, y0 = tot / 2, gy = y0 - 2 - gl - 1, n = 16;
+    const eje = s => [cur * 9 * s * s, gy - 1 - s * Lb], ancho = s => (t === 'cimitarra' ? W * (1 + .5 * Math.min(1, s / .75)) : W) * (s < .8 ? 1 : (1 - s) / .2);
+    anc = [0, gy]; const izq = [], der = []; for (let k = 0; k <= n; k++) { const s = k / n, [x, y] = eje(s), w = ancho(s) / 2; izq.push([x - w, y]); der.unshift([x + w, y]); }
+    if (funda) { const fw = s => Math.max(W, 2.4) / 2 + .6 - (s > .9 ? (s - .9) * 6 : 0), fi = [], fd = []; for (let k = 0; k <= n; k++) { const s = k / n, [x, y] = eje(s); fi.push([x - fw(s), y]); fd.unshift([x + fw(s), y]); }
+      const cue = t === 'katana' ? ['#14141c', '#2e2e3c'] : ['#3a2214', '#6a4228']; capa(cue[0], P([...fi, ...fd])); capa(cue[1], Ln(fi.slice(1, n - 1).map(([x, y]) => [x + .8, y]), 1));
+      capa(Au[1], P([...fi.slice(0, 2), ...fd.slice(-2)])); capa(Au[1], P([...fi.slice(n - 2), ...fd.slice(0, 2)])); }
+    else { capa(H[1], P([...izq, ...der])); capa(H[2], P([...izq, ...der.map(([x, y], i) => [x - Math.max(0, ancho(1 - i / n) * .45), y])])); // filo claro del lado de fuera
+    capa(H[3], Ln(izq.slice(1, n - 1).map(([x, y]) => [x + .6, y]), 1));
+    if (W >= 3 && !cur) capa(H[1], Ln([[0, gy - 2], [0, gy - 1 - Lb * .6]], 1)); } // acanaladura
+    capa(t === 'katana' ? '#2a2a3a' : M[1], R(-1.3, gy + 1, 2.6, gl + .5)); if (t === 'katana') for (let k = 0; k < gl; k += 2) capa('#d8d0c0', R(-.5, gy + 1.5 + k, 1, 1));
+    if (guard === 'cruz') { const G = W / 2 + 3; capa(Au[1], R(-G, gy - .5, 2 * G, 2)); capa(Au[2], R(-G, gy - .5, 2 * G, 1)); }
+    if (guard === 'tsuba') { capa(Au[0], q => { q.beginPath(); q.ellipse(0, gy + .5, 3.4, 1.4, 0, 0, 7); q.fill(); }); capa(Au[1], R(-2.4, gy, 4.8, 1)); }
+    if (guard === 'cazoleta') { capa(Au[1], R(-3, gy - .5, 6, 2)); capa(Au[1], q => { q.lineWidth = 1.2; q.beginPath(); q.moveTo(3, gy + .5); q.quadraticCurveTo(5, y0 - 2, .5, y0 - 1); q.stroke(); }); }
+    if (guard === 'taza') { capa(Au[1], C(0, gy + 1, 3.2)); capa(Au[2], C(-.6, gy + .4, 1.4)); capa(Au[1], R(-4.5, gy - .5, 9, 1.2)); }
+    capa(Au[1], C(0, y0 - 1, 1.8)); capa(Au[2], R(-.8, y0 - 2, 1, 1)); }
+  else if (t === 'hacha') { asta(19, -17); capa(H[1], R(-3.4, -18, 7, 6)); capa(H[2], P([[3, -18.5], [8.5, -21.5], [10.5, -14.5], [8.5, -7.5], [3, -11.5]])); capa(H[3], Ln([[9, -20.5], [10, -14.5], [8.5, -8.5]], 1)); capa(H[1], R(-3.4, -18, 1.5, 6)); }
+  else if (t === 'hacha_guerra') { asta(20, -16); for (const s of [1, -1]) { capa(H[1], P([[s * 1.5, -18], [s * 7, -22.5], [s * 11.5, -14.5], [s * 7, -5.5], [s * 1.5, -10]])); capa(H[2], P([[s * 3, -17], [s * 7, -20.5], [s * 10, -14.5], [s * 7, -7.5], [s * 3, -11]])); capa(H[3], Ln([[s * 7.5, -21], [s * 11, -14.5], [s * 7.5, -6.5]], 1)); }
+    capa(H[1], P([[-1.4, -17], [0, -22], [1.4, -17]])); capa(H[1], R(-2, -18, 4, 9)); }
+  else if (t === 'martillo') { asta(20, -13); capa(H[1], R(-7.5, -20, 15, 8)); capa(H[2], R(-7.5, -20, 15, 5.5)); capa(H[3], R(-7.5, -20, 15, 1.4)); capa(H[3], R(-7.5, -20, 1.4, 6)); capa(M[0], R(-1.6, -12.5, 3.2, 1.6)); }
+  else if (t === 'maza') { asta(20, -10, 2.6); capa(M[0], R(-1.6, 12, 3.2, 6)); capa(H[1], C(0, -15, 4.8)); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3 + Math.PI / 6; capa(H[2], P([[Math.cos(an - .35) * 3, -15 + Math.sin(an - .35) * 3], [Math.cos(an) * 7.5, -15 + Math.sin(an) * 7.5], [Math.cos(an + .35) * 3, -15 + Math.sin(an + .35) * 3]])); }
+    capa(H[2], C(0, -15, 3)); capa(H[3], C(-1.2, -16.4, 1.3)); capa(H[2], C(0, -21.5, 1.4)); }
+  else if (t === 'pico') { asta(20, -14); const arco = [], dentro = []; for (let k = 0; k <= 20; k++) { const u = k / 20, an = (-165 + 150 * u) * Math.PI / 180, th = .4 + 2.8 * Math.pow(Math.sin(Math.PI * u), .7), r = 12;
+      arco.push([Math.cos(an) * (r + th / 2), -5 + Math.sin(an) * (r + th / 2)]); dentro.unshift([Math.cos(an) * (r - th / 2), -5 + Math.sin(an) * (r - th / 2)]); }
+    capa(H[1], P([...arco, ...dentro])); capa(H[3], Ln(arco.slice(3, 18).map(([x, y]) => [x * .96, -5 + (y + 5) * .96]), 1)); capa(H[1], R(-2.2, -18.5, 4.4, 5)); }
+  else if (t === 'garrote') { capa(M[1], P([[-1.4, 20], [1.4, 20], [3.2, -5], [4.2, -14], [2.8, -20], [-2.8, -20], [-4.2, -14], [-3.2, -5]])); capa(M[2], P([[-1.4, 20], [0, 20], [-.5, -5], [-1, -14], [-.5, -19.5], [-2.8, -19.5], [-4, -14], [-3, -5]]));
+    for (const [x, y] of [[1.5, -11], [-1.5, -3], [1, 4]]) capa(M[0], R(x, y, 1.5, 1.5)); capa(M[0], R(-1.8, 12, 3.6, 7)); capa(M[1], R(-1.8, 13, 3.6, 1)); }
+  else if (t === 'mangual') { asta(20, 3); capa(H[1], R(-1.8, 1.5, 3.6, 2.5)); capa(H[1], Ln([[0, 1.5], [2, -3], [3.5, -7], [5.5, -10]], 1.1)); for (const [x, y] of [[1, -1], [2.6, -5], [4.4, -8.6]]) capa(H[2], C(x, y, 1));
+    for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; capa(H[1], P([[7 + Math.cos(an - .4) * 4, -15 + Math.sin(an - .4) * 4], [7 + Math.cos(an) * 8, -15 + Math.sin(an) * 8], [7 + Math.cos(an + .4) * 4, -15 + Math.sin(an + .4) * 4]])); }
+    capa(H[1], C(7, -15, 4.8)); capa(H[2], C(6.4, -15.6, 3.4)); capa(H[3], C(5.4, -16.6, 1.2)); }
+  else if (t === 'lanza' || t === 'lanza_larga' || t === 'lanza_dragon') { const larga = t === 'lanza_larga'; asta(21, -12, larga ? 2 : 2.4);
+    capa(H[1], P(larga ? [[0, -23], [1.8, -17], [1.2, -12], [-1.2, -12], [-1.8, -17]] : [[0, -23], [3, -16.5], [1.5, -11.5], [-1.5, -11.5], [-3, -16.5]])); capa(H[2], P(larga ? [[0, -22], [1.2, -17], [.6, -12.5], [-.6, -12.5], [-1.2, -17]] : [[0, -22], [2, -16.5], [.8, -12.5], [-1, -12.5], [-2, -16.5]]));
+    capa(H[3], Ln([[-.4, -21], [-.4, -13]], 1)); capa(Au[1], R(-1.8, -12, 3.6, 2));
+    if (t === 'lanza_dragon') { capa('#8a1a1a', P([[-1.5, -10], [-5, -6], [-4, -1], [-2, -4], [-1.5, 1], [0, -9]])); capa('#c8402e', P([[-1.5, -10], [-4, -6], [-3, -3], [-1, -8]])); } }
+  else if (t === 'tridente') { asta(21, -11); capa(H[1], R(-6.4, -13, 12.8, 2.4)); for (const x of [-5.4, 0, 5.4]) { const top = x ? -20 : -23; capa(H[2], R(x - .9, top + 2, 1.8, -top - 13)); capa(H[2], P([[x, top], [x + 2, top + 3.4], [x - 2, top + 3.4]])); } capa(H[3], R(-.9, -19, .9, 6)); }
+  else if (t === 'alabarda') { asta(21, -14); capa(H[2], P([[0, -23], [1.8, -17.5], [-1.8, -17.5]])); capa(H[1], R(-1.6, -18, 3.2, 7));
+    capa(H[1], P([[1.5, -17], [5, -18.5], [9, -21], [10, -13], [8, -7.5], [1.5, -11]])); capa(H[2], P([[3, -16.5], [8.6, -19.5], [9.3, -13], [7.8, -8.6], [3, -11.5]])); capa(H[3], Ln([[9, -20], [9.6, -13], [8, -8.5]], 1));
+    capa(H[1], P([[-1.5, -16], [-6.5, -18.5], [-4.5, -14.5], [-1.5, -12.5]])); }
+  else if (t === 'guadana') { capa(M[1], Ln([[0, 21], [-.8, 4], [0, -17]], 2.4)); capa(M[2], Ln([[-.6, 20], [-1.3, 4], [-.6, -16]], 1)); capa(M[1], R(-.5, 2, 4, 1.8));
+    const sp = [], ed = []; for (let k = 0; k <= 16; k++) { const u = k / 16, qx = (a0, c0, b0) => (1 - u) * (1 - u) * a0 + 2 * u * (1 - u) * c0 + u * u * b0; sp.push([qx(.5, -8, -17), qx(-19, -22.5, -10)]); ed.unshift([qx(.5, -7, -17), qx(-14.5, -16.5, -10)]); }
+    capa(H[2], P([...sp, ...ed])); capa(H[3], Ln(ed.slice(1, 14), 1)); capa(H[1], Ln(sp.slice(0, 12), 1)); }
+  else if (t === 'baston') { asta(21, -21, 2.6); capa(Au[1], R(-1.8, 18.5, 3.6, 2.5)); capa(Au[1], R(-1.8, -21, 3.6, 2.5)); capa(M[0], R(-1.5, -2, 3, 5)); }
+  else if (t === 'arco') { capa(M[1], q => { q.lineWidth = 2.6; q.beginPath(); q.arc(-9, 0, 20, -1.05, 1.05); q.stroke(); }); capa(M[2], q => { q.lineWidth = 1; q.beginPath(); q.arc(-9.6, 0, 20, -.95, .95); q.stroke(); });
+    capa('#e8e2d0', Ln([[1, -17.3], [1, 17.3]], 1)); capa(M[0], R(9.4, -3, 2.8, 6)); capa(M[3], Ln([[-6, 0], [15, 0]], 1)); capa(H[2], P([[18, 0], [14.5, -2], [14.5, 2]])); capa('#e8e2d0', P([[-6, 0], [-3, -2.4], [-1, -2.4], [-3, 0], [-1, 2.4], [-3, 2.4]])); }
+  else if (t === 'ballesta') { capa(M[1], R(-1.8, -8, 3.6, 27)); capa(M[2], R(-1.8, -8, 1.6, 27)); capa(M[0], R(-1, 6, 2, 5)); capa(H[1], q => { q.lineWidth = 2.4; q.beginPath(); q.arc(0, 8, 17, -2.25, -.89); q.stroke(); });
+    capa('#e8e2d0', Ln([[-10.7, -5.2], [0, 1], [10.7, -5.2]], 1)); capa(M[3], Ln([[0, 1], [0, -19]], 1)); capa(H[2], P([[0, -22], [1.6, -18.5], [-1.6, -18.5]])); }
+  else if (t === 'tirachinas') { capa(M[1], Ln([[16, 29], [16, 18]], 3), false); capa(M[1], Ln([[16, 19], [10, 6]], 2.6), false); capa(M[1], Ln([[16, 19], [22, 6]], 2.6), false); capa(M[2], Ln([[15.4, 28], [15.4, 19], [9.6, 7]], 1), false);
+    capa('#8a4a2a', Ln([[10, 7], [13, 14], [19, 14], [22, 7]], 1), false); capa(M[0], R(14, 13, 4, 2.5), false); }
+  else if (t === 'bumeran') { capa(M[1], q => { q.lineWidth = 5; q.beginPath(); q.moveTo(4, 24); q.quadraticCurveTo(16, 0, 28, 24); q.stroke(); }, false); capa(M[3], q => { q.lineWidth = 1; q.beginPath(); q.moveTo(5.5, 22); q.quadraticCurveTo(16, 1.5, 26.5, 22); q.stroke(); }, false); capa('#c8402e', R(14.5, 11, 3, 2), false); }
+  else if (t === 'latigo') { capa(M[1], Ln([[4, 28], [10, 21]], 3), false); capa(Au[1], C(3.8, 28.2, 1.8), false); capa('#7a4a2a', q => { q.lineWidth = 1.6; q.beginPath(); q.moveTo(10, 21); q.bezierCurveTo(31, 17, 1, 8, 27, 3); q.stroke(); }, false); capa('#a86a3a', q => { q.lineWidth = 1; q.beginPath(); q.moveTo(10.5, 20.5); q.bezierCurveTo(28, 17, 4, 10, 20, 5.5); q.stroke(); }, false); }
+  else if (t === 'pistola') { // la misma pistola de chispa que llevan en la mano: culata curva con pomo, llave, cañón corto
+    capa(M[1], P([[5, 15], [11, 15], [13, 18], [9, 27], [3.5, 27], [2.5, 24.5]]), false); capa(M[2], P([[6, 16], [10.5, 16], [8, 25], [4.5, 25.5]]), false); capa(Au[1], R(2, 24.5, 6, 3), false);
+    capa(M[1], R(10, 13, 15, 3), false); capa(H[1], R(10, 9.5, 20, 4), false); capa(H[2], R(10, 10, 19.5, 2.5), false); capa(H[3], R(11, 10, 18, 1), false); capa(H[2], R(28.5, 8.5, 1.5, 1.5), false);
+    capa(H[1], R(9, 8.5, 6, 5.5), false); capa(H[2], R(10, 9.5, 4, 3.5), false); capa(H[1], P([[10, 9], [9, 5], [11.5, 5.5], [12, 9]]), false); capa(Au[1], q => { q.lineWidth = 1.2; q.beginPath(); q.arc(14, 17, 2.8, 0, Math.PI); q.stroke(); }, false); }
+  else if (t === 'mosquete') { capa(M[1], P([[-3.4, 21], [3.4, 21], [2.6, 11], [1.6, 4], [-1.4, 4], [-2.6, 11]])); capa(M[2], P([[-3.4, 21], [-.5, 21], [-.4, 11], [-.4, 4], [-1.4, 4], [-2.6, 11]])); capa(Au[1], R(-3.4, 20, 6.8, 1.8));
+    capa(M[1], R(-1.6, -12, 3.2, 17)); capa(H[1], R(-1, -23, 2, 23)); capa(H[2], R(-.6, -22.5, 1.2, 22)); for (const y of [-6, -13]) capa(Au[1], R(-2, y, 4, 1.4)); capa(H[1], R(1.4, 1, 2.6, 4)); capa(H[2], R(2, 1.5, 1.4, 2)); capa(Au[1], q => { q.lineWidth = 1.1; q.beginPath(); q.arc(-1.6, 6.5, 2.2, Math.PI / 2, Math.PI * 1.5); q.stroke(); }); }
+  };
+  // si no entra en 30 x 30 (para el contorno), se redibuja más chico: escalar el vector no ensucia los píxeles
+  dibuja(); let [bx, by, bw, bh] = caja(); if (icono && (bw > 30 || bh > 30)) { k = k0 * 29.5 / Math.max(bw, bh); work = new ImageData(W2, W2); dibuja(); [bx, by, bw, bh] = caja(); }
+  const NW = icono ? N : bw + 2, NH = icono ? N : bh + 2, [c, g] = mkCanvas(NW, NH), px_ = g.getImageData(0, 0, NW, NH), ox = icono ? Math.round((N - bw) / 2) - bx : 1 - bx, oy = icono ? Math.round((N - bh) / 2) - by : 1 - by;
+  for (let y = 0; y < W2; y++) for (let x = 0; x < W2; x++) { const X = x + ox, Y = y + oy, i = (y * W2 + x) * 4; if (X < 0 || Y < 0 || X >= NW || Y >= NH || !work.data[i + 3]) continue; const j = (Y * NW + X) * 4; for (let q = 0; q < 4; q++) px_.data[j + q] = work.data[i + q]; }
+  // contorno de 1 px alrededor de todo
+  const d = px_.data, lleno = i => d[i * 4 + 3] === 255 && !(d[i * 4] === 20 && d[i * 4 + 1] === 12 && d[i * 4 + 2] === 8), borde = [], [or, og, ob] = hexRGB(O);
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const i = y * NW + x; if (d[i * 4 + 3]) continue; if ((x > 0 && lleno(i - 1)) || (x < NW - 1 && lleno(i + 1)) || (y > 0 && lleno(i - NW)) || (y < NH - 1 && lleno(i + NW))) borde.push(i); }
+  for (const i of borde) { d[i * 4] = or; d[i * 4 + 1] = og; d[i * 4 + 2] = ob; d[i * 4 + 3] = 255; }
+  g.putImageData(px_, 0, 0);
+  const [qx, qy] = anc, ca = Math.cos(ang), sa = Math.sin(ang), rot = !['tirachinas', 'bumeran', 'latigo', 'pistola'].includes(t), lx = rot ? qx * ca - qy * sa : qx, ly = rot ? qx * sa + qy * ca : qy;
+  return { c, g, ax: W2 / 2 + k * lx + ox, ay: W2 / 2 + k * ly + oy }; }
+function iconoArma(a, px = 64) { const { c, g } = pintaArma(a, { icono: true }), N = 32;
+  if (a.aura) { g.globalCompositeOperation = 'destination-over'; const gr = g.createRadialGradient(16, 16, 2, 16, 16, 16); gr.addColorStop(0, a.aura + 'aa'); gr.addColorStop(1, a.aura + '00'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'source-over'; }
+  const [o, og2] = mkCanvas(px, px); og2.imageSmoothingEnabled = false; og2.drawImage(c, 0, 0, px, px); return o;
 }
+
+// ---------- lo que llevas encima: dos ganchos en el cinto y uno a la espalda ----------
+// Las largas van a la espalda con correa en bandolera; las cortas, envainadas en la cadera. Para pelear se desenvaina el arma «de pelea» (S.arma).
+const A_LA_ESPALDA = new Set(['mandoble', 'mandoble_fino', 'lanza', 'lanza_larga', 'lanza_dragon', 'tridente', 'alabarda', 'guadana', 'baston', 'arco', 'ballesta', 'mosquete', 'hacha_guerra', 'pico', 'garrote', 'mangual']);
+const CUELGA = new Set(['martillo', 'maza', 'hacha']); // del cinto por el mango, con la cabeza arriba
+const dondeVa = id => { if (id === 'farol') return 'cinto'; const a = arma(id); return a ? (A_LA_ESPALDA.has(a.tipo) ? 'espalda' : 'cinto') : null; };
+// los tres huecos; si S.arma no está colgada en ninguno (te la dieron en una escena), se ve en su sitio natural
+function equipo(persistir) { const E = { izq: null, der: null, espalda: null, ...(S.cinto || {}) };
+  for (const k of ['izq', 'der', 'espalda']) if (E[k] && !tiene(E[k]) && E[k] !== S.arma) E[k] = null;
+  if (S.arma && tiene(S.arma) && !Object.values(E).includes(S.arma)) { const v = dondeVa(S.arma); if (v === 'espalda') E.espalda = S.arma; else if (!E.der) E.der = S.arma; else if (!E.izq) E.izq = S.arma; else E.der = S.arma; }
+  if (persistir) S.cinto = E; return E; }
+// cadera de cada lado, centro de la espalda y ángulo de la pieza según hacia dónde miras (cuadro LPC de 64: pies en y = 60)
+const CADERA = { down: { der: [24, 41], izq: [40, 41] }, up: { der: [40, 41], izq: [24, 41] }, right: { der: [31, 41], izq: [34, 41] }, left: { der: [30, 41], izq: [33, 41] } };
+const EQ_SPR = {};
+function piezaEncima(id, hueco, dir) { const key = id + hueco + dir; if (EQ_SPR[key]) return EQ_SPR[key]; const a = arma(id); if (!a) return null;
+  let ang, k, funda = false, ancla = [0, 0];
+  if (hueco === 'espalda') { k = .76; ang = { up: .6, down: -.6, right: -.45, left: .45 }[dir]; }
+  else { k = .6; const izqPant = (dir === 'down' && hueco === 'izq') || (dir === 'up' && hueco === 'der') || dir === 'left'; // la pieza cae hacia fuera o hacia atrás
+    if (CUELGA.has(a.tipo)) { ang = dir === 'right' ? .35 : dir === 'left' ? -.35 : izqPant ? .2 : -.2; ancla = [0, -7]; }
+    else { funda = !!FORMA_ESPADA[a.tipo]; ang = dir === 'right' ? Math.PI + .6 : dir === 'left' ? Math.PI - .6 : Math.PI + (izqPant ? -.3 : .3); ancla = [0, -6]; } }
+  return EQ_SPR[key] = pintaArma(a, { ang, k, funda, ancla }); }
+const pxLinea = (g, x0, y0, x1, y1, col, w = 2) => { g.fillStyle = col; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, 1); };
+function faroCinto(g, x, y) { const X = Math.round(x) - 3, Y = Math.round(y); g.fillStyle = '#140c08'; g.fillRect(X + 2, Y - 1, 3, 2); g.fillRect(X, Y + 1, 7, 9); g.fillStyle = '#b08a2a'; g.fillRect(X + 1, Y + 2, 5, 1); g.fillRect(X + 1, Y + 8, 5, 1);
+  g.fillStyle = '#ffe08a'; g.fillRect(X + 1, Y + 3, 5, 5); g.fillStyle = '#fff6d0'; g.fillRect(X + 3, Y + 4, 1, 3); }
+function fundaPistola(g, x, y, dir) { const hx = Math.round(x), hy = Math.round(y); g.fillStyle = '#140c08'; g.fillRect(hx - 2, hy - 1, 5, 7); g.fillStyle = '#5a3a20'; g.fillRect(hx - 1, hy, 3, 5); g.fillStyle = '#7a5030'; g.fillRect(hx - 1, hy, 1, 5);
+  const s = dir === 'left' ? -1 : 1; g.fillStyle = '#140c08'; g.fillRect(hx - 2 + s, hy - 5, 3, 5); g.fillStyle = '#8e5a32'; g.fillRect(hx - 1 + s, hy - 4, 1, 3); }
+// tras: la capa de detrás del cuerpo; fuera: el id que tienes en la mano y no va colgado
+function drawEquipo(g, x, y, dir, tras, fuera) { const E = equipo(), X0 = Math.round(x - 32), Y0 = Math.round(y - 60), cue = '#3a2214';
+  const esp = E.espalda !== fuera && E.espalda, espDelante = dir === 'up';
+  if (esp && tras !== espDelante) { const p = piezaEncima(esp, 'espalda', dir); if (p) { const [bx, by] = { up: [32, 33], down: [32, 31], right: [26, 30], left: [38, 30] }[dir]; g.drawImage(p.c, Math.round(X0 + bx - p.ax), Math.round(Y0 + by - p.ay)); } }
+  if (tras) { for (const h of ['izq', 'der']) { const id = E[h]; if (!id || id === fuera || !((dir === 'right' && h === 'izq') || (dir === 'left' && h === 'der'))) continue; pieza(h, id); } return; }
+  // correa en bandolera y cinto
+  if (esp) { if (dir === 'down') pxLinea(g, X0 + 25, Y0 + 27, X0 + 38, Y0 + 40, cue); else if (dir === 'up') pxLinea(g, X0 + 38, Y0 + 27, X0 + 25, Y0 + 40, cue); else pxLinea(g, X0 + (dir === 'right' ? 33 : 31), Y0 + 27, X0 + (dir === 'right' ? 30 : 34), Y0 + 40, cue); }
+  if (E.izq || E.der) { const [a0, a1] = dir === 'down' || dir === 'up' ? [22, 42] : [26, 38]; g.fillStyle = cue; g.fillRect(X0 + a0, Y0 + 39, a1 - a0, 2); if (dir === 'down') { g.fillStyle = '#b08a2a'; g.fillRect(X0 + 31, Y0 + 39, 3, 2); } }
+  for (const h of ['izq', 'der']) { const id = E[h]; if (!id || id === fuera || (dir === 'right' && h === 'izq') || (dir === 'left' && h === 'der')) continue; pieza(h, id); }
+  function pieza(h, id) { const [hx, hy] = CADERA[dir][h], px = X0 + hx, py = Y0 + hy;
+    if (id === 'farol') return faroCinto(g, px, py); const a = arma(id); if (!a) return; if (a.tipo === 'pistola') return fundaPistola(g, px, py, dir);
+    const p = piezaEncima(id, h, dir); if (p) g.drawImage(p.c, Math.round(px - p.ax), Math.round(py - p.ay)); } }
+const llevaFarol = () => { const E = equipo(); return E.izq === 'farol' || E.der === 'farol'; };

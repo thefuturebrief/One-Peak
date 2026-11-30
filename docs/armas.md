@@ -103,7 +103,19 @@ Si el grado fuera "más daño", contradiría al propio One Piece, donde el arma 
   - **tosca**: hoja oxidada, precio ×0,6, se mella;
   - **corriente**: ×1;
   - **fina**: acero pulido, ×2,5, aguanta y corta más.
-- **Grado** (Wazamono y superiores): solo armas con nombre. Una en la vitrina de la armería de Goa, como meta.
+- **Grado** (Wazamono y superiores): solo armas con nombre, en la vitrina, con el grado escrito y la escala explicada (12 Saijō Ō · 21 Ō · 50 Ryō · Wazamono sin número). Ninguna es del canon.
+
+## Vitrinas por isla
+Cada armería grande tiene una vitrina de 2 o 3 armas con grado, de familias distintas. Sube con el mar: más grado y más cantidad cuanto más lejos.
+
+| Isla | Vitrina | Por qué |
+|---|---|---|
+| Goa (Acto 2) | 3 Wazamono: espada corta (Viento Sur), hacha (Leñadora), lanza (Garza) | East Blue: nadie forja grados aquí; llegan de segunda mano. |
+| Loguetown | 4 Wazamono y 1 Ryō Wazamono | La última ciudad antes del Grand Line: pasa de todo por su puerto. |
+| Dressrosa | estoques, sables y lanzas: Wazamono y 2 Ryō | Ciudad de duelistas y coliseo. |
+| Wano | la mayor: 8 Ryō Wazamono y varias Wazamono; Ō Wazamono solo como misión, no a la venta | País de herreros. Con 21 Ō Wazamono en el mundo, venderlas en una tienda las abarataría. |
+
+Ropa: lo mismo. Cada isla vende lo suyo (Goa: ropa de clase y algo de pirata; Loguetown: de todo; Dressrosa: corte español; Wano: kimono, hakama, haori).
 - **No se venden:** las armas de personaje (katana, guadaña, tridente, lanza larga, lanza dragón, mangual, hacha de guerra, mandoble fino, látigo, bumerán) y las legendarias.
 - **Armas de fuego:** un solo diseño de pistola y uno de mosquete para todo el mundo, piratas y marines. Se dibujan por código:
   - al disparar, en la mano según el cuadro, con retroceso, fogonazo y humo;

@@ -12,6 +12,8 @@ const OBJETOS = {
 const infoObjeto = id => OBJETOS[id] || (arma(id) && { n: arma(id).n, desc: arma(id).desc, arma: arma(id), icono: px => iconoArma(arma(id), px) });
 const tiene = id => (S.bag || []).includes(id);
 function darObjeto(id, silencio, n) { S.bag = S.bag || []; if (n) { S.cant = S.cant || {}; S.cant[id] = (S.cant[id] || 0) + n; } if (tiene(id)) return; S.bag.push(id); document.getElementById('openBag').classList.add('new'); if (!silencio) aviso(id); if (id === 'brujula') document.getElementById('compBtn').hidden = false; }
+function colgar(id, hueco) { const E = equipo(true); for (const k in E) if (E[k] === id) E[k] = null; E[hueco] = id; if (arma(id) && (!S.arma || !Object.values(E).includes(S.arma))) S.arma = id; if (S.arma && !Object.values(E).includes(S.arma)) S.arma = ['der', 'izq', 'espalda'].map(k => E[k]).find(v => v && arma(v)) || null; guardarAuto(); }
+function descolgar(id) { const E = equipo(true); for (const k in E) if (E[k] === id) E[k] = null; if (S.arma === id) S.arma = ['der', 'izq', 'espalda'].map(k => E[k]).find(v => v && arma(v)) || null; guardarAuto(); }
 function quitarObjeto(id) { S.bag = (S.bag || []).filter(x => x !== id); if (S.arma === id) S.arma = null; }
 // aviso arriba al centro, con la imagen del objeto; si llegan varios, van en fila
 const AVISOS = [];
@@ -46,9 +48,9 @@ function openPanel(tab = 'bolsa', sub) { sfx('pagina'); G.paused = true; G.keys 
   if (tab === 'cuerpo') { d.querySelectorAll('[data-z]').forEach(z => { z.onclick = () => { PANEL.zona = z.dataset.z; openPanel('cuerpo'); }; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); z.onclick(); } }; });
     d.querySelectorAll('[data-cura]').forEach(b => b.onclick = () => { curar(PANEL.zona, b.dataset.cura); openPanel('cuerpo'); }); }
   if (tab === 'bolsa') { d.querySelectorAll('button.slot').forEach(b => b.onclick = () => { PANEL.sel = b.dataset.id; openPanel('bolsa'); }); const sel = PANEL.sel && tiene(PANEL.sel) ? PANEL.sel : (S.bag || [])[0];
-    d.querySelectorAll('button.slot').forEach(b => b.prepend(infoObjeto(b.dataset.id).icono(64)));
+    d.querySelectorAll('button.slot, button.hueco[data-id]').forEach(b => b.prepend(infoObjeto(b.dataset.id).icono(64))); d.querySelectorAll('button.hueco[data-id]').forEach(b => b.onclick = () => { PANEL.sel = b.dataset.id; openPanel('bolsa'); });
     const det = d.querySelector('.det .ic'); if (det && sel) det.appendChild(infoObjeto(sel).icono(128));
-    d.querySelectorAll('[data-act]').forEach(act => act.onclick = () => { const a = act.dataset.act; if (a === 'equipar') { S.arma = S.arma === sel ? null : sel; openPanel('bolsa'); } if (a === 'sacar') { closePanel(); toggleBrujula(true); } if (a === 'ver') { closePanel(); verObjeto(sel); } if (a === 'curar') openPanel('cuerpo'); if (a === 'comer') { comer(sel); openPanel('bolsa'); } if (a === 'vestir') { closePanel(); abrirSastre('ropero'); } }); }
+    d.querySelectorAll('[data-act]').forEach(act => act.onclick = () => { const a = act.dataset.act; if (['izq', 'der', 'espalda'].includes(a)) { colgar(sel, a); openPanel('bolsa'); } if (a === 'quitar') { descolgar(sel); openPanel('bolsa'); } if (a === 'pelea') { S.arma = sel; openPanel('bolsa'); } if (a === 'sacar') { closePanel(); toggleBrujula(true); } if (a === 'ver') { closePanel(); verObjeto(sel); } if (a === 'curar') openPanel('cuerpo'); if (a === 'comer') { comer(sel); openPanel('bolsa'); } if (a === 'vestir') { closePanel(); abrirSastre('ropero'); } }); }
   (d.querySelector('.slot.on') || d.querySelector('.tabs .on')).focus(); }
 function closePanel() { const d = document.querySelector('.panelj'); d && d.remove(); G.paused = false; }
 const cant = id => (S.cant || {})[id] || 0;
@@ -56,8 +58,12 @@ function bolsaHTML() {
   const bag = S.bag || []; if (!bag.length) return '<p class="empty">La bolsa está vacía. Lo que encuentres o te den aparecerá aquí.</p>';
   const sel = PANEL.sel && tiene(PANEL.sel) ? PANEL.sel : bag[0]; PANEL.sel = sel; const o = infoObjeto(sel), a = o.arma;
   const grado = a ? `<span class="grado g-${a.grado}">${GRADOS[a.grado]}</span>` : '';
-  const btn = a ? `<button type="button" class="btn sm" data-act="equipar">${S.arma === sel ? 'Guardar' : 'Llevar en la mano'}</button>` : o.acc ? `<button type="button" class="btn sm" data-act="${o.acc[0]}">${o.acc[1]}</button>` : '';
-  return `<div class="bolsa"><div class="slots">${bag.map(id => `<button type="button" class="slot${id === sel ? ' on' : ''}" data-id="${id}" aria-label="${infoObjeto(id).n}">${S.arma === id ? '<i class="eq">En mano</i>' : ''}${OBJETOS[id] && OBJETOS[id].cuenta ? `<i class="ct">×${cant(id)}</i>` : ''}</button>`).join('')}${Array.from({ length: Math.max(0, 15 - bag.length) }, () => '<span class="slot vacio"></span>').join('')}</div>
+  const E = equipo(true), donde = Object.keys(E).find(k => E[k] === sel), va = dondeVa(sel), B = (act, txt, ghost) => `<button type="button" class="btn sm${ghost ? ' ghost' : ''}" data-act="${act}">${txt}</button>`;
+  const btn = (va ? (donde ? B('quitar', 'Descolgar', true) : va === 'espalda' ? B('espalda', 'Colgar a la espalda') : B('izq', 'Al cinto, izquierda') + B('der', 'Al cinto, derecha')) : '')
+    + (a && donde && S.arma !== sel ? B('pelea', 'Pelear con esta') : '') + (!va && o.acc ? B(o.acc[0], o.acc[1]) : '');
+  const HUECOS = [['izq', 'Cinto izq.'], ['espalda', 'Espalda'], ['der', 'Cinto der.']], marca = id => { const k = Object.keys(E).find(q => E[q] === id); return k ? `<i class="eq">${S.arma === id ? '⚔ ' : ''}${{ izq: 'Cinto', der: 'Cinto', espalda: 'Espalda' }[k]}</i>` : ''; };
+  const equipoHTML = `<div class="equipo" aria-label="Lo que llevas encima">${HUECOS.map(([k, n]) => E[k] ? `<button type="button" class="hueco${E[k] === sel ? ' on' : ''}" data-id="${E[k]}" aria-label="${n}: ${infoObjeto(E[k]).n}"><small>${n}</small></button>` : `<span class="hueco vacio"><small>${n}</small></span>`).join('')}</div>`;
+  return `<div class="bolsa"><div class="colb"><div class="slots">${bag.map(id => `<button type="button" class="slot${id === sel ? ' on' : ''}" data-id="${id}" aria-label="${infoObjeto(id).n}">${marca(id)}${OBJETOS[id] && OBJETOS[id].cuenta ? `<i class="ct">×${cant(id)}</i>` : ''}</button>`).join('')}${Array.from({ length: Math.max(0, 15 - bag.length) }, () => '<span class="slot vacio"></span>').join('')}</div>${equipoHTML}</div>
     <div class="det"><div class="ic"></div><b>${o.n}${o.cuenta ? ` <span class="cnt">×${cant(sel)}</span>` : ''}</b>${a ? `<div class="meta">${TIPOS[a.tipo]} · ${GRUPOS[TIPO[a.tipo][1]]}${grado}</div>` : ''}<p>${o.desc}</p>${btn}</div></div>`;
 }
 // ---------- cuerpo: una figura por zonas; tocas una y ves qué tiene y qué le puedes poner ----------

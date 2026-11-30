@@ -37,7 +37,7 @@ Object.assign(TIENDAS, {
 
 // ---------- armería ----------
 const FAMILIAS = [['corte', 'Corte'], ['golpe', 'Golpe'], ['asta', 'Asta'], ['distancia', 'A distancia'], ['fuego', 'Fuego']];
-const VITRINA = ['viento_sur', 'aguja'];
+const VITRINA = ['viento_sur', 'lenadora', 'garza']; // Goa: tres Wazamono de familias distintas (ver docs/armas.md, «Vitrinas por isla»)
 const DICE_FERRO = { tosca: 'Óxido y mellas. Para empezar, o para tirarla después.', fina: 'Acero pulido, templado dos veces. Esa no te deja tirado.', corriente: 'Acero normal. Hace lo que tiene que hacer.' };
 let ARM = { fam: 'corte', dice: null };
 function abrirArmeria() { G.paused = true; G.keys = {}; TIENDA = { id: 'armeria', modo: 'comprar' }; const ov = document.getElementById('overlays'); ov.querySelector('.tienda-ov') && ov.querySelector('.tienda-ov').remove();
@@ -52,9 +52,9 @@ function abrirArmeria() { G.paused = true; G.keys = {}; TIENDA = { id: 'armeria'
   el.innerHTML = `<div class="glass book tienda armeria" role="dialog" aria-label="Armería Hierro y Pólvora"><div class="tabs top"><button type="button" class="on">Comprar</button><button type="button" data-vender>Vender</button><span class="bolsa-b"><i></i>${berries()} ฿</span><button type="button" class="x" aria-label="Cerrar">Cerrar ✕</button></div>
     <div class="pbody"><p class="hola">${ARM.dice || '«Dagoberto Ferro. Tres calidades de cada cosa: la tosca, la corriente y la fina. Lo que pagas es lo que llevas.»'}</p>
     <nav class="sub fams">${FAMILIAS.map(([k, n]) => `<button type="button" data-f="${k}" class="${k === ARM.fam ? 'on' : ''}">${n}</button>`).join('')}</nav>
-    <ul class="lista armas">${filas}</ul><div class="kick vt">La vitrina</div><ul class="lista armas">${vit}</ul>
+    <ul class="lista armas">${filas}</ul><div class="kick vt">La vitrina</div><p class="nota grados">Armas con grado. Hay <b>12 Saijō Ō Wazamono</b>, <b>21 Ō Wazamono</b> y <b>50 Ryō Wazamono</b>; por debajo están las <b>Wazamono</b>, de grado pero sin número. Las de esta vitrina son Wazamono.</p><ul class="lista armas">${vit}</ul>
     <p class="nota">Las armas «de personaje» (katana, guadaña, tridente…) y las legendarias no se venden: se encuentran, se ganan o se heredan.</p></div></div>`;
-  ov.appendChild(el); el.querySelectorAll('[data-ic]').forEach(s => s.appendChild(iconoArma(arma(s.dataset.ic), 48)));
+  ov.appendChild(el); el.querySelectorAll('[data-ic]').forEach(s => s.appendChild(iconoArma(arma(s.dataset.ic), 64)));
   const cierra = () => { el.remove(); G.paused = false; TIENDA = null; guardarAuto(); };
   el.querySelector('.x').onclick = cierra; el.onclick = e => { if (e.target === el) cierra(); }; keyHandler = e => { if (e.key === 'Escape') cierra(); };
   el.querySelector('[data-vender]').onclick = () => { el.remove(); abrirTienda('armeria', 'vender'); };
