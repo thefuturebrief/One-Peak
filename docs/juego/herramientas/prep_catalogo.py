@@ -86,6 +86,12 @@ B, Hh = cat['paletas']['body'], cat['paletas']['hair']
 B['pale'] = mix(B['light'], ['#000000', '#c88a80', '#f0c0a8', '#f8dcc8', '#fff0e6', '#fffaf8'], .55)
 B['wheat'] = mix(B['light'], B['bronze'], .3); B['latte'] = mix(B['light'], B['bronze'], .58); B['cinnamon'] = mix(B['light'], B['brown'], .72)
 Hh['caramel'] = mix(Hh['light_brown'], Hh['ginger'], .4, False); Hh['auburn'] = mix(Hh['chestnut'], Hh['red'], .35, False); Hh['honey'] = mix(Hh['blonde'], Hh['light_brown'], .5, False); Hh['silver'] = mix(Hh['platinum'], Hh['gray'], .5, False)
+C = cat['paletas']['cloth']
+# telas que LPC no trae y que una ciudad de época pide: vino, mostaza, crema, caqui, oliva, terracota, azul real, verde botella, berenjena, arena, coral
+for k, a, b, t in [('vino', 'maroon', 'purple', .25), ('mostaza', 'yellow', 'brown', .35), ('crema', 'white', 'tan', .3), ('caqui', 'tan', 'green', .3), ('oliva', 'green', 'brown', .45), ('terracota', 'orange', 'maroon', .4),
+                   ('real', 'blue', 'purple', .2), ('botella', 'forest', 'teal', .3), ('berenjena', 'purple', 'black', .35), ('arena', 'tan', 'white', .35), ('coral', 'orange', 'pink', .5)]: C[k] = mix(C[a], C[b], t)
+ORDEN = ['white', 'crema', 'arena', 'tan', 'mostaza', 'yellow', 'orange', 'coral', 'terracota', 'red', 'maroon', 'vino', 'rose', 'pink', 'lavender', 'purple', 'berenjena', 'real', 'blue', 'navy', 'sky', 'teal', 'botella', 'forest', 'green', 'oliva', 'caqui', 'bluegray', 'slate', 'gray', 'charcoal', 'black', 'leather', 'brown', 'walnut']
+cat['paletas']['cloth'] = {k: C[k] for k in ORDEN + [k for k in C if k not in ORDEN]}
 json.dump(cat, open(OUT + '/catalogo.json', 'w'), ensure_ascii=False)
 print('piezas:', len(need), 'tamaño:', sum(os.path.getsize(OUT + '/' + n) for n in set(need.values())) // 1024, 'KB')
 json.dump(list(need), open(S + '/catalogo-fuentes.json', 'w'))

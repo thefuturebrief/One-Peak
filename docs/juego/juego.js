@@ -449,6 +449,7 @@ function loop(now) {
   if (!G.paused && !G.talking) {
     let vx = 0, vy = 0; const K = G.keys; if (K.arrowleft || K.a) vx = -1; else if (K.arrowright || K.d) vx = 1; if (K.arrowup || K.w) vy = -1; else if (K.arrowdown || K.s) vy = 1;
     G.moving = !!(vx || vy);
+    G.corre = G.moving && !!(K.shift || G.run);
     if (G.moving) { const running = K.shift || G.run, sp = (running ? 175 : 112) * dt * (vx && vy ? .7071 : 1), nx = G.x + vx * sp, ny = G.y + vy * sp;
       if (!blocked(nx - 6, G.y) && !blocked(nx + 6, G.y)) G.x = nx; if (!blocked(G.x - 6, ny) && !blocked(G.x + 6, ny)) G.y = ny;
       G.dir = vx < 0 ? 'left' : vx > 0 ? 'right' : vy < 0 ? 'up' : 'down'; G.walk += dt * (running ? 17 : 12);
@@ -460,14 +461,14 @@ function loop(now) {
     if (G.scene === 'town' && pura && !G.chat && !F.campana && Math.hypot(pura.x - G.x, pura.y - G.y) < 130 && !knows('Buscan a alguien')) G.chat = { i: 0, next: now };
     if (G.chat && now >= G.chat.next) { const line = CHAT[G.chat.i]; if (!line) { G.chat = null; learn(['rumores', 'Buscan a alguien', 'Las vecinas dicen que los del barco negro buscan a alguien. Y que en Kalé hay «lo de siempre».']); } else { bubble(PEOPLE.find(n => n.id === line[0]), line[1], 2600); G.chat.i++; G.chat.next = now + 2700; } }
   }
-  stepWalkers(dt); moverCamara(now); cv.style.transform = F.navegando && G.scene !== 'town' ? `scale(1.04) rotate(${(Math.sin(now / 1300) * .7).toFixed(3)}deg) translateY(${(Math.sin(now / 900) * 2).toFixed(1)}px)` : '';
+  stepWalkers(dt); moverCamara(now); if (G.cam) pasos(now, G.cam); cv.style.transform = F.navegando && G.scene !== 'town' ? `scale(1.04) rotate(${(Math.sin(now / 1300) * .7).toFixed(3)}deg) translateY(${(Math.sin(now / 900) * 2).toFixed(1)}px)` : '';
   if (G.zoomT && Math.abs(G.zoomT - G.zoom) > .002) { G.zoom += (G.zoomT - G.zoom) * Math.min(1, dt * 12); fitGame(); }
   draw(now); if (!cv.hidden) requestAnimationFrame(loop);
 }
 function draw(now) {
   const VW = G.VW, VH = G.VH, inside = G.scene !== 'town', I = inside && interior(G.scene), SW = inside ? I.w : WORLD.w, SH = inside ? I.h : WORLD.h;
   const [fx, fy] = G.foco || [G.x, G.y], cam = [Math.round(SW < VW ? -(VW - SW) / 2 : Math.max(0, Math.min(SW - VW, fx - VW / 2))), Math.round(SH < VH ? -(VH - SH) / 2 : Math.max(inside ? 0 : -(WORLD.margenN || 0) * T, Math.min(SH - VH, fy - VH / 2)))]; // margenN: la cámara puede subir sobre el mar del norte
-  const chars = PEOPLE.filter(n => n.scene === G.scene).map(n => actor(n, n.sprite, n.route || n.paso ? n.frame : 0, now));
+  G.cam = cam; const chars = PEOPLE.filter(n => n.scene === G.scene).map(n => actor(n, n.sprite, n.route || n.paso ? n.frame : 0, now));
   if (!G.oculto) chars.push(actor(G, 'grumete', G.moving ? 1 + Math.floor(G.walk) % 8 : 0, now, S.arma && arma(S.arma)));
   if (inside) drawInterior(g, I, cam, VW, VH, chars, now, hourNow()); else drawTown(g, cam, VW, VH, chars, now, hourNow());
   // globos y aviso de acción siguen a quien corresponde
@@ -487,16 +488,51 @@ function poseOf(o, now) { const A = o.act; if (!A) return null; const n = ANIM[A
   if (A.dur && el > A.dur) { o.act = null; return null; } if (k <= end) return [A.a, k]; if (A.hold || A.dur) return [A.a, end]; o.act = null; return null; }
 function emote(o, s, ms = 1500) { o.emo = { s, t0: performance.now(), ms }; }
 function actor(o, id, f, now, w) { const p = poseOf(o, now); return { id, x: o.x + (o.dx || 0), y: o.y, dir: o.dir, f: p ? p[1] : f, a: p ? p[0] : 'walk', w: w || (o.arma && arma(o.arma)), o }; }
-function drawActor(g, c, cx, cy, now) { const x = c.x - cx, y = c.y - cy, tumbado = c.a === 'hurt' && c.f >= 4;
-  shade(g, x, y, tumbado ? 16 : 11);
+function drawActor(g, c, cx, cy, now) { const x = c.x - cx, tumbado = c.a === 'hurt' && c.f >= 4, corre = c.o === G && G.moving && G.corre && c.a === 'walk', y = c.y - cy - (corre ? [0, 1, 2, 1, 0, 1, 2, 1, 0][c.f | 0] : 0);
+  shade(g, x, c.y - cy, tumbado ? 16 : corre && (c.f | 0) % 4 === 2 ? 9 : 11);
   // tú llevas lo tuyo colgado (cinto y espalda) y solo desenvainas para pelear
   const yo = c.o === G && !tumbado, enMano = !yo || (c.a !== 'walk' && c.a !== 'hurt'), fuera = enMano && c.w ? c.w.id : null;
   if (yo) drawEquipo(g, x, y, c.dir, true, fuera);
   if (c.w && enMano) drawArma(g, c.w, x, y, c.dir, c.a, c.f, true);
-  drawLPC(g, c.id, x, y, c.dir, c.f, 1, c.a);
+  drawLPC(g, c.id, x, y, c.dir, c.f, 1, c.a); parpadeo(g, c, x, y, now);
   if (yo) drawEquipo(g, x, y, c.dir, false, fuera);
   if (c.w && enMano) drawArma(g, c.w, x, y, c.dir, c.a, c.f, false);
   const E = c.o && c.o.emo; if (E) { const t = now - E.t0; if (t > E.ms) c.o.emo = null; else drawEmote(g, E.s, x, y - (tumbado ? 30 : 62), t); } }
+// parpadeo: la capa de ojos LPC dice dónde están; un instante, esos píxeles toman el color del párpado (el de justo encima)
+const OJOS_CELDA = {}, PARP = new WeakMap();
+function ojosDe(row, col) { const k = row * 16 + col; if (OJOS_CELDA[k]) return OJOS_CELDA[k]; const im = typeof LAYER !== 'undefined' && LAYER['assets/lpc/ojos.png']; if (!im) return [];
+  const [, g] = mkCanvas(64, 64); g.drawImage(im, col * 64, row * 64, 64, 64, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, out = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (d[(y * 64 + x) * 4 + 3]) out.push([x, y]); return OJOS_CELDA[k] = out; }
+function parpado(im, row, col) { let M = PARP.get(im); if (!M) PARP.set(im, M = {}); const k = row * 16 + col; if (k in M) return M[k]; const ojos = ojosDe(row, col); if (!ojos.length) return M[k] = null;
+  const [, g] = mkCanvas(64, 64); g.drawImage(im, col * 64, row * 64, 64, 64, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, px = (x, y) => d.slice((y * 64 + x) * 4, (y * 64 + x) * 4 + 4), dif = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  // cada ojo es una cajita (la capa de ojos dice dónde): se rellena con la piel de la mejilla y se cruza una raya de pestañas
+  const grupos = []; for (const [x, y] of ojos) { const gr = grupos.find(q => Math.abs(q.x0 - x) <= 4 || Math.abs(q.x1 - x) <= 4); if (gr) { gr.x0 = Math.min(gr.x0, x); gr.x1 = Math.max(gr.x1, x); gr.y0 = Math.min(gr.y0, y); gr.y1 = Math.max(gr.y1, y); } else grupos.push({ x0: x, x1: x, y0: y, y1: y }); }
+  const out = []; let ojo = 0, n = 0;
+  for (const q of grupos) { const piel = px((q.x0 + q.x1) >> 1, q.y1 + 2); if (!piel[3]) continue; const [r, gg, b] = piel, lid = `rgb(${r},${gg},${b})`, lash = `rgb(${r * .45 | 0},${gg * .35 | 0},${b * .35 | 0})`, ym = q.y1 - 1;
+    for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) { n++; if (dif(px(x, y), piel) > 60) ojo++; out.push([x, y, y === ym ? lash : lid]); } }
+  return M[k] = n && ojo >= n * .5 ? out : null; } // si ahí no hay ojos distintos de la piel (otra cabeza, como los niños), no parpadea
+function parpadeo(g, c, x, y, now) { if (c.a !== 'walk' || c.dir === 'up') return; const im = SHEETS[c.id]; if (!im) return; let s = 7; for (const ch of String((c.o && c.o.id) || c.id)) s = (s * 31 + ch.charCodeAt(0)) | 0;
+  const T0 = 3400 + (s & 2047), t = (now + (s & 4095)) % T0; if (t > 140 && !(s & 1 && t > 300 && t < 440)) return; // de vez en cuando, doble
+  const L = parpado(im, ROW[c.dir], Math.min(c.f | 0, 8)); if (!L) return; const X0 = Math.round(x - 32), Y0 = Math.round(y - 60); for (const [px, py, col] of L) { g.fillStyle = col; g.fillRect(X0 + px, Y0 + py, 1, 1); } }
+// ---------- pisadas: polvo en la tierra, briznas en el pasto, un soplo en la piedra ----------
+const PISADAS = [], SUELO_C = new Map();
+function sueloEn(x, y) { if (PLANO.mapa.muelle.some(([a, b, w, h]) => x >= a * T && x < (a + w) * T && y >= b * T && y < (b + h) * T)) return 'madera';
+  const key = (x >> 3) + ',' + (y >> 3); if (SUELO_C.has(key)) return SUELO_C.get(key); let t = 'piedra';
+  try { const [r, g, b] = WORLD.ground.getContext('2d').getImageData(x | 0, y | 0, 1, 1).data, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    t = g > r + 6 && g > b + 6 ? 'pasto' : sat < .24 ? 'piedra' : r >= g && g >= b ? 'tierra' : 'piedra'; } catch (e) { }
+  SUELO_C.set(key, t); return t; }
+function pisada(x, y, corre, now) { const t = sueloEn(x, y), n = corre ? 2 : 1; if (t === 'madera') return;
+  for (let i = 0; i < (t === 'pasto' ? 2 + n : t === 'tierra' ? 2 + n : n); i++) { const s = Math.random() < .5 ? -1 : 1;
+    PISADAS.push({ t, x: x + s * (2 + Math.random() * 4), y: y - 1, vx: s * (6 + Math.random() * 10) * (corre ? 1.5 : 1), vy: t === 'pasto' ? -(18 + Math.random() * 16) : -(2 + Math.random() * 4), t0: now, vida: t === 'pasto' ? 360 : t === 'tierra' ? (corre ? 560 : 440) : 300, r: corre ? 1.4 : 1 }); }
+  if (PISADAS.length > 240) PISADAS.splice(0, PISADAS.length - 240); }
+// marca la pisada cuando el pie apoya (cuadros 2 y 6 del paso LPC), solo a quien se ve
+function pasos(now, cam) { if (G.scene !== 'town' || S.efectos === 'bajos') { PISADAS.length = 0; return; } const [cx, cy] = cam, ve = o => o.x > cx - 40 && o.x < cx + G.VW + 40 && o.y > cy - 40 && o.y < cy + G.VH + 60;
+  const marca = (o, f, corre) => { if (o._pf !== f && (f === 2 || f === 6)) pisada(o.x, o.y, corre, now); o._pf = f; };
+  if (G.moving && !G.oculto) marca(G, 1 + Math.floor(G.walk) % 8, G.corre); else G._pf = 0;
+  for (const n of PEOPLE) if (n.scene === 'town' && (n.paso || n.route) && ve(n)) marca(n, n.frame | 0, false); }
+function dibujarPisadas(g, cx, cy, now) { for (let i = PISADAS.length - 1; i >= 0; i--) { const p = PISADAS[i], k = (now - p.t0) / p.vida; if (k >= 1) { PISADAS.splice(i, 1); continue; } const dt = (now - p.t0) / 1000, x = p.x + p.vx * dt - cx;
+    if (p.t === 'pasto') { const y = p.y + p.vy * dt + 60 * dt * dt - cy; g.fillStyle = k < .5 ? '#7ab84a' : '#5a8a34'; g.globalAlpha = 1 - k * k; g.fillRect(Math.round(x), Math.round(y), 1, 2); }
+    else { const y = p.y + p.vy * dt - cy, r = (1.5 + k * 3.5) * p.r; g.globalAlpha = (p.t === 'tierra' ? .55 : .38) * (1 - k); g.fillStyle = p.t === 'tierra' ? '#b89868' : '#b8b0a0'; const R_ = Math.round(r); for (let dy = -R_; dy <= R_; dy++) { const w = Math.round(Math.sqrt(R_ * R_ - dy * dy) * 1.3); g.fillRect(Math.round(x) - w, Math.round(y + dy * .7), 2 * w || 1, 1); } } } // en píxeles, como el resto
+  g.globalAlpha = 1; }
 // globito de píxel con un signo: ! ? … !! zzz o gota
 function drawEmote(g, s, x, y, t) { const k = Math.min(1, t / 120), bob = Math.round(Math.sin(t / 140)), w = s === '…' || s === 'zzz' ? 17 : 13, h = 13, X = Math.round(x - w / 2), Y = Math.round(y - h * k + bob);
   g.fillStyle = '#2a1a12'; g.fillRect(X - 1, Y, w + 2, h); g.fillRect(X, Y - 1, w, h + 2); g.fillRect((X + w / 2 - 2) | 0, Y + h, 4, 2); g.fillStyle = '#fffaf0'; g.fillRect(X, Y, w, h); g.fillRect((X + w / 2 - 1) | 0, Y + h, 2, 1);
@@ -527,7 +563,7 @@ function drawTown(g, cam, VW, VH, chars, now, h) {
   // mar que se mueve
   const wp = pat(g, R.water); wp.setTransform(new DOMMatrix().translate(-cx + Math.round(Math.sin(t * .6) * 6), -cy + Math.round(t * 4) % 32)); g.fillStyle = wp; g.fillRect(0, 0, VW, VH);
   g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < WORLD.foam.length; i++) { const [x, y] = WORLD.foam[i]; if (x < cx - 20 || x > cx + VW + 20 || y < cy - 20 || y > cy + VH + 20) continue; if (Math.sin(t * 2 + i * 1.7) > .2) g.fillRect(Math.round(x - cx - 2), Math.round(y - cy), 4, 1); }
-  g.drawImage(WORLD.ground, cx, cy, VW, VH, 0, 0, VW, VH); ISLA().dibujar && ISLA().dibujar(g, cam, now);
+  g.drawImage(WORLD.ground, cx, cy, VW, VH, 0, 0, VW, VH); ISLA().dibujar && ISLA().dibujar(g, cam, now); dibujarPisadas(g, cx, cy, now);
   // sombras según el sol
   const sn = sun(h);
   if (sn) { g.fillStyle = `rgba(15,20,45,${sn.alpha})`;
