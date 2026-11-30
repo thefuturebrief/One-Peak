@@ -301,12 +301,13 @@ function walkableTown(x, y) {
 }
 function segDist(a, b, x, y) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); }
 function blocked(x, y) {
-  const crowd = PEOPLE.some(n => n.scene === G.scene && !n.goal && !n.route && !(n.camino && n.camino.length) && Math.abs(n.x - x) < 10 && Math.abs(n.y - y) < 6); // quien camina no te corta el paso
+  const crowd = PEOPLE.some(n => n.scene === G.scene && n.id !== F.stCompa && !n.goal && !n.route && !(n.camino && n.camino.length) && Math.abs(n.x - x) < 10 && Math.abs(n.y - y) < 6
+    && !(Math.abs(n.x - G.x) < 16 && Math.abs(n.y - G.y) < 6)); // quien camina no te corta el paso; tu compañero tampoco; y si ya estás encima de alguien, puedes salir
   if (G.scene === 'town') return !walkableTown(x, y) || crowd;
   const I = interior(G.scene); if (I.dentro) return !I.dentro(x, y) || hit(I.blocks, x, y) || crowd; return x < WALL + 2 || x > I.w - WALL - 2 || y > I.h - WALL || hit(I.blocks, x, y) || crowd;
 }
 function fade(cb) { sfx('puerta'); const f = document.getElementById('fadeov'); f.style.opacity = 1; setTimeout(() => { cb(); f.style.opacity = 0; }, 330); }
-function enter(scene, [x, y], dir) { G.scene = scene; G.x = x; G.y = y; G.dir = dir; clearBubbles(); const pn = document.getElementById('placeName'); pn.textContent = scene === 'town' ? ISLA().n : interior(scene).name; pn.style.opacity = 1; clearTimeout(pn._t); pn._t = setTimeout(() => pn.style.opacity = 0, 2600); if (G.listo) guardarAuto(); }
+function enter(scene, [x, y], dir) { G.scene = scene; G.x = x; G.y = y; G.dir = dir; G.rastro = []; clearBubbles(); const pn = document.getElementById('placeName'); pn.textContent = scene === 'town' ? ISLA().n : interior(scene).name; pn.style.opacity = 1; clearTimeout(pn._t); pn._t = setTimeout(() => pn.style.opacity = 0, 2600); if (G.listo) guardarAuto(); }
 let OBJS = [];
 function startGame(rest) {
   attract.on = false; keyHandler = null; show(''); app.classList.add('playing'); cv.hidden = false; document.getElementById('hud').hidden = false; fitGame();
@@ -378,7 +379,9 @@ function barkOf(n) { const ph = fase(), pool = (ph && n.fases && n.fases[ph]) ||
 // ---------- interacción ----------
 function nearest() {
   let best = null, bd = 44;
-  for (const n of PEOPLE) if (n.scene === G.scene && n.greet && !(F.stSigue && n.id === F.stCompa)) { const d = Math.hypot(n.x - G.x, n.y - G.y); if (d < bd) { bd = d; best = { type: 'npc', n }; } }
+  for (const n of PEOPLE) if (n.scene === G.scene && n.greet && !(F.stSigue && n.id === F.stCompa)) {
+    // mirando hacia alguien llegas el doble de lejos: al vendedor se le habla por encima del mostrador
+    let d = Math.hypot(n.x - G.x, n.y - G.y); if (dirTo(G, n) === G.dir) d *= .5; if (n.id === F.stCompa) d += 18; if (d < bd) { bd = d; best = { type: 'npc', n }; } }
   for (const o of OBJS) if (o.scene === G.scene && (!o.si || o.si())) { const d = Math.hypot(o.x - G.x, o.y - G.y); if (d < bd) { bd = d; best = { type: 'obj', o, x: o.x, y: o.y }; } }
   if (G.scene === 'town') { const pb = pasarelaCerca(); if (pb) return pb; for (const s of WORLD.doors) { const [dx, dy] = s.door; if (Math.abs(G.x - dx) < 18 && G.y > dy - 6 && G.y < dy + 26) return { type: 'door', s }; } }
   else for (const d of interior(G.scene).doors) if (hit([d.r], G.x, G.y)) return { type: 'idoor', d };
@@ -448,7 +451,8 @@ function loop(now) {
     G.moving = !!(vx || vy);
     if (G.moving) { const running = K.shift || G.run, sp = (running ? 175 : 112) * dt * (vx && vy ? .7071 : 1), nx = G.x + vx * sp, ny = G.y + vy * sp;
       if (!blocked(nx - 6, G.y) && !blocked(nx + 6, G.y)) G.x = nx; if (!blocked(G.x - 6, ny) && !blocked(G.x + 6, ny)) G.y = ny;
-      G.dir = vx < 0 ? 'left' : vx > 0 ? 'right' : vy < 0 ? 'up' : 'down'; G.walk += dt * (running ? 17 : 12); }
+      G.dir = vx < 0 ? 'left' : vx > 0 ? 'right' : vy < 0 ? 'up' : 'down'; G.walk += dt * (running ? 17 : 12);
+      const r = G.rastro || (G.rastro = []), u = r[r.length - 1]; if (!u || Math.hypot(u[0] - G.x, u[1] - G.y) > 4) { r.push([G.x, G.y]); if (r.length > 60) r.shift(); } }
     if (!G.lapse) G.minutes += dt * 1.0; ISLA().tick && ISLA().tick(now, dt);
     for (const n of PEOPLE) { if (n.route) { n.t = (n.t || rnd() * 100) + dt; const [x, y, d] = where(n.route.map(([a, b]) => [a * T, b * T]), n.speed, n.t); n.x = x; n.y = y; n.dir = d; n.frame = 1 + Math.floor(n.t * 9) % 8; }
       if (n.scene === G.scene && now > n.nextBark && now > (G.ultBark || 0) + 1600 && !n.chat && Math.hypot(n.x - G.x, n.y - G.y) < 240) { bubble(n, barkOf(n)); G.ultBark = now; n.nextBark = now + 11000 + rnd() * 12000; } }
@@ -503,6 +507,13 @@ function walkTo(n, [tx, ty], speed = 70, done) { n.goal = { x: n.scene === 'town
 function stepWalkers(dt) { for (const n of [...PEOPLE]) { const q = n.goal; if (!q) continue; const dx = q.x - n.x, dy = q.y - n.y, d = Math.hypot(dx, dy), st = q.speed * dt;
     if (d <= st) { n.x = q.x; n.y = q.y; n.goal = null; n.paso = false; n.frame = 0; q.done && q.done(n); continue; }
     n.x += dx / d * st; n.y += dy / d * st; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); n.paso = true; n.wk = (n.wk || 0) + dt * 10; n.frame = 1 + Math.floor(n.wk) % 8; } }
+// el compañero pisa por donde pisaste, unos pasos detrás: así no atraviesa paredes ni se te pone delante
+function seguirCompa(c) { if (!c || G.paused || G.talking) return; c.quieto = true;
+  if (c.scene !== G.scene) { const b = { up: [0, 20], down: [0, -20], left: [20, 0], right: [-20, 0] }[G.dir] || [0, 20]; c.scene = G.scene; c.goal = null;
+    [c.x, c.y] = blocked(G.x + b[0], G.y + b[1]) ? [G.x, G.y] : [G.x + b[0], G.y + b[1]]; c.dir = G.dir; return; }
+  const r = G.rastro || []; let L = 0, p = null; for (let i = r.length - 1; i > 0; i--) { L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); if (L >= 30) { p = r[i - 1]; break; } }
+  const d = Math.hypot(c.x - G.x, c.y - G.y); if (!p || d < 24) return; // quieto si ya está cerca: no te da vueltas
+  const dp = Math.hypot(p[0] - c.x, p[1] - c.y); if (dp > 3) c.goal = { x: p[0], y: p[1], speed: Math.max(G.run ? 180 : 118, Math.min(260, dp * 4)) }; }
 // pasar el tiempo de golpe pero a la vista: la luz cambia poco a poco
 function timelapse(toMin, ms, done) { const from = G.minutes, t0 = performance.now(); G.lapse = true; const step = now => { const k = Math.min(1, (now - t0) / ms); G.minutes = from + (toMin - from) * (k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(step); else { G.lapse = false; done && done(); } }; requestAnimationFrame(step); }
 function shade(g, x, y, r) { g.fillStyle = 'rgba(20,10,5,.28)'; g.beginPath(); g.ellipse(Math.round(x), Math.round(y), r, 4, 0, 0, 7); g.fill(); }

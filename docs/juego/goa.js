@@ -249,7 +249,7 @@ function goaTick(now) { if (G.lapse) return;
   if (!F.goaTerminal && G.scene === 'town' && G.x > 71.2 * T && G.y > 38.6 * T && G.y < 41.6 * T) { G.x = 70.4 * T; const b = P('bram'); if (b) { b.dir = 'left'; bubble(b, pick(['Alto. Forasteros, no.', 'Ni un paso más. Hoy no.', 'Que no. Que te des la vuelta.']), 2000); } }
   // el compañero te sigue de escena en escena
   const c = F.stCompa && F.goaSigue !== false && P(F.stCompa);
-  if (c) { c.quieto = true; if (c.scene !== G.scene) { c.scene = G.scene; c.x = G.x - 24; c.y = G.y + 2; } else if (Math.hypot(c.x - G.x, c.y - G.y) > 52) c.goal = { x: G.x - (G.dir === 'left' ? -26 : 26), y: G.y + 4, speed: G.run ? 190 : 130 }; }
+  seguirCompa(c);
   // a veces, dos vecinos se paran a charlar
   if (Math.random() < .08) charlaGoa(); }
 const CHARLAS = [['¿Te has enterado de lo del edicto?', 'Cinco días. Pobre gente.'], ['Dicen que el marqués da una fiesta.', 'El marqués siempre da una fiesta.'], ['¿Has visto el barco de la Marina?', '¿Qué barco? Yo no he visto nada.'], ['El pan ha subido otra vez.', 'Todo sube menos mi paga.'],

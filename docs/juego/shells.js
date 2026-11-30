@@ -404,7 +404,7 @@ function shellsTick(now) {
   if (G.scene === 'town' && !openBase() && G.x > 18.2 * T && G.x < 47.8 * T && G.y > 2.6 * T && G.y < 15.2 * T && !G.paused) { G.x = 33 * T; G.y = 17.6 * T; bubble(P('guardia1'), F.stDesfile ? '¡Hoy no entra nadie! ¡Hay desfile!' : 'Esto es una base de la Marina, no un paseo. Fuera.', 2200); }
   // el compañero te sigue de escena en escena
   const c = F.stSigue && P(F.stCompa);
-  if (c && !G.paused && !G.talking) { c.quieto = true; if (c.scene !== G.scene) { c.scene = G.scene; c.x = G.x - 24; c.y = G.y + 2; } else if (Math.hypot(c.x - G.x, c.y - G.y) > 52) c.goal = { x: G.x - (G.dir === 'left' ? -26 : 26), y: G.y + 4, speed: G.run ? 190 : 130 }; }
+  seguirCompa(c);
   // al cruzar el patio con lo recuperado, junto al cañón de saludo
   if (F.stTengo && !F.stCanon && G.scene === 'town' && !G.talking && Math.hypot(G.x - WORLD.canonPos[0], G.y - WORLD.canonPos[1]) < 3 * T) canonazo();
   // la huida: disparos, marines detrás y el barco esperando

@@ -68,7 +68,7 @@ function drawRoof(g, x, y, w, h, kind) {
   return { ridgeY: y + ry };
 }
 const ESTUCO = { blanco: ['#ece4d4', '#d8cfbd'], ocre: ['#e2c08a', '#cba56c'], rosa: ['#e8c0b0', '#d4a594'], celeste: ['#c8dae0', '#adc4cc'], verde: ['#c8d8b8', '#aec29c'] };
-function drawFacade(g, x, y, w, h, kind, color) {
+function drawFacade(g, x, y, w, h, kind, color, hueco) { // hueco: {puerta: x, ventanas: [x]} para no pintar arcos ni columnas encima
   if (kind === 'estuco' || kind === 'ladrillo') { const E = ESTUCO[color] || ESTUCO.blanco;
     if (kind === 'estuco') { g.fillStyle = E[0]; g.fillRect(x, y, w, h); for (let i = 0; i < w * h / 40; i++) { g.fillStyle = hash(i, w, 71) < .5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.12)'; g.fillRect(x + hash(i, 1, 72) * w, y + hash(i, 2, 72) * h, 2 + hash(i, 3, 72) * 3, 1); }
       for (const px of [x, x + w - 10]) for (let py = y + 4; py < y + h - 8; py += 14) { g.fillStyle = (py / 14 | 0) % 2 ? '#c4bcae' : '#b2aa9a'; g.fillRect(px + ((py / 14 | 0) % 2 ? 0 : 0), py, 10, 13); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(px, py + 13, 10, 1); }
@@ -84,9 +84,14 @@ function drawFacade(g, x, y, w, h, kind, color) {
       g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(px, y, 1, h); px += pw; }
     for (let i = 0; i < w / 30; i++) { const px = x + hash(i, 7, 84) * (w - 14), py = y + hash(i, 8, 84) * (h - 14); g.fillStyle = ['#b8443a', '#3a6ab0', '#d8b040', '#4a8a5a'][i % 4]; g.fillRect(px, py, 12, 10); g.strokeStyle = 'rgba(20,14,10,.7)'; g.strokeRect(px + .5, py + .5, 11, 9); g.fillStyle = '#2a2a2a'; g.fillRect(px + 1, py + 1, 1, 1); g.fillRect(px + 10, py + 8, 1, 1); } }
   else if (kind === 'arcos' || kind === 'columnas') { g.fillStyle = pat(g, R.stonewall); g.fillRect(x, y, w, h); g.fillStyle = 'rgba(240,230,210,.25)'; g.fillRect(x, y, w, h);
-    if (kind === 'arcos' && w > 60) { const n = Math.max(2, Math.round(w / 52)), aw = w / n; for (let i = 0; i < n; i++) { const ax = x + i * aw + 6, ab = y + h - 6, at = y + h * .3, ww = aw - 12; g.fillStyle = '#1e1610'; g.beginPath(); g.moveTo(ax, ab); g.lineTo(ax, at + ww / 2); g.arc(ax + ww / 2, at + ww / 2, ww / 2, Math.PI, 0); g.lineTo(ax + ww, ab); g.fill();
+    if (kind === 'arcos' && w > 60) { // los arcos se reparten desde la puerta, que es uno de ellos (abierto, sin puerta pegada)
+      const aw = 52, c0 = hueco && hueco.puerta != null ? hueco.puerta : x + w / 2, cs = []; for (let j = -20; j <= 20; j++) { const c = c0 + j * aw; if (c - aw / 2 >= x - 1 && c + aw / 2 <= x + w + 1) cs.push(c); }
+      for (const c of cs) { const ax = c - aw / 2 + 6, ab = y + h - 6, at = y + h * .3, ww = aw - 12, entrada = hueco && hueco.puerta != null && Math.abs(c - c0) < 1; g.fillStyle = '#1e1610';
+      if (entrada) { g.beginPath(); g.moveTo(ax, ab); g.lineTo(ax, at + ww / 2); g.arc(ax + ww / 2, at + ww / 2, ww / 2, Math.PI, 0); g.lineTo(ax + ww, ab); g.fill(); const lg = g.createLinearGradient(0, at, 0, ab); lg.addColorStop(0, 'rgba(255,190,110,0)'); lg.addColorStop(1, 'rgba(255,190,110,.32)'); g.fillStyle = lg; g.fillRect(ax + 3, at + ww / 2, ww - 6, ab - at - ww / 2);
+        g.fillStyle = '#8a8478'; g.fillRect(ax - 2, ab - 2, ww + 4, 3); g.strokeStyle = '#e8dcc4'; g.lineWidth = 3; g.beginPath(); g.arc(ax + ww / 2, at + ww / 2, ww / 2 + 1, Math.PI, 0); g.stroke(); g.fillStyle = '#e8dcc4'; g.fillRect(ax + ww / 2 - 3, at - 3, 6, 6); g.lineWidth = 1; continue; }
+      const i = Math.round((c - c0) / aw) + 30; g.beginPath(); g.moveTo(ax, ab); g.lineTo(ax, at + ww / 2); g.arc(ax + ww / 2, at + ww / 2, ww / 2, Math.PI, 0); g.lineTo(ax + ww, ab); g.fill();
       g.fillStyle = 'rgba(255,200,120,.12)'; g.fillRect(ax, ab - 14, ww, 14); for (let k = 0; k < 3; k++) { g.fillStyle = ['#c8402e', '#e8c060', '#6a9a4a'][(i + k) % 3]; g.beginPath(); g.arc(ax + 8 + k * (ww - 16) / 2, ab - 6, 4, 0, 7); g.fill(); } g.strokeStyle = '#e8dcc4'; g.lineWidth = 2; g.beginPath(); g.arc(ax + ww / 2, at + ww / 2, ww / 2 + 1, Math.PI, 0); g.stroke(); g.lineWidth = 1; } }
-    else { const n = Math.max(3, Math.round(w / 36)); for (let i = 0; i <= n; i++) { const cx = x + 8 + i * (w - 16) / n; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx - 4, y + 10, 10, h - 16); g.fillStyle = '#ece6d8'; g.fillRect(cx - 5, y + 10, 9, h - 16); g.fillStyle = '#ffffff'; g.fillRect(cx - 4, y + 10, 2, h - 16); g.fillStyle = '#c8c0ae'; g.fillRect(cx - 7, y + 8, 13, 4); g.fillRect(cx - 7, y + h - 10, 13, 4); } } }
+    else { const n = Math.max(3, Math.round(w / 36)); for (let i = 0; i <= n; i++) { const cx = x + 8 + i * (w - 16) / n; if (hueco && (Math.abs(cx - hueco.puerta) < 26 || (hueco.ventanas || []).some(v => Math.abs(cx - v) < 20))) continue; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx - 4, y + 10, 10, h - 16); g.fillStyle = '#ece6d8'; g.fillRect(cx - 5, y + 10, 9, h - 16); g.fillStyle = '#ffffff'; g.fillRect(cx - 4, y + 10, 2, h - 16); g.fillStyle = '#c8c0ae'; g.fillRect(cx - 7, y + 8, 13, 4); g.fillRect(cx - 7, y + h - 10, 13, 4); } } }
   else { g.fillStyle = kind === 'piedra' ? pat(g, R.stonewall) : pat(g, R.planks, true); g.fillRect(x, y, w, h);
     if (kind === 'madera') { g.fillStyle = 'rgba(70,40,20,.25)'; g.fillRect(x, y, w, h); for (let px = x; px <= x + w - 6; px += 3 * T) { g.fillStyle = '#4a2c18'; g.fillRect(px, y, 6, h); g.fillStyle = '#7a5030'; g.fillRect(px + 1, y, 2, h); } g.fillStyle = '#4a2c18'; g.fillRect(x + w - 6, y, 6, h); }
     else { for (let py = y; py < y + h; py += 16) for (const px of [x, x + w - 12]) { g.fillStyle = (py / 16) % 2 ? '#c9c4bc' : '#b3ada5'; g.fillRect(px, py, 12, 15); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px, py + 15, 12, 1); } } }
@@ -121,7 +126,7 @@ function buildBuilding(b) {
   const [c, g] = mkCanvas(w + 2 * over, base - top + extra), ox = over;
   if (e.pilotes) for (let px = 4; px < w; px += 30) { g.fillStyle = '#3a2418'; g.fillRect(ox + px, base - top - 4, 6, extra + 4); g.fillStyle = '#6a4228'; g.fillRect(ox + px + 1, base - top - 4, 2, extra + 4); }
   const fy = roofH - 10, gy = fy + EX; // gy: arriba de la planta baja
-  drawFacade(g, ox, fy, w, FH, e.fachada, e.color);
+  drawFacade(g, ox, fy, w, FH, e.fachada, e.color, { puerta: ox + e.puerta * T, ventanas: (e.ventanas || []).map(v => ox + v * T) });
   // paredes laterales bajo el alero: la misma fachada, en sombra y fugando hacia atrás, para que la casa tenga volumen
   const sw = Math.round(over * .8);
   for (const s of [-1, 1]) { const x0 = s < 0 ? ox : ox + w, pts = [[x0, fy], [x0, fy + FH], [x0 + s * sw, fy + FH - sw * .6], [x0 + s * sw, fy]];
@@ -138,7 +143,7 @@ function buildBuilding(b) {
   for (let k = 1; k < P; k++) for (const wv of (e.ventanasAlto || e.ventanas)) { const cx = ox + wv * T, wyR = gy - k * 2 * T + 22; put(g, R.win, cx - 16, wyR); wins.push([wx + wv * T - 13, top + wyR + 3, 26, 24]);
     if ((e.balcon || []).includes(wv)) { g.fillStyle = '#2a2a33'; g.fillRect(cx - 22, wyR + 30, 44, 3); for (let bx = cx - 21; bx <= cx + 21; bx += 5) g.fillRect(bx, wyR + 18, 1, 13); g.fillRect(cx - 22, wyR + 17, 44, 2); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx - 22, wyR + 33, 44, 3); if (flores) put(g, R.flowerbox, cx - 17, wyR + 14); }
     else if (flores && hash(wv * 7, k, b.id.length) < .5) put(g, R.flowerbox, cx - 17, wyR + 28); }
-  const dc = ox + e.puerta * T; put(g, R.door[e.puertaColor || DOORCOLOR[b.id] || 'marron'], dc - 16, fy + FH - 6 - 48 + 4);
+  const dc = ox + e.puerta * T; if (e.fachada !== 'arcos' || w <= 60) put(g, R.door[e.puertaColor || DOORCOLOR[b.id] || 'marron'], dc - 16, fy + FH - 6 - 48 + 4);
   if (e.toldo) { const tx = dc - 34, tw = 68, ty = gy + 14, col = { rojo: '#c8402e', verde: '#3f7a4a', azul: '#2f6fb7', ocre: '#c8962e' }[e.toldo] || e.toldo;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(tx, ty + 18, tw, 6); for (let k = 0; k < tw; k += 8) { g.fillStyle = (k / 8) % 2 ? '#f4ecd8' : col; g.beginPath(); g.moveTo(tx + k, ty); g.lineTo(tx + k + 8, ty); g.lineTo(tx + k + 8, ty + 16); g.quadraticCurveTo(tx + k + 4, ty + 21, tx + k, ty + 16); g.closePath(); g.fill(); }
     g.fillStyle = '#2a1a12'; g.fillRect(tx, ty - 2, tw, 2); }
@@ -386,6 +391,11 @@ function buildInteriors(b) {
     for (const [s, side] of sides) { const other = sides.find(([t]) => t !== s), d = s.addDoor(x, y, o, len, side); d.to = other ? other[0].id : 'town'; d.twin = other ? { s: other[0], side: other[1], x, y, o, len } : null; }
   }
   for (const s of scenes) for (const d of s.doors) if (d.twin) d.at = d.twin.s.doorArrival(d.twin.x, d.twin.y, d.twin.o, d.twin.len, d.twin.side);
+  // una puerta al fondo que da a otro cuarto lleva una ventanita al lado: así se lee que detrás sigue la casa
+  for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin) continue;
+    const dc = s.X(x + len / 2), wy = s.Y(y) - 2 * T + 8, libre = cx => cx - 18 > WALL && cx + 18 < s.w - WALL && !s.items.some(it => it.x < cx + 20 && it.x + it.img[3] > cx - 20 && it.y < wy + 46 && it.y + it.img[4] > wy)
+      && !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - cx) < 40) && !s.doors.some(e => e !== d && e.args[4] === 'N' && Math.abs(s.X(e.args[0] + e.args[3] / 2) - cx) < 44);
+    const cx = [dc + len * T / 2 + 26, dc - len * T / 2 - 26].find(libre); if (cx) put(s.canvas.getContext('2d'), R.winTall, cx - 16, wy); }
   return { scenes, entrance: scenes.find(s => s.doors.some(d => d.to === 'town')), sceneOfPt };
 }
 function buildScene(b, sc, all) {
