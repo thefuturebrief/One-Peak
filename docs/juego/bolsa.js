@@ -14,6 +14,13 @@ const tiene = id => (S.bag || []).includes(id);
 function darObjeto(id, silencio, n) { S.bag = S.bag || []; if (n) { S.cant = S.cant || {}; S.cant[id] = (S.cant[id] || 0) + n; } if (tiene(id)) return; S.bag.push(id); document.getElementById('openBag').classList.add('new'); if (!silencio) aviso(id); if (id === 'brujula') document.getElementById('compBtn').hidden = false; }
 function colgar(id, hueco) { const E = equipo(true); for (const k in E) if (E[k] === id) E[k] = null; E[hueco] = id; if (arma(id) && (!S.arma || !Object.values(E).includes(S.arma))) S.arma = id; if (S.arma && !Object.values(E).includes(S.arma)) S.arma = ['der', 'izq', 'espalda'].map(k => E[k]).find(v => v && arma(v)) || null; guardarAuto(); }
 function descolgar(id) { const E = equipo(true); for (const k in E) if (E[k] === id) E[k] = null; if (S.arma === id) S.arma = ['der', 'izq', 'espalda'].map(k => E[k]).find(v => v && arma(v)) || null; guardarAuto(); }
+// barra de abajo: lo que llevas encima, a mano con 1, 2 y 3; la marcada es la que desenvainas para pelear
+const BARRA = [['der', 'Cinto der.'], ['izq', 'Cinto izq.'], ['espalda', 'Espalda']];
+let BARRA_FIRMA = '';
+function barraTick() { const el = document.getElementById('barra'); if (!el) return; const E = equipo(), firma = JSON.stringify([E, S.arma]); el.hidden = G.scene == null || !(E.der || E.izq || E.espalda); if (firma === BARRA_FIRMA) return; BARRA_FIRMA = firma;
+  el.innerHTML = BARRA.map(([k, n], i) => `<button type="button" class="hb-slot${E[k] && E[k] === S.arma ? ' on' : ''}${E[k] ? '' : ' vacio'}" data-n="${i}" aria-label="${i + 1}: ${n}${E[k] ? ', ' + infoObjeto(E[k]).n : ', vacío'}"><kbd>${i + 1}</kbd></button>`).join('');
+  el.querySelectorAll('.hb-slot').forEach(b => { const id = E[BARRA[+b.dataset.n][0]]; if (id) b.appendChild(infoObjeto(id).icono(64)); b.onclick = () => elegirBarra(+b.dataset.n); }); }
+function elegirBarra(i) { const id = equipo()[BARRA[i][0]]; if (!id) return; if (arma(id)) { S.arma = id; const a = arma(id); bubble({ x: G.x, y: G.y, scene: G.scene }, a.n, 1100); sfx('ui'); } else if (id === 'farol') { bubble({ x: G.x, y: G.y, scene: G.scene }, 'Farol al cinto.', 1000); } barraTick(); }
 function quitarObjeto(id) { S.bag = (S.bag || []).filter(x => x !== id); if (S.arma === id) S.arma = null; }
 // aviso arriba al centro, con la imagen del objeto; si llegan varios, van en fila
 const AVISOS = [];

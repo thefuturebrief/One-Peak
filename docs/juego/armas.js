@@ -231,14 +231,14 @@ function equipo(persistir) { const E = { izq: null, der: null, espalda: null, ..
   if (S.arma && tiene(S.arma) && !Object.values(E).includes(S.arma)) { const v = dondeVa(S.arma); if (v === 'espalda') E.espalda = S.arma; else if (!E.der) E.der = S.arma; else if (!E.izq) E.izq = S.arma; else E.der = S.arma; }
   if (persistir) S.cinto = E; return E; }
 // cadera de cada lado, centro de la espalda y ángulo de la pieza según hacia dónde miras (cuadro LPC de 64: pies en y = 60)
-const CADERA = { down: { der: [24, 41], izq: [40, 41] }, up: { der: [40, 41], izq: [24, 41] }, right: { der: [31, 41], izq: [34, 41] }, left: { der: [30, 41], izq: [33, 41] } };
+const CADERA = { down: { der: [22, 47], izq: [42, 47] }, up: { der: [42, 47], izq: [22, 47] }, right: { der: [31, 47], izq: [34, 47] }, left: { der: [30, 47], izq: [33, 47] } }; // la cintura del LPC: donde empieza el pantalón
 const EQ_SPR = {};
 function piezaEncima(id, hueco, dir) { const key = id + hueco + dir; if (EQ_SPR[key]) return EQ_SPR[key]; const a = arma(id); if (!a) return null;
   let ang, k, funda = false, ancla = [0, 0];
-  if (hueco === 'espalda') { k = .76; ang = { up: .6, down: -.6, right: -.45, left: .45 }[dir]; }
-  else { k = .6; const izqPant = (dir === 'down' && hueco === 'izq') || (dir === 'up' && hueco === 'der') || dir === 'left'; // la pieza cae hacia fuera o hacia atrás
-    if (CUELGA.has(a.tipo)) { ang = dir === 'right' ? .35 : dir === 'left' ? -.35 : izqPant ? .2 : -.2; ancla = [0, -7]; }
-    else { funda = !!FORMA_ESPADA[a.tipo]; ang = dir === 'right' ? Math.PI + .6 : dir === 'left' ? Math.PI - .6 : Math.PI + (izqPant ? -.3 : .3); ancla = [0, -6]; } }
+  if (hueco === 'espalda') { k = .68; ang = { up: .6, down: -.6, right: -.45, left: .45 }[dir]; }
+  else { k = .55; const izqPant = (dir === 'down' && hueco === 'izq') || (dir === 'up' && hueco === 'der') || dir === 'left'; // la pieza cae hacia fuera o hacia atrás
+    if (CUELGA.has(a.tipo)) { ang = Math.PI + (dir === 'right' ? .45 : dir === 'left' ? -.45 : izqPant ? -.18 : .18); ancla = [0, 6]; k = .4; } // por el mango, la cabeza abajo
+    else { funda = !!FORMA_ESPADA[a.tipo]; ang = dir === 'right' ? Math.PI + .7 : dir === 'left' ? Math.PI - .7 : Math.PI + (izqPant ? -.22 : .22); ancla = [0, -6]; } }
   return EQ_SPR[key] = pintaArma(a, { ang, k, funda, ancla }); }
 const pxLinea = (g, x0, y0, x1, y1, col, w = 2) => { g.fillStyle = col; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, 1); };
 function faroCinto(g, x, y) { const X = Math.round(x) - 3, Y = Math.round(y); g.fillStyle = '#140c08'; g.fillRect(X + 2, Y - 1, 3, 2); g.fillRect(X, Y + 1, 7, 9); g.fillStyle = '#b08a2a'; g.fillRect(X + 1, Y + 2, 5, 1); g.fillRect(X + 1, Y + 8, 5, 1);
@@ -248,11 +248,11 @@ function fundaPistola(g, x, y, dir) { const hx = Math.round(x), hy = Math.round(
 // tras: la capa de detrás del cuerpo; fuera: el id que tienes en la mano y no va colgado
 function drawEquipo(g, x, y, dir, tras, fuera) { const E = equipo(), X0 = Math.round(x - 32), Y0 = Math.round(y - 60), cue = '#3a2214';
   const esp = E.espalda !== fuera && E.espalda, espDelante = dir === 'up';
-  if (esp && tras !== espDelante) { const p = piezaEncima(esp, 'espalda', dir); if (p) { const [bx, by] = { up: [32, 33], down: [32, 31], right: [26, 30], left: [38, 30] }[dir]; g.drawImage(p.c, Math.round(X0 + bx - p.ax), Math.round(Y0 + by - p.ay)); } }
+  if (esp && tras !== espDelante) { const p = piezaEncima(esp, 'espalda', dir); if (p) { const [bx, by] = { up: [32, 38], down: [32, 36], right: [26, 36], left: [38, 36] }[dir]; g.drawImage(p.c, Math.round(X0 + bx - p.ax), Math.round(Y0 + by - p.ay)); } }
   if (tras) { for (const h of ['izq', 'der']) { const id = E[h]; if (!id || id === fuera || !((dir === 'right' && h === 'izq') || (dir === 'left' && h === 'der'))) continue; pieza(h, id); } return; }
   // correa en bandolera y cinto
-  if (esp) { if (dir === 'down') pxLinea(g, X0 + 25, Y0 + 27, X0 + 38, Y0 + 40, cue); else if (dir === 'up') pxLinea(g, X0 + 38, Y0 + 27, X0 + 25, Y0 + 40, cue); else pxLinea(g, X0 + (dir === 'right' ? 33 : 31), Y0 + 27, X0 + (dir === 'right' ? 30 : 34), Y0 + 40, cue); }
-  if (E.izq || E.der) { const [a0, a1] = dir === 'down' || dir === 'up' ? [22, 42] : [26, 38]; g.fillStyle = cue; g.fillRect(X0 + a0, Y0 + 39, a1 - a0, 2); if (dir === 'down') { g.fillStyle = '#b08a2a'; g.fillRect(X0 + 31, Y0 + 39, 3, 2); } }
+  if (esp) { if (dir === 'down') pxLinea(g, X0 + 24, Y0 + 33, X0 + 39, Y0 + 46, cue); else if (dir === 'up') pxLinea(g, X0 + 39, Y0 + 33, X0 + 24, Y0 + 46, cue); else pxLinea(g, X0 + (dir === 'right' ? 33 : 31), Y0 + 33, X0 + (dir === 'right' ? 30 : 34), Y0 + 46, cue); }
+  if (E.izq || E.der) { const [a0, a1] = dir === 'down' || dir === 'up' ? [20, 44] : [26, 38]; g.fillStyle = cue; g.fillRect(X0 + a0, Y0 + 45, a1 - a0, 2); if (dir === 'down') { g.fillStyle = '#b08a2a'; g.fillRect(X0 + 31, Y0 + 45, 3, 2); } }
   for (const h of ['izq', 'der']) { const id = E[h]; if (!id || id === fuera || (dir === 'right' && h === 'izq') || (dir === 'left' && h === 'der')) continue; pieza(h, id); }
   function pieza(h, id) { const [hx, hy] = CADERA[dir][h], px = X0 + hx, py = Y0 + hy;
     if (id === 'farol') return faroCinto(g, px, py); const a = arma(id); if (!a) return; if (a.tipo === 'pistola') return fundaPistola(g, px, py, dir);

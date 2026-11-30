@@ -88,6 +88,12 @@ input.name:focus{border-color:var(--gold)}
 .periodico .cols section{border-left:1px solid rgba(35,26,18,.3);padding-left:12px}.periodico .cols section:first-child{border-left:0;padding-left:0}
 .periodico h3{margin:4px 0 6px;font:800 15px/1.2 Georgia,serif}.periodico .cols p{margin:0 0 8px;font-size:13.5px;line-height:1.45;text-align:justify}
 .periodico .cerrar{display:block;margin:14px auto 0;font:700 13px/1 var(--f);background:#231a12;color:#efe6d2;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}.periodico .cerrar:focus-visible{outline:2px solid #2f4f9a;outline-offset:3px}
+.barra{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:16px;background:rgba(18,14,12,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08)}
+#hud.talking .barra{display:none}
+.hb-slot{all:unset;box-sizing:border-box;width:58px;height:58px;border-radius:12px;display:grid;place-items:center;position:relative;cursor:pointer;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1)}
+.hb-slot canvas{width:48px;height:48px;image-rendering:pixelated}.hb-slot.vacio{cursor:default;border-style:dashed;opacity:.55}.hb-slot.on{border-color:var(--gold);background:rgba(255,200,90,.14);box-shadow:0 0 0 1px rgba(255,200,90,.25),0 6px 18px rgba(0,0,0,.35)}
+.hb-slot kbd{position:absolute;left:4px;top:3px;font:800 10px/1 var(--f);color:var(--dim);background:none;border:0;padding:0}.hb-slot:focus-visible{outline:2px solid #fff}
+@media (pointer:coarse){.barra{bottom:auto;top:calc(max(14px,env(safe-area-inset-top,0px)) + 52px);left:max(16px,env(safe-area-inset-left,0px));transform:none}.hb-slot{width:46px;height:46px}.hb-slot canvas{width:32px;height:32px}}
 .mini{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(max(14px,env(safe-area-inset-top,0px)) + 52px);padding:6px;border-radius:16px;cursor:zoom-in;transition:width .2s}
 .mini canvas{display:block;width:200px;height:auto;border-radius:11px}.mini.grande{cursor:zoom-out}.mini.grande canvas{width:min(460px,70vw)}
 .mini .ley{display:none;gap:12px;flex-wrap:wrap;padding:8px 6px 2px;font-size:12px;color:var(--dim)}.mini.grande .ley{display:flex}
@@ -344,6 +350,7 @@ input.name:focus{border-color:var(--gold)}
     <div class="place glass" id="placeName">Kalé</div>
     <div class="purse glass"><i></i><span>300</span><b>฿</b></div>
     <div class="hbtns"><button class="hb glass" id="compBtn" type="button" hidden aria-pressed="false">Brújula <kbd>C</kbd></button><button class="hb glass" id="openBag" type="button">Bolsa <kbd>I</kbd></button><button class="hb glass" id="pauseBtn" type="button" aria-label="Pausa">❚❚</button></div>
+    <div id="barra" class="barra" hidden aria-label="Lo que llevas encima (1, 2, 3)"></div>
     <div id="brujula" hidden aria-label="Brújula"><canvas id="bruCv" width="220" height="220"></canvas></div>
     <div class="franjas" aria-hidden="true"></div>
     <div id="overlays"></div>
