@@ -44,7 +44,7 @@ function openPanel(tab = 'bolsa', sub) { sfx('pagina'); G.paused = true; G.keys 
   d.innerHTML = `<div class="glass book" role="dialog" aria-label="${PESTANAS.find(p => p[0] === tab)[1]}"><div class="tabs top">${PESTANAS.map(([k, n, kb]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${n} <kbd>${kb}</kbd></button>`).join('')}<button type="button" class="x" aria-label="Cerrar">Cerrar ✕</button></div>
     <div class="pbody">${tab === 'bolsa' ? bolsaHTML() : tab === 'cuerpo' ? cuerpoHTML() : diarioHTML(sub || 'yo')}</div></div>`;
   ov.appendChild(d); d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openPanel(b.dataset.t)); d.querySelector('.x').onclick = closePanel; d.onclick = e => { if (e.target === d) closePanel(); };
-  if (tab === 'diario') d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => openPanel('diario', b.dataset.k));
+  if (tab === 'diario') { d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => openPanel('diario', b.dataset.k)); d.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { closePanel(); abrirPeriodico(S.periodicos.find(p => p.n === +b.dataset.per)); }); }
   if (tab === 'cuerpo') { d.querySelectorAll('[data-z]').forEach(z => { z.onclick = () => { PANEL.zona = z.dataset.z; openPanel('cuerpo'); }; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); z.onclick(); } }; });
     d.querySelectorAll('[data-cura]').forEach(b => b.onclick = () => { curar(PANEL.zona, b.dataset.cura); openPanel('cuerpo'); }); }
   if (tab === 'bolsa') { d.querySelectorAll('button.slot').forEach(b => b.onclick = () => { PANEL.sel = b.dataset.id; openPanel('bolsa'); }); const sel = PANEL.sel && tiene(PANEL.sel) ? PANEL.sel : (S.bag || [])[0];

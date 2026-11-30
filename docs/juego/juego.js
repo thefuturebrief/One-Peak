@@ -266,13 +266,14 @@ const openNow = b => !b.ext.horario || b.ext.horario.some(([a, z]) => hourNow() 
 // =====================================================================
 const DIARY = { yo: [], familia: [], gente: [], rumores: [], kale: [], shells: [], goa: [], encargos: [] };
 function learn(e) { if (!e) return; const [sec, title, txt] = e; if (DIARY[sec].some(x => x.title === title)) return; DIARY[sec].push({ title, txt }); document.getElementById('openBag').classList.add('new-d'); }
-function diarioHTML(tab) { const TABS = [['yo', 'Yo'], ['familia', 'Familia'], ['gente', 'Gente'], ['rumores', 'Rumores'], ['kale', 'Kalé'], ['shells', 'Shells Town'], ['goa', 'Goa'], ['encargos', 'Encargos']].filter(([k]) => !['shells', 'goa'].includes(k) || DIARY[k].length);
+function diarioHTML(tab) { const TABS = [['yo', 'Yo'], ['familia', 'Familia'], ['gente', 'Gente'], ['rumores', 'Rumores'], ['kale', 'Kalé'], ['shells', 'Shells Town'], ['goa', 'Goa'], ['encargos', 'Encargos'], ['periodicos', 'Periódicos']].filter(([k]) => k === 'periodicos' ? (S.periodicos || []).length : !['shells', 'goa'].includes(k) || DIARY[k].length);
   const page = k => { if (k === 'yo') { const top = Object.entries(S.of).sort((a, b) => b[1] - a[1])[0], of = top[1] > 0 ? OFICIOS[top[0]] : 'Sin oficio fijo';
       return `<div class="entry"><b>${fullName()}</b><span>17 años. Nací en Kalé, en el East Blue. ${of}.</span></div><div class="entry"><b>Mi sueño</b><span>${S.dream}<br><i>${motive()}</i></span></div>
       <div class="axes">${Object.entries(AX).map(([k, [a, b]]) => { const v = Math.max(-4, Math.min(4, S.ax[k])); return `<div class="ax"><span class="${v < 0 ? 'on' : ''}">${a}</span><span class="tr"><i style="left:${50 + v * 12}%"></i></span><span class="${v > 0 ? 'on' : ''}">${b}</span></div>`; }).join('')}</div>
       <div class="stats">${STATS.map(([k, n]) => `<div>${n}<b>${S.st[k]}</b></div>`).join('')}</div>${S.trs.length ? `<div class="entry"><b>Marcas</b><span>${S.trs.join(' · ')}</span></div>` : ''}`; }
+    if (k === 'periodicos') return [...(S.periodicos || [])].reverse().map(p => `<button type="button" class="entry per" data-per="${p.n}"><b>Día ${p.dia} · ${noticia(p.ids[0]).tit}</b><span>${p.ids.slice(1).map(id => noticia(id).tit).join(' · ')}</span></button>`).join('');
     return DIARY[k].length ? [...DIARY[k]].reverse().map(e => `<div class="entry${e.hecho ? ' hecho' : ''}"><b>${e.title}</b><span>${e.txt}</span></div>`).join('') : '<p class="empty">Todavía no has escrito nada aquí.</p>'; };
-  return `<div class="diario"><nav class="sub">${TABS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === tab ? 'on' : ''}">${n}${k !== 'yo' && DIARY[k].length ? `<i>${DIARY[k].length}</i>` : ''}</button>`).join('')}</nav><div class="page">${page(tab)}</div></div>`; }
+  return `<div class="diario"><nav class="sub">${TABS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === tab ? 'on' : ''}">${n}${DIARY[k] && k !== 'yo' && DIARY[k].length ? `<i>${DIARY[k].length}</i>` : ''}</button>`).join('')}</nav><div class="page">${page(tab)}</div></div>`; }
 const openDiary = (tab = 'yo') => openPanel('diario', tab), closeDiary = () => closePanel();
 
 // =====================================================================
@@ -456,7 +457,7 @@ function loop(now) {
       if (!blocked(nx - 6, G.y) && !blocked(nx + 6, G.y)) G.x = nx; if (!blocked(G.x - 6, ny) && !blocked(G.x + 6, ny)) G.y = ny;
       G.dir = vx < 0 ? 'left' : vx > 0 ? 'right' : vy < 0 ? 'up' : 'down'; G.walk += dt * (running ? 17 : 12);
       const r = G.rastro || (G.rastro = []), u = r[r.length - 1]; if (!u || Math.hypot(u[0] - G.x, u[1] - G.y) > 4) { r.push([G.x, G.y]); if (r.length > 60) r.shift(); } }
-    if (!G.lapse) G.minutes += dt * 1.0; ISLA().tick && ISLA().tick(now, dt);
+    if (!G.lapse) G.minutes += dt * 1.0; ISLA().tick && ISLA().tick(now, dt); periodicoTick(now);
     for (const n of PEOPLE) { if (n.route) { n.t = (n.t || rnd() * 100) + dt; const [x, y, d] = where(n.route.map(([a, b]) => [a * T, b * T]), n.speed, n.t); n.x = x; n.y = y; n.dir = d; n.frame = 1 + Math.floor(n.t * 9) % 8; }
       if (n.scene === G.scene && now > n.nextBark && now > (G.ultBark || 0) + 1600 && !n.chat && Math.hypot(n.x - G.x, n.y - G.y) < 240) { bubble(n, barkOf(n)); G.ultBark = now; n.nextBark = now + 11000 + rnd() * 12000; } }
     const pura = PEOPLE.find(n => n.id === 'pura');
@@ -472,7 +473,7 @@ function draw(now) {
   const [fx, fy] = G.foco || [G.x, G.y], cam = [Math.round(SW < VW ? -(VW - SW) / 2 : Math.max(0, Math.min(SW - VW, fx - VW / 2))), Math.round(SH < VH ? -(VH - SH) / 2 : Math.max(inside ? 0 : -(WORLD.margenN || 0) * T, Math.min(SH - VH, fy - VH / 2)))]; // margenN: la cámara puede subir sobre el mar del norte
   G.cam = cam; const chars = PEOPLE.filter(n => n.scene === G.scene).map(n => actor(n, n.sprite, n.route || n.paso ? n.frame : 0, now));
   if (!G.oculto) chars.push(actor(G, 'grumete', G.moving ? 1 + Math.floor(G.walk) % 8 : 0, now, S.arma && arma(S.arma)));
-  if (inside) drawInterior(g, I, cam, VW, VH, chars, now, hourNow()); else drawTown(g, cam, VW, VH, chars, now, hourNow());
+  if (inside) drawInterior(g, I, cam, VW, VH, chars, now, hourNow()); else { drawTown(g, cam, VW, VH, chars, now, hourNow()); dibujarCoo(g, cam, now); }
   // globos y aviso de acción siguen a quien corresponde
   const toScr = (x, y) => [(x - cam[0]) * G.scale, (y - cam[1]) * G.scale + parseFloat(cv.style.top)];
   G.bubbles = G.bubbles.filter(b => { if (now > b.until || b.npc.scene !== G.scene) { b.el.remove(); return false; } const [x, y] = toScr(b.npc.x, b.npc.y - 58); b.el.style.left = x + 'px'; b.el.style.top = y + 'px'; return true; });
