@@ -5,7 +5,6 @@ OBJETOS.plata = { n: 'Cubiertos de plata', precio: 320, desc: 'Seis cucharas y s
 OBJETOS.collar_bodas = { n: 'Collar de bodas de la marquesa', precio: 10000, noVende: true, desc: 'Perlas grises y un zafiro como un huevo de paloma. En Goa lo reconocería cualquiera: no se puede vender aquí. En Loguetown hay quien compra sin preguntar.', icono: px => iconoAnillo(px) };
 const CONTENEDOR = /^(cofre|baul|comoda|alacena|escritorio|despensa|botellero)/;
 const NOMBRE_C = { cofre: 'el cofre', baul: 'el baúl', comoda: 'la cómoda', alacena: 'la alacena', escritorio: 'el escritorio', despensa: 'la despensa', botellero: 'el botellero' };
-const sinTilde = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 // lo que hay dentro, según la casa: [probabilidad, qué] con qué = número (berries), id de objeto o null
 const BOTIN = { lujo: [[.45, () => 80 + Math.floor(Math.random() * 220)], [.25, 'anillo'], [.15, 'plata'], [.15, null]], normal: [[.55, () => 5 + Math.floor(Math.random() * 35)], [.45, null]], pobre: [[.3, () => 1 + Math.floor(Math.random() * 5)], [.7, null]] };
 // en la mansión, cada sitio tiene lo suyo

@@ -10,12 +10,9 @@ const RD = {
 const INK = '#2a1a12', WOOD = ['#4a2c18', '#6a4228', '#8a5a34', '#a8744a'], IRON = ['#2c2a34', '#4a4856', '#6e6c7c'];
 const o = (g, x, y, w, h) => { g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(Math.round(x) + .5, Math.round(y) + .5, w - 1, h - 1); };
 // ---------- objetos dibujados ----------
-function cuadro(g, x, y, w, h, tema) { g.fillStyle = WOOD[1]; g.fillRect(x, y, w, h); g.fillStyle = WOOD[3]; g.fillRect(x, y, w, 1); o(g, x, y, w, h);
-  const ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6;
-  if (tema === 'mar') { g.fillStyle = '#9fd0f0'; g.fillRect(ix, iy, iw, ih); g.fillStyle = '#ffe2a0'; g.fillRect(ix + iw - 6, iy + 2, 3, 3); g.fillStyle = '#2f6fb7'; g.fillRect(ix, iy + ih * .6, iw, ih * .4); g.fillStyle = '#e8f6ff'; g.fillRect(ix + 2, iy + ih * .6 + 2, 4, 1);
-    g.fillStyle = INK; g.fillRect(ix + iw * .4, iy + ih * .2, 1, ih * .4); g.fillStyle = '#f4ecd8'; g.fillRect(ix + iw * .4 + 1, iy + ih * .22, 4, ih * .3); g.fillStyle = WOOD[0]; g.fillRect(ix + iw * .25, iy + ih * .58, iw * .4, 2); }
-  else if (tema === 'diploma') { g.fillStyle = '#f4ecd8'; g.fillRect(ix, iy, iw, ih); g.fillStyle = '#7a5a3a'; for (let k = 0; k < 3; k++) g.fillRect(ix + 3, iy + 3 + k * 4, iw - 6, 1); g.fillStyle = '#c8402e'; g.beginPath(); g.arc(ix + iw - 5, iy + ih - 4, 2.5, 0, 7); g.fill(); }
-}
+function cuadro(g, x, y, w, h, tema) { if (tema !== 'diploma') return adCuadro(g, x, y, w, h, tema === 'mar' ? 'marina' : tema, x + y, 'madera');
+  g.fillStyle = WOOD[1]; g.fillRect(x, y, w, h); g.fillStyle = WOOD[3]; g.fillRect(x, y, w, 1); o(g, x, y, w, h); const ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6;
+  g.fillStyle = '#f4ecd8'; g.fillRect(ix, iy, iw, ih); g.fillStyle = '#7a5a3a'; for (let k = 0; k < 3; k++) g.fillRect(ix + 3, iy + 3 + k * 4, iw - 6, 1); g.fillStyle = '#c8402e'; g.beginPath(); g.arc(ix + iw - 5, iy + ih - 4, 2.5, 0, 7); g.fill(); }
 function cartel(g, x, y, titulo) { g.fillStyle = '#efe2bf'; g.fillRect(x, y, 20, 26); g.fillStyle = '#d8c8a0'; g.fillRect(x, y + 24, 20, 2); o(g, x, y, 20, 26);
   g.fillStyle = '#5a4030'; g.fillRect(x + 4, y + 3, 12, 2); g.fillStyle = '#3a2418'; g.fillRect(x + 6, y + 7, 8, 9); g.fillStyle = '#efe2bf'; g.fillRect(x + 8, y + 9, 1, 1); g.fillRect(x + 11, y + 9, 1, 1); g.fillStyle = '#8a8a96'; g.fillRect(x + 13, y + 13, 3, 1);
   g.fillStyle = '#5a4030'; g.fillRect(x + 4, y + 18, 12, 1); g.fillRect(x + 6, y + 21, 8, 1); g.fillStyle = '#c8402e'; g.fillRect(x + 9, y + 1, 2, 2); }

@@ -611,7 +611,7 @@ function drawInterior(g, I, cam, VW, VH, chars, now, h) {
   drawSorted(g, list, cam);
   const night = isNight(h), day = !night;
   if (I.mar) { const [r, gg, b, a] = ambient(h); if (a > 0) { g.fillStyle = `rgba(${r | 0},${gg | 0},${b | 0},${a})`; g.fillRect(0, 0, VW, VH); } } // la cubierta está al aire libre: la luz es la de la calle
-  else { const n = I.fires.length; g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? (n >= 6 ? 'rgb(206,186,168)' : n >= 2 ? 'rgb(150,134,140)' : 'rgb(96,92,128)') : 'rgb(208,198,192)'; g.fillRect(0, 0, VW, VH); } // de noche, cuantas más velas, más luz // de noche, con las velas encendidas, la casa no queda a oscuras
+  else { const n = I.fires.length + (I.estilo === 'lujo' ? 4 : 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = night ? (n >= 6 ? 'rgb(206,186,168)' : n >= 2 ? 'rgb(150,134,140)' : 'rgb(96,92,128)') : 'rgb(208,198,192)'; g.fillRect(0, 0, VW, VH); } // de noche, cuantas más velas, más luz // de noche, con las velas encendidas, la casa no queda a oscuras
   g.globalCompositeOperation = 'screen';
   for (const L of I.lights) {
     if (L.wall === 'N') { if (day) { const gr = g.createRadialGradient(L.x - cx, L.y - cy, 0, L.x - cx, L.y - cy, 60); gr.addColorStop(0, 'rgba(220,235,255,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(L.x - cx - 60, L.y - cy - 60, 120, 120); } continue; }

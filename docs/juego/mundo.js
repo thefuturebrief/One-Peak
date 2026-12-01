@@ -382,26 +382,53 @@ function runs(x1, x2, outside) { const out = []; let start = null; for (let x = 
 // ---------- decoración de las paredes y luz de noche ----------
 // Según el estilo del edificio (int.estilo: lujo, normal, pobre; normal si no dice): cuadros, apliques con vela y arañas en los cuartos grandes.
 // Cada aplique y cada araña es una luz: de noche, la casa se ilumina por dentro.
-function cuadro(g, x, y, w, h, k, lujo) { const O = '#140c08', mar = hash(k, 1, 33) < .5; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y + 3, w, h); g.fillStyle = O; g.fillRect(x - 1, y - 1, w + 2, h + 2);
-  g.fillStyle = lujo ? '#c8a040' : '#6a4228'; g.fillRect(x, y, w, h); g.fillStyle = lujo ? '#8a6420' : '#4a2c18'; g.fillRect(x + 2, y + 2, w - 4, h - 4);
-  const ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6, tipo = Math.floor(hash(k, 2, 33) * 3);
-  if (tipo === 0) { const sk = g.createLinearGradient(0, iy, 0, iy + ih); sk.addColorStop(0, mar ? '#8ab0d0' : '#e8b880'); sk.addColorStop(1, mar ? '#d8e8f0' : '#f0d8a0'); g.fillStyle = sk; g.fillRect(ix, iy, iw, ih);
-    g.fillStyle = mar ? '#2e5a80' : '#4a6a3a'; g.fillRect(ix, iy + ih * .62, iw, ih * .38); g.fillStyle = '#2a1a10'; g.fillRect(ix + iw * .55, iy + ih * .3, 1, ih * .34); g.fillStyle = '#f0ece0'; g.fillRect(ix + iw * .55 + 1, iy + ih * .32, iw * .16, ih * .2); } // marina o paisaje
-  else if (tipo === 1) { g.fillStyle = '#2a2420'; g.fillRect(ix, iy, iw, ih); g.fillStyle = ['#c8a080', '#a87858', '#e0b898'][k % 3]; g.beginPath(); g.ellipse(ix + iw / 2, iy + ih * .38, iw * .16, ih * .2, 0, 0, 7); g.fill();
-    g.fillStyle = ['#3a2a5a', '#5a1a22', '#1e3a2a'][k % 3]; g.beginPath(); g.ellipse(ix + iw / 2, iy + ih, iw * .34, ih * .42, 0, Math.PI, 0); g.fill(); } // retrato
-  else { g.fillStyle = '#3a2a1a'; g.fillRect(ix, iy, iw, ih); g.fillStyle = '#c8402e'; g.beginPath(); g.arc(ix + iw * .4, iy + ih * .6, Math.min(iw, ih) * .18, 0, 7); g.fill(); g.fillStyle = '#e8c060'; g.beginPath(); g.arc(ix + iw * .62, iy + ih * .62, Math.min(iw, ih) * .14, 0, 7); g.fill(); g.fillStyle = '#8a6a4a'; g.fillRect(ix + 2, iy + ih * .78, iw - 4, 2); } // bodegón
-  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(ix, iy, iw, 1); }
-function aplique(g, x, y, lujo) { const O = '#140c08'; g.fillStyle = O; g.fillRect(x - 2, y, 5, 8); g.fillRect(x - 5, y + 6, 11, 3); g.fillStyle = lujo ? '#c8a040' : '#5a5a66'; g.fillRect(x - 1, y + 1, 3, 6); g.fillRect(x - 4, y + 7, 9, 1);
-  g.fillStyle = '#f4ecd8'; g.fillRect(x - 1, y - 5, 3, 5); g.fillStyle = '#ffd060'; g.fillRect(x - 1, y - 9, 3, 4); g.fillStyle = '#fff4c0'; g.fillRect(x, y - 8, 1, 2); }
 const LUJO = new Set(['mansion', 'palacio', 'archivo', 'joyeria', 'perfumeria', 'marina']), POBRE = new Set(['cantina_lata', 'taller_sel', 'chabola1', 'chabola2', 'chabola3', 'chabola4', 'chabola5']);
-function decorarEscena(I, s, bid) { if (I.barco || !s.lines) return; const estilo = I.estilo || (LUJO.has(bid) ? 'lujo' : POBRE.has(bid) || /^chabola/.test(bid) ? 'pobre' : 'normal'), lujo = estilo === 'lujo', g = s.canvas.getContext('2d');
-  const libre = (x0, x1, top) => !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - (x0 + x1) / 2) < l.w / 2 + (x1 - x0) / 2 + 4) && !s.doors.some(d => d.args[4] === 'N' && s.X(d.args[0]) - 8 < x1 && s.X(d.args[0] + d.args[3]) + 8 > x0)
-    && !s.items.some(it => it.img && it.x < x1 && it.x + it.img[3] > x0 && it.y < top + 2 * T - 4 && it.y + it.img[4] > top + 6);
-  let k = 0; for (const [ly, x1, x2] of s.lines) { const top = s.Y(ly) - 2 * T, a = s.X(x1), z = s.X(x2), paso = lujo ? 58 : estilo === 'pobre' ? 150 : 84;
-    for (let cx = a + paso / 2; cx < z - 20; cx += paso, k++) {
-      const cw = lujo ? (k % 2 ? 26 : 34) : 22, ch = lujo ? (k % 2 ? 20 : 26) : 16;
-      if (estilo !== 'pobre' && libre(cx - cw / 2 - 2, cx + cw / 2 + 2, top) && hash(k, ly | 0, bid.length) < (lujo ? .95 : .6)) cuadro(g, Math.round(cx - cw / 2), top + (lujo ? 8 : 10), cw, ch, k + bid.length, lujo);
-      const sx = Math.round(cx + paso / 2); if (sx < z - 12 && (lujo || k % 2 === 0) && libre(sx - 6, sx + 6, top)) { aplique(g, sx, top + T + (lujo ? 2 : 4), lujo); s.fires.push({ x: sx, y: top + T, r: lujo ? 110 : 85, kind: 'vela', flame: false }); } } }
+// qué se pinta según el cuarto: la galería, retratos; el despacho, cartas y batallas; el comedor, bodegones
+function temasDe(nombre, estilo) { const n = sinTilde(nombre || '');
+  if (/retrato|galeria/.test(n)) return ['retrato'];
+  if (/biblioteca|despacho|archivo|oficina|capitan|almirant|estudio|camara/.test(n)) return ['mapa', 'batalla', 'retrato', 'marina'];
+  if (/comedor|cocina|taberna|cantina|posada|ballena|fonda|meson/.test(n)) return ['bodegon', 'marina', 'paisaje'];
+  if (/dormitorio|alcoba|habitacion|cuarto/.test(n)) return ['paisaje', 'retrato', 'marina'];
+  return estilo === 'lujo' ? ['marina', 'paisaje', 'retrato', 'batalla', 'bodegon', 'tormenta'] : ['marina', 'paisaje', 'tormenta', 'mapa', 'bodegon']; }
+function decorarEscena(I, s, bid) { if (I.barco || !s.lines) return; const estilo = I.estilo || (LUJO.has(bid) ? 'lujo' : POBRE.has(bid) || /^chabola/.test(bid) ? 'pobre' : 'normal'), lujo = estilo === 'lujo', pobre = estilo === 'pobre', g = s.canvas.getContext('2d'); s.estilo = estilo;
+  const temas = temasDe(s.name, estilo), marco = lujo ? 'oro' : pobre ? 'tosco' : 'madera', tela = lujo ? (I.cortina || adPick(bid.length, 3, ['#7a1a26', '#1e3a5a', '#2a4a2a'])) : '#d8c8a0';
+  let k = bid.length * 31 + s.id.length * 7; const sig = () => ++k;
+  const luz = (x, top) => s.fires.push({ x, y: top + T, r: lujo ? 110 : pobre ? 70 : 85, kind: 'vela', flame: false });
+  const vela = (x, top) => { adAplique(g, Math.round(x), top + T + (lujo ? 2 : 4), lujo); luz(x, top); };
+  const cuadro = (cx, top, w, h, dy, tema) => adCuadro(g, Math.round(cx - w / 2), top + dy, w, h, tema || adPick(k, 1, temas), sig(), marco);
+  // llena un tramo libre de pared [p, q]; 'semilla' repite la elección a los dos lados de una pieza central (simetría)
+  const llenar = (p, q, top, lado, semilla) => { const L = q - p, c = (p + q) / 2, r = i => adR(semilla ?? k, i);
+    if (lujo) {
+      if (temas[0] === 'retrato' && !lado) { if (L < 44) { if (L >= 24) adOvalo(g, Math.round(c), top + 20, sig()); return; } // galería: fila de retratos con un aplique entre cada dos
+        const n = Math.max(1, Math.floor((L + 8) / 58)), paso = L / n; for (let i = 0; i < n; i++) { cuadro(p + paso * (i + .5), top, 28, 34, 4, 'retrato'); if (i < n - 1) vela(p + paso * (i + 1), top); } return; }
+      if (L > 200) { const n = Math.ceil(L / 150); for (let i = 0; i < n; i++) llenar(p + L * i / n, p + L * (i + 1) / n, top, 0); return; }
+      if (L >= 96 && !lado) { const t = r(2), ret = temas[0] === 'retrato', w = ret ? 30 : Math.min(56, L - 44);
+        if (!ret && t < .16 && L >= 100) { adTapiz(g, Math.round(c - 15), top + 5, 30, 50, adPick(k, 4, ['#2a3a6a', '#2a4a2a', '#4a2a5a'].filter(x => x !== tela)), sig()); }
+        else if (!ret && t < .3) adEspejo(g, Math.round(c - 11), top + 6, 22, 52);
+        else cuadro(c, top, w, ret ? 36 : 32, ret ? 4 : 6, ret ? 'retrato' : null);
+        const hw = (ret || t >= .3 ? w : t < .16 ? 30 : 22) / 2; vela(c - hw - 11, top); vela(c + hw + 11, top);
+        const sem = sig(); if (c - hw - 22 - p >= 24) { llenar(p, c - hw - 22, top, 1, sem); llenar(c + hw + 22, q, top, 1, sem); } return; }
+      if (L >= 44) { const t = r(5); if (t < .25 && temas[0] !== 'retrato') adEspejo(g, Math.round(c - 9), top + 8, 18, 44); else cuadro(c, top, 30, temas[0] === 'retrato' ? 34 : 24, 7, temas[0] === 'retrato' ? 'retrato' : null); return; }
+      if (L >= 24) { if (r(6) < .5) adOvalo(g, Math.round(c), top + 20, sig()); else vela(c, top); } return; }
+    if (pobre) {
+      if (!lado) for (let x = p + 10; x < q - 40; x += 90) if (adR(k + x | 0, 12) < .6) adHumedad(g, Math.round(x), top + 2, 46, 40, sig()); // la humedad va debajo de todo
+      if (L > 90) { const n = Math.ceil(L / 70); for (let i = 0; i < n; i++) llenar(p + L * i / n, p + L * (i + 1) / n, top, 1); return; }
+      if (L < 26) return; const t = r(7);
+      if (t < .12) return; else if (t < .3) adGrieta(g, Math.round(c), top + 4, 26, sig());
+      else if (t < .65) adClavo(g, Math.round(c), top + 12, adPick(k, 8, ['sarten', 'ajos', 'trapo'])); else if (t < .8) adPapel(g, Math.round(c - 6), top + 14, sig()); else cuadro(c, top, 22, 16, 12);
+      if (r(9) < .45 && L >= 50) vela(c + 20, top); return; }
+    if (L > 180) { const n = Math.ceil(L / 130); for (let i = 0; i < n; i++) llenar(p + L * i / n, p + L * (i + 1) / n, top, 0); return; }
+    if (L >= 56) { const rep = r(10) < .35 && L >= 60, w = rep ? 44 : 30, cx = L >= 80 ? c - 8 : c;
+      if (rep) adRepisa(g, Math.round(cx - 22), top + T - 2, 44, sig()); else cuadro(cx, top, 30, 22, 9);
+      if (cx + w / 2 + 16 < q) vela(cx + w / 2 + 11, top); return; }
+    if (L >= 30) { const t = r(11); if (t < .6) cuadro(c, top, 22, 16, 11); else if (t < .75 && L >= 46) adRepisa(g, Math.round(c - 20), top + T - 2, 40, sig()); else vela(c, top); } };
+  for (const [ly, x1, x2] of s.lines) { const top = s.Y(ly) - 2 * T, a = s.X(x1) + 4, z = s.X(x2) - 4, tapa = (s.ocupado || []).filter(o => Math.abs(o[2] - top) < 4).map(([p, q]) => [p, q]);
+    for (const l of s.lights) if (l.wall === 'N' && Math.abs(l.y - (top + 30)) < 12 && l.x > a && l.x < z) { const ww = l.w > 1.6 * T ? 64 : 32; tapa.push([l.x - ww / 2 - (pobre ? 4 : 14), l.x + ww / 2 + (pobre ? 4 : 14)]); if (!pobre) adCortinas(g, l.x, ww, top + 8, 44, tela, lujo); }
+    for (const d of s.doors) if (d.args[4] === 'N' && Math.abs(s.Y(d.args[1]) - s.Y(ly)) < 2) tapa.push([s.X(d.args[0]) - 8, s.X(d.args[0] + d.args[3]) + 8]);
+    for (const it of s.items) if (it.img && it.y < top + 2 * T - 4 && it.y + it.img[4] > top + 6) tapa.push([it.x - 3, it.x + it.img[3] + 3]);
+    tapa.sort((u, v) => u[0] - v[0]); let cur = a; const libres = [];
+    for (const [p, q] of tapa) { if (q <= cur) continue; if (p > cur) libres.push([cur, Math.min(p, z)]); cur = Math.max(cur, q); if (cur >= z) break; }
+    if (cur < z) libres.push([cur, z]); for (const [p, q] of libres) if (q > p) llenar(p, q, top, 0); }
   // araña en los cuartos grandes: cuelga del techo y alumbra el cuarto entero
   if (estilo !== 'pobre') for (const r of s.rooms) if (r.w * r.h >= (lujo ? 18 : 30)) { const x = s.X(r.x + r.w / 2), y = s.Y(r.y + r.h * .42), n = lujo ? 8 : 5, rr = lujo ? 16 : 11;
     s.items.push({ key: y + 200, fn: gg => { gg.strokeStyle = 'rgba(20,12,8,.5)'; gg.lineWidth = 1; gg.beginPath(); gg.moveTo(x, y - 60); gg.lineTo(x, y - 6); gg.stroke(); gg.strokeStyle = lujo ? '#c8a040' : '#5a5a66'; gg.lineWidth = 2; gg.beginPath(); gg.ellipse(x, y, rr, rr * .4, 0, 0, 7); gg.stroke();
@@ -439,11 +466,11 @@ function buildInteriors(b) {
   for (const par of Object.values(esc)) if (par.length === 2) par.forEach(([s, d], i) => { const [s2, d2] = par[1 - i], a = d2.args; d.to = s2.id; d.twin = { s: s2, side: a[4], x: a[0], y: a[1], o: a[2], len: a[3] }; d.etiqueta = d.lbl.startsWith('pas:') ? (d.args[4] === 'N' ? 'Empujar la estantería' : 'Volver a la biblioteca') : d.args[4] === 'N' ? 'Subir la escalera' : 'Bajar la escalera'; });
   for (const s of scenes) for (const d of s.doors) if (d.twin) d.at = d.twin.s.doorArrival(d.twin.x, d.twin.y, d.twin.o, d.twin.len, d.twin.side);
   // una puerta al fondo que da a otro cuarto lleva una ventanita al lado: así se lee que detrás sigue la casa
-  for (const s of scenes) decorarEscena(I, s, b.id);
-  if (!I.barco) for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin) continue;
+  if (!I.barco) for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin || /^(esc|pas):/.test(String(d.lbl || ''))) continue; // la escalera no tiene un cuarto detrás
     const dc = s.X(x + len / 2), wy = s.Y(y) - 2 * T + 8, libre = cx => cx - 18 > WALL && cx + 18 < s.w - WALL && !s.items.some(it => it.x < cx + 20 && it.x + it.img[3] > cx - 20 && it.y < wy + 46 && it.y + it.img[4] > wy)
       && !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - cx) < 40) && !s.doors.some(e => e !== d && e.args[4] === 'N' && Math.abs(s.X(e.args[0] + e.args[3] / 2) - cx) < 44);
-    const cx = [dc + len * T / 2 + 26, dc - len * T / 2 - 26].find(libre); if (cx) put(s.canvas.getContext('2d'), R.winTall, cx - 16, wy); }
+    const cx = [dc + len * T / 2 + 26, dc - len * T / 2 - 26].find(libre); if (cx) { put(s.canvas.getContext('2d'), R.winTall, cx - 16, wy); (s.ocupado = s.ocupado || []).push([cx - 20, cx + 20, wy - 8]); } }
+  for (const s of scenes) decorarEscena(I, s, b.id);
   return { scenes, entrance: scenes.find(s => s.doors.some(d => d.to === 'town')), sceneOfPt };
 }
 function buildScene(b, sc, all) {
@@ -483,7 +510,13 @@ function buildScene(b, sc, all) {
   const box = ([n, x, y, w, h]) => [X(x), Y(y), w * T, h * T];
   for (const m of I.muebles) if (inS(m[1] + m[3] / 2, m[2] + m[4] / 2)) furniture(b.id, m[0], box(m), items, blocks, fires, g);
   const add = { item: o => items.push(o), block: r => blocks.push(r), fire: f => fires.push(f) };
-  for (const d of DECOR[b.id] || []) if (inS(...d.at)) d.fn(g, X, Y, add);
+  const decs = (DECOR[b.id] || []).filter(d => inS(...d.at)), ocupado = [], BH = 2 * T + 6; let bandas = [];
+  try { if (decs.length) bandas = lines.map(([ly, x1, x2]) => { const y = Y(ly) - 2 * T - 6, x = X(x1), w = Math.round((x2 - x1) * T); return [y, x, w, g.getImageData(x, y, w, BH).data]; }); } catch (e) { bandas = []; }
+  for (const d of decs) d.fn(g, X, Y, add);
+  // lo que la decoración a mano pintó en una pared queda ocupado: ahí no se cuelga nada más
+  for (const [y, x, w, antes] of bandas) { const ahora = g.getImageData(x, y, w, BH).data; let ini = null;
+    for (let i = 0; i <= w; i++) { let cambia = false; for (let r = 0; i < w && r < BH && !cambia; r++) { const o = (r * w + i) * 4; cambia = antes[o] !== ahora[o] || antes[o + 1] !== ahora[o + 1] || antes[o + 2] !== ahora[o + 2]; }
+      if (cambia && ini === null) ini = i; if (!cambia && ini !== null) { ocupado.push([x + ini - 6, x + i + 6, y + 6]); ini = null; } } }
   // una puerta en el borde de arriba es una puerta en la cara de la pared; abajo, un umbral; a los lados, un hueco en el muro
   sc.addDoor = (x, y, o, len, side, lbl) => { let r, look; const esc = String(lbl || '').startsWith('esc:');
     if (esc && side === 'N') { const top = Y(y) - 2 * T; escalones(g, X(x), len * T, top + 4, Y(y), true); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
@@ -496,7 +529,7 @@ function buildScene(b, sc, all) {
     else { const leftWall = side === 'O', px = leftWall ? X(x) - WALL : X(x), y0 = Y(y), hh = Y(y + len) - Y(y); g.fillStyle = '#3a2418'; g.fillRect(px, y0, WALL, hh); g.fillStyle = '#7a5030'; g.fillRect(px + 2, y0 + 2, WALL - 4, hh - 4); r = leftWall ? [X(x), y0, 0.9 * T, hh] : [X(x) - 0.9 * T, y0, 0.9 * T, hh]; look = leftWall ? 'left' : 'right'; }
     const d = { r, look, args: [x, y, o, len, side], lbl }; doors.push(d); return d; };
   sc.doorArrival = (x, y, o, len, side) => side === 'N' ? [[X(x + len / 2), Y(y) + 0.8 * T], 'down'] : side === 'S' ? [[X(x + len / 2), Y(y) - 0.7 * T], 'up'] : side === 'O' ? [[X(x) + 0.8 * T, Y(y + len / 2) + 6], 'right'] : [[X(x) - 0.8 * T, Y(y + len / 2) + 6], 'left'];
-  Object.assign(sc, { lines, canvas: c, w: W, h: H, blocks, items, fires, lights, doors, X, Y, area: [WALL, 0, W - 2 * WALL, H - WALL] });
+  Object.assign(sc, { ocupado, lines, canvas: c, w: W, h: H, blocks, items, fires, lights, doors, X, Y, area: [WALL, 0, W - 2 * WALL, H - WALL] });
 }
 // cada etiqueta de la planta se dibuja con su pieza LPC, apoyada en la base de su caja
 function furniture(bid, label, [x, y, w, h], items, blocks, fires, g) {
