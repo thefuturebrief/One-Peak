@@ -117,4 +117,5 @@ const MIRAR_BARCO = {
     ['Mirar el cabrestante', 16.4, 3.1, () => ['El cabrestante tiene grabada la gaviota de la Marina. Está tan limpio que brilla.']],
   ],
 };
-function objetosBarcos() { return Object.entries(MIRAR_BARCO).flatMap(([id, l]) => l.map(([label, x, y, lines]) => ({ scene: id + ':cubierta', at: [x + MARGEN, y + MARGEN], label, act: () => narr(lines()) }))); }
+function objetosBarcos() { return Object.entries(MIRAR_BARCO).flatMap(([id, l]) => l.map(([label, x, y, lines]) => { const k = BARCOS[id].construir && id !== 'propio' && (ANCLA_DE.find(([w]) => label.toLowerCase().includes(w)) || [])[1], [ax, ay] = k ? anclaBarco(id, k) : [x, y];
+  return { scene: id + ':cubierta', at: [ax + MARGEN, ay + MARGEN], label, act: () => narr(lines()) }; })); }

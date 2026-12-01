@@ -312,7 +312,7 @@ function atardecer() {
 }
 function atardecerEstado() {
   for (const n of PEOPLE) n.nextBark = performance.now() + 9000 + Math.random() * 8000;
-  for (const [id, at] of [['mar2', [9, 4.4]], ['mar3', [16, 9]]]) { const n = P(id); if (n) { n.goal = null; moveNpc(n, 'gaviota:cubierta', at, 'down'); n.greet = () => pick(['Sin órdenes de la teniente, nada.', 'Esta noche zarpamos. La teniente quiere a Dorne entre rejas.']); n.topics = []; } }
+  for (const [id, k] of [['mar2', 'centro'], ['mar3', 'canon']]) { const n = P(id); if (n) { n.goal = null; const [x, y] = bld('gaviota').entrance.anclas[k]; Object.assign(n, { scene: 'gaviota:cubierta', x, y, dir: 'down' }); n.greet = () => pick(['Sin órdenes de la teniente, nada.', 'Esta noche zarpamos. La teniente quiere a Dorne entre rejas.']); n.topics = []; } }
   learn(['gente', 'El forastero', 'Encapuchado, de negro. No le vi la cara. Dorne retrocedió solo con verlo. Dice que zarpa esta noche y que hay sitio para mí.']);
   learn(['gente', 'Teniente Breda Nisi', 'Oficial de la Marina de Loguetown. Me ofreció alistarme. Su barco sale esta noche.']);
   const fo0 = P('forastero'); fo0.fijo = false; moveNpc(fo0, 'town', [9.6, 21.9], 'left'); moveNpc(P('teniente'), 'town', [44.5, 14.6], 'down');

@@ -52,10 +52,10 @@ const PREGUNTAS_CUERVO = () => [
 // después de la charla, el jefe sube a cubierta y espera; en cubierta, hablar con él o mirar a proa trae la llegada
 function cierre(path) {
   const V = VIAJE[path], j = P(V.jefe), bajo = bld(V.barco).scenes[1], d = bajo.doors[0], [at] = bajo.doorArrival(...d.args); F.hablado = true; guardarAuto();
-  walkTo(j, at, 70, () => { const def = BARCOS[V.barco]; moveNpc(j, V.barco + ':cubierta', [def.timon[0] + MARGEN + .9, def.timon[1] + MARGEN - .2], 'right');
+  walkTo(j, at, 70, () => { const def = BARCOS[V.barco]; const A = bld(V.barco).entrance.anclas; Object.assign(j, { scene: V.barco + ':cubierta', x: A.timonel[0], y: A.timonel[1], dir: 'left' });
     j.greet = () => 'Ahí la tienes: Shells Town. Lo de la loma es la base de la Marina. Nosotros vamos a la cala de detrás, donde no mira nadie.';
     j.topics = [{ id: 'listo', ask: 'Estoy listo.', a: () => (later(300, () => llegada(path)), ['Eso ya lo veremos.']) }]; });
-  const [sc, [x, y]] = place(V.barco + ':cubierta', [BARCOS[V.barco].L + MARGEN - 1.6, MARGEN + BARCOS[V.barco].H / 2]); OBJS.push({ scene: sc, x, y, label: 'Mirar a proa', act: () => narr(['A lo lejos, una loma con una muralla de piedra y una bandera con una gaviota. A sus pies, tejados y el humo de las chimeneas.'], () => llegada(path)) });
+  const sc = V.barco + ':cubierta', [x, y] = bld(V.barco).entrance.anclas.proa; OBJS.push({ scene: sc, x, y, label: 'Mirar a proa', act: () => narr(['A lo lejos, una loma con una muralla de piedra y una bandera con una gaviota. A sus pies, tejados y el humo de las chimeneas.'], () => llegada(path)) });
 }
 function llegada() { F.navegando = false; cv.style.transform = '';
   pizarra([{ d: ESC.shells, t: 'Al amanecer, la Medusa Gris echó el bote al agua y remó contigo hasta una cala escondida, detrás de Shells Town.' }], () => llegadaShells(), { semilla: 41 }); }

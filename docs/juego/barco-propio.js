@@ -9,7 +9,7 @@ function defPropio() { const b = barcoDe() || { modelo: 'liebre', vela: 'crudo',
   return { n: b.nombre || M.corto, isla: 'goa', estilo: M.tipo, L, H, mastiles: P.mastiles, timon: [2.2, H / 2], escotilla: [L * .55, H / 2], canones, cabrestante: [L - 2.4, H / 2], ancla: L - 1.2, farol: [1, 1.3], bandera: [1.7, H - .6],
     pasarela: [94, 62.4], bajada: [[94, 62], 'up'], pasarelaCubierta: L * .5, pasarelaArriba: true, sprite: null, tablon: 62,
     colorCasco: PIEZAS.casco.ops[b.casco][2][1], colorFranja: PIEZAS.casco.ops[b.casco][2][2], colorVela: PIEZAS.vela.ops[b.vela][2][1],
-    visible: () => S.isla === 'goa' && !!barcoDe() && progresoBarco() >= 2, construir: (id, d) => construirPropio(id, d), subir: () => null, cerrada: () => null,
+    visible: () => S.isla === 'goa' && !!barcoDe() && progresoBarco() >= 2, construir: (id, d) => construirCubierta(id, d), medidas: MEDIDAS[b.modelo], ncanones: Math.ceil(nc), dentro: PLANO_DENTRO, conectar: { escotilla: 0, popa: [21.5, 27.5] }, subir: () => null, cerrada: () => null,
     cosas: [['barrel', L * .45, .9], ['barrel', L * .45 + .7, .8], ['crate', L - 3.4, H - .3], ['soga', 3.4, H - .2]],
     bajo: { w: W, h: 6, cuartos: [['Cocina', 0, 0, wc, 6, 'madera'], ['Camarote', wc, 0, wk, 6, 'madera'], ['Bodega', wc + wk, 0, wb, 6, 'madera']], paredes: [[wc, 0, wc, 6], [wc + wk, 0, wc + wk, 6]],
       puertas: [[1.5, 0, 'h', 1, 'cubierta'], [wc, 4.2, 'v', 1], [wc + wk, 4.2, 'v', 1]], ventanas: [[0, 2.5, 'v', 1, 'O'], [W, 2.5, 'v', 1, 'E']],
@@ -51,8 +51,9 @@ const PLANO_DENTRO = { barco: true, w: 31, h: 11, cuartos: [['Pasillo', 0, 4, 16
     ['Cama', 5.3, .3, 1.4, 1.9], ['Cama', 9.3, .3, 1.4, 1.9], ['Baúl', 7, .3, 1.2, .8], ['Cajas', 11.3, .3, 3.4, 1.4], ['Sacos', 11.3, 2.4, 1.6, 1.4], ['Barriles', 14.2, 2.4, 1.4, 1.4],
     ['Estantes', .4, 7.2, 2, .8], ['Cofre', 3, 9.8, 1.4, .9], ['Camilla', 5.4, 9, 2, 1.6], ['Remedios', 8, 7.2, 1.6, .8], ['Sogas', 10.4, 9.4, 1.4, 1.2], ['Lonas', 12.4, 9.4, 1.8, 1.2], ['Redes', 14.2, 7.3, 1.5, 1.2],
     ['Cama', 19.3, 2.6, 1.8, 2.2], ['Escritorio', 22, .3, 2.6, 1.1], ['Baúl', 19.4, .4, 1.4, .9], ['Alfombra', 21.6, 2, 2.6, 2.2], ['Mapa', 25.6, .2, 2.4, 1], ['Mesa', 26.4, 2, 3, 1.4], ['Libros', 29.3, .3, 1.4, .9]] };
-function construirPropio(id, def) {
-  const md = MEDIDAS[(barcoDe() || { modelo: 'liebre' }).modelo], O = '#140c08', M2 = 2.2 * T, B = md.B * T, L = md.L * T, W = B + 2 * M2, H = L + 2 * M2 + 50, cx = W / 2, y0 = M2, y1 = M2 + L;
+// construirCubierta: la misma cubierta para todos los barcos (los datos vienen en def: medidas, colores, cañones, plano de dentro y qué puerta va a cada sitio)
+function construirCubierta(id, def) {
+  const md = def.medidas, O = '#140c08', M2 = 2.2 * T, B = md.B * T, L = md.L * T, W = B + 2 * M2, H = L + 2 * M2 + 50, cx = W / 2, y0 = M2, y1 = M2 + L;
   const [c, g] = mkCanvas(W, H), items = [], blocks = [], fires = [], doors = [], casc = def.colorCasco, franja = def.colorFranja;
   const xl = cx - B / 2, xr = cx + B / 2, proa = B * .95, yQ = y0 + md.Q * T, FW = 58, yF = y1 - proa * .55 - md.F * T * .2;
   // casco: popa recta y redondeada en las esquinas, costados rectos, proa en punta
@@ -102,7 +103,7 @@ function construirPropio(id, def) {
     blocks.push([cx - 10, my - 8, 20, 14]); }
   const hy = palosY.length > 1 ? (palosY[0] + palosY[1]) / 2 : palosY[0] - 90; // escotilla con su escalera
   g.fillStyle = O; g.fillRect(cx - 22, hy - 18, 44, 36); g.fillStyle = '#4a3020'; g.fillRect(cx - 20, hy - 16, 40, 32); g.fillStyle = '#1a100a'; g.fillRect(cx - 14, hy - 10, 28, 20); g.fillStyle = '#7a5030'; for (let k = 0; k < 4; k++) g.fillRect(cx - 12, hy - 8 + k * 5, 24, 2);
-  const nc = Math.max(2, Math.ceil(((MODELOS[(barcoDe() || { modelo: 'liebre' }).modelo].can) + ((barcoDe() || {}).canones || 0)) / 2));
+  const nc = Math.max(1, def.ncanones || 2);
   for (let i = 0; i < nc; i++) { const cy2 = yQ + 40 + i * (yE - yQ - 70) / Math.max(1, nc - 1); for (const s of [-1, 1]) { const x2 = cx + s * (B / 2 - 22);
     items.push({ key: cy2 + 8, fn: gg => { gg.fillStyle = O; gg.fillRect(x2 - 11, cy2 - 7, 22, 16); gg.fillStyle = '#5a3a22'; gg.fillRect(x2 - 9, cy2 - 5, 18, 12); gg.fillStyle = O; gg.fillRect(x2 + (s > 0 ? 0 : -18), cy2 - 4, 18, 10); gg.fillStyle = '#34343e'; gg.fillRect(x2 + (s > 0 ? 1 : -17), cy2 - 3, 16, 8); gg.fillStyle = '#5a5a68'; gg.fillRect(x2 + (s > 0 ? 1 : -17), cy2 - 3, 16, 2);
       gg.fillStyle = O; for (const w of [-7, 5]) gg.fillRect(x2 + w, cy2 + 7, 4, 4); } }); blocks.push([x2 - 12, cy2 - 6, 24, 14]); } }
@@ -120,12 +121,28 @@ function construirPropio(id, def) {
   // ---- escena ----
   const S0 = { id: id + ':cubierta', name: def.n + ' · Cubierta', bid: id, rooms: [{ n: 'Cubierta' }], canvas: c, w: W, h: H, blocks, items, fires, lights: [], doors, X: v => v, Y: v => v, area: [0, 0, W, H], mar: true, amarrado: true };
   const yP = (yQ + yE) / 2; S0.dentro = (x, y) => inPoly([x, y], D) || (S0.amarrado && y > yP - 14 && y < yP + 14 && x < xl + 12 && x > 0);
-  items.push({ key: yP + 14, fn: gg => { gg.fillStyle = '#2a1a10'; gg.fillRect(0, yP - 12, xl + 8, 24); gg.fillStyle = '#8a5a34'; gg.fillRect(0, yP - 10, xl + 8, 20); gg.fillStyle = '#5a3a22'; for (let x = 4; x < xl + 8; x += 7) gg.fillRect(x, yP - 10, 1, 20); } });
+  items.push({ key: yP + 14, fn: gg => { if (!S0.amarrado) return; gg.fillStyle = '#2a1a10'; gg.fillRect(0, yP - 12, xl + 8, 24); gg.fillStyle = '#8a5a34'; gg.fillRect(0, yP - 10, xl + 8, 20); gg.fillStyle = '#5a3a22'; for (let x = 4; x < xl + 8; x += 7) gg.fillRect(x, yP - 10, 1, 20); } });
   S0.pasarela = { r: [0, yP - 16, 30, 32], look: 'left', to: 'town', salida: [def.bajada[0].map(v => v * T), def.bajada[1]], entra: [[xl + 18, yP], 'right'] }; doors.push(S0.pasarela);
   // ---- dentro: un mismo plano con el bajo cubierta (pasillo y seis cuartos) y los dos cuartos del alcázar ----
-  const Bi = buildInteriors({ id, n: def.n, int: PLANO_DENTRO }), afuera = Bi.scenes.flatMap(s => s.doors.filter(d => d.to === 'town').map(d => [s, d]));
+  const Bi = buildInteriors({ id, n: def.n, int: def.dentro }), afuera = Bi.scenes.flatMap(s => s.doors.filter(d => d.to === 'town').map(d => [s, d]));
   const conecta = (x0, rx, ry, at) => { const [s, d] = afuera.find(([, d]) => Math.abs(d.args[0] - x0) < .6); d.to = S0.id; d.at = at; doors.push({ r: [rx - 18, ry - 18, 36, 36], look: 'down', to: s.id, at: s.doorArrival(...d.args) }); };
-  conecta(0, cx, hy, [[cx, hy + 30], 'down']); conecta(21.5, puertasX[0], yQ - 4, [[puertasX[0], yQ + 16], 'down']); conecta(27.5, puertasX[1], yQ - 4, [[puertasX[1], yQ + 16], 'down']);
-  Object.assign(S0, { y0, y1, yQ, top, hy, cx, palosY, xl, xr, kyc, ty, yF });
+  const cn = def.conectar; conecta(cn.escotilla, cx, hy, [[cx, hy + 30], 'down']); cn.popa.forEach((x0, i) => conecta(x0, puertasX[i], yQ - 4, [[puertasX[i], yQ + 16], 'down']));
+  const escot = doors[doors.length - 1 - cn.popa.length]; if (def.cerrada) escot.cerrada = def.cerrada;
+  Object.assign(S0, { y0, y1, yQ, top, hy, cx, palosY, xl, xr, kyc, ty, yF }); // puntos con nombre, para las escenas y lo que se mira
+  S0.anclas = { timon: [cx, ty + 14], timonel: [cx + 22, ty + 6], cofa: [cx + 18, palosY[0] + 6], bandera: [cx + 24, y0 + 22], cabrestante: [cx, kyc + 16], proa: [cx, y1 - 34], agua: [xl + 38, yE - 60], canon: [xl + 40, yQ + 46], centro: [cx + 30, (yQ + yE) / 2] };
   return { scenes: [S0, ...Bi.scenes], entrance: S0, sceneOfPt: Bi.sceneOfPt, def };
 }
+
+// los barcos de la historia (la Corneja, la Gaviota Blanca y la Tortuga Parda) pasan a la misma cubierta: alcázar con dos puertas, escaleras y castillo de proa.
+// Debajo de la escotilla sigue lo que tenían; bajo el alcázar, un camarote y un pañol de popa.
+function aCubiertaNueva(id, o) { const d = BARCOS[id], bj = d.bajo, x0 = bj.w + 4, esc = bj.puertas.find(p => p[4] === 'cubierta') || bj.puertas[0];
+  d.dentro = { barco: true, w: x0 + 9, h: Math.max(bj.h, 4), cuartos: [...bj.cuartos, ['Camarote de popa', x0, 0, 5, 4, 'madera'], ['Pañol de popa', x0 + 5, 0, 4, 4, 'madera']], paredes: [...bj.paredes, [x0 + 5, 0, x0 + 5, 4]],
+    puertas: [...bj.puertas, [x0 + 2, 4, 'h', 1], [x0 + 6.5, 4, 'h', 1]], ventanas: [...bj.ventanas, [x0 + 2, 0, 'h', 1, 'N']],
+    muebles: [...bj.muebles, ['Cama', x0 + .3, .3, 1.4, 1.9], ['Baúl', x0 + 3.4, .3, 1.2, .8], ['Mesita', x0 + 3.6, 2.6, .9, .9], ['Sogas', x0 + 5.3, .3, 1.2, 1], ['Barriles', x0 + 7, 2.2, 1.6, 1.4], ['Cajas', x0 + 5.3, 2.4, 1.5, 1.2]] };
+  Object.assign(d, o, { conectar: { escotilla: esc[0], popa: [x0 + 2, x0 + 6.5] }, construir: (i, def) => construirCubierta(i, def) }); }
+aCubiertaNueva('corneja', { medidas: { B: 6.4, L: 16, Q: 4, F: 2.4, palos: [.5] }, ncanones: 1, colorCasco: '#2c2c34', colorFranja: '#5a5a66', colorVela: '#3a3a42' });
+aCubiertaNueva('gaviota', { medidas: { B: 8, L: 22, Q: 4.8, F: 3, palos: [.38, .64] }, ncanones: 4, colorCasco: '#e8ecf2', colorFranja: '#2f4f9a', colorVela: '#f0f2f6' });
+aCubiertaNueva('tortuga', { medidas: { B: 7.4, L: 19, Q: 4.4, F: 2.8, palos: [.4, .66] }, ncanones: 1, colorCasco: '#6a4428', colorFranja: '#8a2a2a', colorVela: '#d8c8a8' });
+// lo que se mira en cada cubierta se coloca en sus puntos con nombre (el timón, la cofa, el cañón...)
+const ANCLA_DE = [['timón', 'timon'], ['cofa', 'cofa'], ['cañón', 'canon'], ['bandera', 'bandera'], ['agua', 'agua'], ['cabrestante', 'cabrestante'], ['proa', 'proa']];
+const anclaBarco = (id, k) => { const A = bld(id).entrance.anclas || {}, p = A[k] || A.centro; return [p[0] / T - MARGEN, p[1] / T - MARGEN]; };
