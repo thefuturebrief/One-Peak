@@ -34,6 +34,9 @@ const TEMAS = {
   plaza: { bpm: 112, beats: 4, tambor: [0, 1.5, 2, 3], acordes: [[45, 52], [45, 52], [44, 51], [43, 50]], mel: [[69, .5], [0, .5], [69, .5], [72, .5], [71, 1], [0, 1], [69, .5], [0, .5], [67, .5], [68, .5], [69, 2], [0, 2], [64, 1], [65, 1], [68, 2]] },
   noche: { bpm: 64, beats: 4, acordes: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]], mel: [[76, 2], [0, 2], [72, 1], [74, 1], [71, 2], [0, 4], [69, 3], [0, 1], [67, 2], [64, 2]] },
   mar: { bpm: 84, beats: 3, acordes: [[43, 50, 55], [41, 48, 53], [43, 50, 55], [48, 55, 60]], mel: [[67, 1], [71, 1], [74, 1], [76, 2], [74, 1], [72, 1], [71, 1], [69, 1], [67, 3], [0, 3], [74, 1], [72, 1], [71, 1], [69, 2], [71, 1], [67, 3]] },
+  // vals de la fiesta del marqués (3/4, mayor) y tensión para el Tasador (menor, tambor lento)
+  vals: { bpm: 150, beats: 3, acordes: [[53, 57, 60], [48, 52, 55], [50, 53, 57], [48, 52, 55], [53, 57, 60], [46, 50, 53], [48, 52, 55], [53, 57, 60]], mel: [[72, 1], [77, 1], [76, 1], [74, 2], [72, 1], [69, 1], [72, 1], [74, 1], [76, 2], [74, 1], [72, 1], [77, 1], [81, 1], [79, 1], [77, 2], [0, 1]] },
+  tension: { bpm: 76, beats: 4, tambor: [0, 2.5], acordes: [[45, 48, 52], [45, 48, 52], [44, 47, 50], [43, 46, 50]], mel: [[64, 1.5], [0, .5], [63, 1], [64, 1], [0, 2], [67, 1], [66, 1], [64, 2], [0, 2]] },
   tiza: { bpm: 72, beats: 4, acordes: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]], mel: [[72, .5], [76, .5], [79, .5], [76, .5], [72, .5], [76, .5], [79, .5], [84, .5], [69, .5], [72, .5], [76, .5], [72, .5], [65, .5], [69, .5], [72, .5], [69, .5], [67, .5], [71, .5], [74, .5], [71, .5], [67, 2]] },
 };
 let TEMA = null;
@@ -66,6 +69,6 @@ function audioTick() {
     
     if (!dentro && noche && r < .25) { const o = c.createOscillator(), g = c.createGain(), at = t + Math.random() * .1; o.frequency.value = 4400 + Math.random() * 300; o.connect(g); g.connect(AU.amb); for (let k = 0; k < 3; k++) { g.gain.setValueAtTime(0, at + k * .05); g.gain.linearRampToValueAtTime(.012, at + k * .05 + .01); g.gain.linearRampToValueAtTime(0, at + k * .05 + .03); } o.start(at); o.stop(at + .2); }
     if ((barco || amar) && r < .02) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.ruido; f.type = 'bandpass'; f.Q.value = 12; f.frequency.setValueAtTime(220, t); f.frequency.linearRampToValueAtTime(140, t + .6); s.connect(f); f.connect(g); g.connect(AU.amb); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .2); g.gain.linearRampToValueAtTime(0, t + .7); s.start(t); s.stop(t + .75); } }
-  const tiza = document.querySelector('.tiza'); sonarTema(tiza ? 'tiza' : !jugando ? 'kale' : (F.campana && !F.invitacion) || (F.stHuida && !F.stFin) || (F.stDentro && !F.stHuida) ? 'plaza' : amar || barco ? 'mar' : noche ? 'noche' : 'kale'); programar();
+  const tiza = document.querySelector('.tiza'); sonarTema(tiza ? 'tiza' : !jugando ? 'kale' : F.goaFiesta === 'huida' || (CINE.on && P('vardan') && P('vardan').scene === G.scene) ? 'tension' : F.goaFiesta === 'dentro' && G.scene.startsWith('mansion') ? 'vals' : (F.campana && !F.invitacion) || (F.stHuida && !F.stFin) || (F.stDentro && !F.stHuida) ? 'plaza' : amar || barco ? 'mar' : noche ? 'noche' : 'kale'); programar();
   if (tiza && PREFS.efectos && Math.random() < .35 && !(tiza.querySelector('p.on'))) sfx('tiza');
 }

@@ -27,7 +27,7 @@ async function tasacion() { F.goaTasacion = true; cineOn(); const c = F.stCompa 
   const V = sumarNpc('vardan', 'vardan', 'Celso Vardán', 'town', [72, 40]), Sv = sumarNpc('severin', 'severin', 'Cadete Darío Severin', 'town', [71, 40.6]), Mq = P('marques');
   G.x = 82 * T; G.y = 52 * T; G.dir = 'left'; if (c) { c.scene = 'town'; c.x = 83.2 * T; c.y = 52.6 * T; c.goal = null; }
   if (Mq) Object.assign(Mq, { scene: 'town', x: 70.5 * T, y: 39.4 * T, goal: null, quieto: true, cita: true });
-  G.foco = tPx(80, 50); await camara(tPx(73, 42), 1600);
+  corrillo([79.4, 53.4], 9); G.foco = tPx(80, 50); await camara(tPx(73, 42), 1600);
   await Promise.all([anda(V, tPx(...M), 70), anda(Sv, tPx(78.6, 52.6), 70), Mq ? anda(Mq, tPx(77.4, 51.6), 70) : esperar(0)]); await camara(tPx(78, 53), 900);
   await dialogo(V, ['(Un hombre alto, de guantes blancos, mira la Terminal como quien mira un mueble en una almoneda.)', 'Así que esto es la costa. Agua profunda, lejos de la Marina, y nadie que la reclame. Perfecto.', '¿Cuánto vale esto? (Se acerca a una torre de chatarra y apoya un dedo en el hierro.)']);
   sfx('golpe'); await esperar(300); for (let k = 0; k < 3; k++) { temblor(160, 4 - k); await esperar(220); } destello('rgba(255,240,220,.6)', 200); if (torre) torre.visible = () => !F.goaTasacion; F.goaTorre = true; sfx('golpe'); temblor(500, 8);
@@ -36,10 +36,14 @@ async function tasacion() { F.goaTasacion = true; cineOn(); const c = F.stCompa 
   if (Mq) await dialogo(Mq, ['(El marqués se seca el sudor con un pañuelo de encaje.)', 'Señor Vardán, la fiesta de esta noche... allí firmaremos lo que falta y le entregaré... lo que hemos hablado.']);
   await dialogo(V, ['Esta noche, entonces. Traiga la escritura y le daré su invitación, marqués. Loguetown le espera.']);
   await Promise.all([anda(V, tPx(72, 40), 80), anda(Sv, tPx(71, 40.6), 80), Mq ? anda(Mq, tPx(70.5, 39.4), 80) : esperar(0)]); for (const n of [V, Sv]) n.scene = 'none'; if (Mq) Object.assign(Mq, { cita: false, quieto: false });
-  cineOff(); learn(['goa', 'El Tasador', 'Ha llegado Celso Vardán, «el Tasador». Tocó una torre de chatarra y la deshizo en polvo. Esta noche, en la fiesta del marqués, cambian la escritura de la costa por una invitación a una subasta en Loguetown. Severin viene de escolta.']);
+  disolver(); cineOff(); learn(['goa', 'El Tasador', 'Ha llegado Celso Vardán, «el Tasador». Tocó una torre de chatarra y la deshizo en polvo. Esta noche, en la fiesta del marqués, cambian la escritura de la costa por una invitación a una subasta en Loguetown. Severin viene de escolta.']);
   encargo('La fiesta del marqués', 'Esta noche, a las ocho, en la mansión del marqués de Albamar. La invitación y la escritura estarán en su despacho.');
   if (c) { c.dir = dirTo(c, G); await globo(c, { rufo: '¿Has visto eso? Ese tipo deshace hierro con un dedo. Yo quería cocinar, no morir.', nerea: 'Una fruta del diablo. Tiene que ser eso. Y nos ha mirado. Te ha mirado a ti.', niklas: 'No es de la Marina, pero Severin le obedece. Eso me preocupa más que la torre.' }[F.stCompa], 2800); }
   guardarAuto(); }
+// los vecinos de la Terminal se juntan a mirar: en semicírculo, de cara a lo que pasa, con un sobresalto de vez en cuando
+function corrillo([cx, cy], n = 8) { const vs = PEOPLE.filter(p => p.scene === 'town' && p.clase === 'terminal' && !p.cita).sort((a, b) => Math.hypot(a.x - cx * T, a.y - cy * T) - Math.hypot(b.x - cx * T, b.y - cy * T)).slice(0, n);
+  vs.forEach((p, i) => { const an = Math.PI * (.15 + .7 * i / Math.max(1, n - 1)), r = 3.4 + (i % 2) * .8; p.quieto = true; p.cita = true; p.corrillo = true; walkTo(p, [cx + Math.cos(an) * r, cy + Math.sin(an) * r * .7], 85, q => { q.dir = dirTo(q, { x: cx * T, y: cy * T }); if (Math.random() < .5) emote(q, pick(['!', '…', '?']), 1400); }); }); return vs; }
+function disolver() { for (const p of PEOPLE) if (p.corrillo) { p.corrillo = false; p.cita = false; p.quieto = false; } }
 function sumarNpc(id, sprite, name, scene, at) { let n = P(id); if (!n) { n = { id, sprite, name, dir: 'down', quieto: true, barks: { dia: [], tarde: [], noche: [] }, topics: [], greet: () => '...' }; PEOPLE.push(n); } Object.assign(n, { scene, x: at[0] * T, y: at[1] * T, goal: null }); return n; }
 // ---------- el plan ----------
 async function elegirPlan() { const c = P(F.stCompa), ops = [`Con ropa fina, por la puerta${vaElegante() ? '' : ' (hace falta ir bien vestido)'}.`, F.stCompa === 'rufo' ? 'De cocinero y pinche: Rufo entra por la cocina.' : 'Como criados: Fina conoce al mayordomo.', 'Por los tejados, con los Gorriones.'];
@@ -109,7 +113,7 @@ async function desalojo() { if (F.goaDesalojo) return; F.goaDesalojo = true; cin
   const V = sumarNpc('vardan', 'vardan', 'Celso Vardán', 'town', [72, 40]), gs = [0, 1, 2, 3].map(i => sumarNpc('h_guardia' + i, 'g_guardia' + (i % 5 + 1), 'Guardia Real', 'town', [71 + i * .6, 41 + (i % 2)]));
   if (du) Object.assign(du, { scene: 'town', x: 71 * T, y: 39.4 * T, goal: null, cita: true, quieto: true }); if (co) Object.assign(co, { scene: 'town', x: 84.2 * T, y: 46.6 * T, goal: null, cita: true, quieto: true, dir: 'down' });
   if (as) Object.assign(as, { scene: 'town', x: 95.5 * T, y: 62.2 * T, goal: null, cita: true, quieto: true, dir: 'left' }); if (c) Object.assign(c, { scene: 'town', x: 91.5 * T, y: 61.2 * T, goal: null });
-  G.x = 85.5 * T; G.y = 48 * T; G.dir = 'left'; G.foco = tPx(80, 46);
+  G.x = 85.5 * T; G.y = 48 * T; G.dir = 'left'; G.foco = tPx(80, 46); corrillo([82.6, 47.6], 12);
   await camara(tPx(76, 44), 1400); await Promise.all([anda(V, tPx(80.5, 47), 70), ...gs.map((g, i) => anda(g, tPx(78.4 + i * .8, 49 + (i % 2) * .8), 70)), du ? anda(du, tPx(79.4, 46.2), 70) : esperar(0)]);
   await dialogo(V, ['Buenos días, Terminal. Vengo a por lo que es mío.', '(A ti.) Y a por el papel que te llevaste anoche, chico del corazón ruidoso.']);
   if (du) await dialogo(du, ['(La capitana Duval no se mueve.) Señor Vardán: sin escritura, esta orden no vale. Es la ley de Goa, no la de su subasta.', 'Si el papel no aparece, la Guardia se vuelve al cuartel.']);
@@ -120,7 +124,7 @@ async function desalojo() { if (F.goaDesalojo) return; F.goaDesalojo = true; cin
   if (du) { await dialogo(du, ['...No hay escritura. Guardia: al cuartel.']); du.goal = null; gs.forEach(g => anda(g, tPx(72, 40), 80)); }
   await dialogo(V, ['(Se quita un guante, despacio.) Qué desperdicio de buena tasación.', '(El aire empieza a zumbar. Los cristales de las chabolas tiemblan.)']); temblor(600, 6);
   await dialogo(as, ['(Desde la grada, Ama Sel grita con una voz que no le conocías.) ¡Calzos fuera! ¡Al barco, críos, ahora!']);
-  await camara(tPx(93, 64), 900); F.goaBotando = performance.now(); sfx('golpe'); temblor(900, 5); await esperar(3300); F.barcoBotado = true; cineOff();
+  await camara(tPx(93, 64), 900); F.goaBotando = performance.now(); sfx('golpe'); temblor(900, 5); await esperar(3300); F.barcoBotado = true; disolver(); cineOff();
   fade(() => finActo2()); }
 function finActo2() { const b = barcoDe(), nb = b.nombre || MODELOS[b.modelo].corto, c = COMPA[F.stCompa]; F.goaFin = true; guardar();
   pizarra([{ d: ESC.botadura, t: `${laDe(nb).replace(/^./, m => m.toUpperCase())} bajó por la grada entre humo y antorchas y tocó el agua por primera vez. Desde el muelle, Vardán se puso el guante: «Entonces esa invitación es tuya. Nos vemos en Loguetown.»` },
