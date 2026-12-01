@@ -149,6 +149,14 @@ Object.assign(DECOR, {
 });
 
 // la escalera de honor del vestíbulo: dos tramos de mármol contra la pared, con barandilla dorada (un lacayo la vigila: no se sube por aquí)
+// el Archivo: dos estanterías exentas llenas de legajos atados con cinta roja
+const estanteLegajos = (g, X, Y, add, x0, x1, y1) => { const x = X(x0), w = X(x1) - x, yb = Y(y1), h = 46, O = '#140c08';
+  add.item({ key: yb, fn: gg => { gg.fillStyle = 'rgba(0,0,0,.3)'; gg.fillRect(x + 3, yb - 2, w, 5); gg.fillStyle = O; gg.fillRect(x - 1, yb - h - 1, w + 2, h + 2); gg.fillStyle = '#6a4228'; gg.fillRect(x, yb - h, w, 6); gg.fillStyle = '#8a5a34'; gg.fillRect(x, yb - h, w, 1); gg.fillStyle = '#3a2214'; gg.fillRect(x, yb - h + 6, w, h - 6);
+    for (let r = 0; r < 3; r++) { const ry = yb - h + 8 + r * 12; gg.fillStyle = '#1a0e08'; gg.fillRect(x + 2, ry, w - 4, 10);
+      for (let c = x + 3, i = 0; c < x + w - 6; i++) { const bw = 4 + (hash(i, r, x) * 3 | 0), bh = 6 + (hash(i, r + 7, x) * 4 | 0); gg.fillStyle = ['#e8dcc0', '#d8c8a0', '#c8b48a', '#ece4d0'][(i + r) % 4]; gg.fillRect(c, ry + 10 - bh, bw, bh); gg.fillStyle = '#a83a2a'; gg.fillRect(c + (bw >> 1), ry + 10 - bh, 1, bh); gg.fillStyle = 'rgba(0,0,0,.25)'; gg.fillRect(c + bw - 1, ry + 10 - bh, 1, bh); c += bw + 1; }
+      gg.fillStyle = '#5a3a20'; gg.fillRect(x + 2, ry + 10, w - 4, 2); } } });
+  add.block([x, yb - 20, w, 20]); };
+DECOR.archivo = [{ at: [2.3, 4.8], fn: (g, X, Y, add) => estanteLegajos(g, X, Y, add, 1.1, 3.4, 5.65) }, { at: [6.3, 4.8], fn: (g, X, Y, add) => estanteLegajos(g, X, Y, add, 5.3, 7.3, 5.65) }];
 DECOR.mansion = [{ at: [47.3, 1.5], fn: (g, X, Y, add) => { const x = X(47.3), y = Y(1.6), O = '#140c08'; // el busto del abuelo sobre su pedestal
   g.fillStyle = O; g.fillRect(x - 9, y - 4, 18, 18); g.fillStyle = '#d8d2c8'; g.fillRect(x - 8, y - 3, 16, 16); g.fillStyle = '#b8b0a4'; g.fillRect(x - 8, y + 9, 16, 4);
   g.fillStyle = O; g.beginPath(); g.ellipse(x, y - 14, 8, 10, 0, 0, 7); g.fill(); g.fillStyle = '#ece6dc'; g.beginPath(); g.ellipse(x, y - 14, 7, 9, 0, 0, 7); g.fill(); g.fillStyle = '#d8d2c8'; g.fillRect(x - 7, y - 20, 14, 5);

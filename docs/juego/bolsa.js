@@ -116,9 +116,18 @@ function cuerpoHTML() {
 // una herida en una zona (en las peleas). La cara recibe los golpes fuertes.
 function herir(z) { S.cuerpo = S.cuerpo || {}; const e = estadoDe(z); if (e === 'sana' || e === 'vendada') S.cuerpo[z] = 'herida'; refrescarJugador(); }
 // ---------- ver de cerca: la nota, el mapa y el retrato ----------
+// documentos que se leen enteros: la escritura (y su copia del Archivo) y la invitación de Vardán
+const DOCS = {
+  escritura: (copia) => `<div class="papel doc" role="dialog" aria-label="Escritura de venta">${copia ? '<span class="copia">COPIA · ARCHIVO REAL</span>' : '<i class="cinta"></i>'}<h4>Escritura de venta</h4>
+    <p>En la Ciudad Alta del Reino de Goa, a doce del mes de la cosecha.</p><p>Don Teodoro, <b>marqués de Albamar</b>, en calidad de <u>administrador de la costa del este</u>, vende a <b>Casa Vardán</b> la franja de costa llamada «Terminal Gris», con sus muelles, su chatarra y cuanto en ella se levante, <b>libre de cargas y de moradores</b>.</p>
+    <p>Precio: el convenido entre las partes.</p><p class="firmas"><span>El marqués de Albamar</span><span>Por Casa Vardán, C. V.</span></p>${copia ? '<p class="margen">Al margen, con otra letra: «¿Administrador de la costa? Cargo sin registro.»</p>' : '<i class="sello"></i>'}</div>`,
+  legajo: () => DOCS.escritura(true),
+  invitacion: () => `<div class="doc negra" role="dialog" aria-label="Invitación de la subasta"><i class="balanza">⚖</i><h4>Subasta</h4><p>Loguetown.</p><p>La noche de la luna llena.</p><p><b>Trae lo que vale.</b></p><p class="margen">Sin nombre. Vale para quien la lleve.</p></div>`,
+};
 function verObjeto(id) {
   G.paused = true; const el = document.createElement('div'); el.className = 'ver-ov';
-  if (id === 'nota') el.innerHTML = `<div class="papel nota-p" role="dialog" aria-label="Nota de tu padre"><p>Para cuando sepas adónde ir.</p><p>Si la aguja se vuelve loca, es que estás cerca.</p><p>No dejes que tu madre cargue con todo.</p><p class="firma">— P.</p></div>`;
+  if (DOCS[id]) el.innerHTML = DOCS[id]();
+  else if (id === 'nota') el.innerHTML = `<div class="papel nota-p" role="dialog" aria-label="Nota de tu padre"><p>Para cuando sepas adónde ir.</p><p>Si la aguja se vuelve loca, es que estás cerca.</p><p>No dejes que tu madre cargue con todo.</p><p class="firma">— P.</p></div>`;
   else { el.innerHTML = `<div class="papel lienzo" role="dialog" aria-label="${infoObjeto(id).n}"><canvas width="560" height="400"></canvas><small>${{ mapa: 'Ninguna costa que conozcas. La línea de puntos sale del borde roto.', carta: 'El East Blue. La ruta a lápiz termina en la isla Dawn.' }[id] || 'Detrás, a lápiz: «Kalé, el verano antes».'}</small></div>`;
     const c = el.querySelector('canvas'); ({ mapa: dibujarMapa, carta: dibujarCarta }[id] || dibujarRetrato)(c.getContext('2d'), 560, 400); }
   document.getElementById('overlays').appendChild(el);

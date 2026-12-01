@@ -39,7 +39,7 @@ function vecinosTick(force) {
     const hasta = L === 'casa' ? puertaDe(n.casa) : L[0] === 'calle' ? [L[1], L[2]] : L[0] === 'dentro' ? puertaDe(L[1]) : L[0] === 'ruta' ? L[1][0] : null;
     if (!hasta) { pon(n, L); continue; }
     if (n.scene !== 'town') { n.scene = 'town'; n.x = desde[0] * T; n.y = desde[1] * T; n.dentroDe = null; }
-    n.camino = rutaCalles(desde, hasta); }
+    n.camino = rutaCalles(desde, hasta); if (!n.camino || !n.camino.length) llega(n); } // de su casa al mismo edificio: llega ya
 }
 function llega(n) { const L = n.lugar; if (L === 'casa' || L === 'fuera') { n.scene = 'none'; n.dentroDe = n.casa; return; }
   if (L[0] === 'calle') { n.dir = L[3] || 'down'; return; }

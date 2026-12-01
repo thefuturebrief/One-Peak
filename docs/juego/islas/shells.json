@@ -1264,7 +1264,7 @@
   {
    "id": "barracon",
    "n": "Barracón de la base",
-   "entrable": false,
+   "entrable": true,
    "ext": {
     "x": 18.6,
     "y": 4,
@@ -1278,12 +1278,126 @@
      3.4
     ],
     "flores": false
+   },
+   "int": {
+    "w": 12,
+    "h": 7,
+    "cuartos": [
+     [
+      "Barracón de tropa",
+      0,
+      0,
+      12,
+      7,
+      "madera"
+     ]
+    ],
+    "paredes": [],
+    "puertas": [
+     [
+      5.5,
+      7,
+      "h",
+      1,
+      "calle"
+     ]
+    ],
+    "ventanas": [
+     [
+      4.3,
+      0,
+      "h",
+      1,
+      "N"
+     ],
+     [
+      6.7,
+      0,
+      "h",
+      1,
+      "N"
+     ]
+    ],
+    "muebles": [
+     [
+      "Baúl",
+      0.4,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Baúl",
+      1.8,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Baúl",
+      3.2,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Baúl",
+      7.8,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Baúl",
+      9.2,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Baúl",
+      10.6,
+      2.6,
+      1.0,
+      0.6
+     ],
+     [
+      "Mesa",
+      1,
+      4.6,
+      3,
+      1.1
+     ],
+     [
+      "Banco",
+      1,
+      5.9,
+      3,
+      0.6
+     ],
+     [
+      "Barriles",
+      10.6,
+      4.4,
+      1.1,
+      1.8
+     ],
+     [
+      "Estufa",
+      8.2,
+      4.6,
+      1,
+      1
+     ]
+    ],
+    "estilo": "pobre",
+    "notas": "Literas de dos pisos contra la pared del fondo; de noche, la tropa duerme. La mesa es para el mus."
    }
   },
   {
    "id": "armeria",
    "n": "Armería de la base",
-   "entrable": false,
+   "entrable": true,
    "ext": {
     "x": 42.8,
     "y": 4,
@@ -1297,6 +1411,64 @@
      3.4
     ],
     "flores": false
+   },
+   "int": {
+    "w": 8,
+    "h": 5,
+    "cuartos": [
+     [
+      "Armería de la base",
+      0,
+      0,
+      8,
+      5,
+      "piedra"
+     ]
+    ],
+    "paredes": [],
+    "puertas": [
+     [
+      3.5,
+      5,
+      "h",
+      1,
+      "calle"
+     ]
+    ],
+    "ventanas": [
+     [
+      6.2,
+      0,
+      "h",
+      1,
+      "N"
+     ]
+    ],
+    "muebles": [
+     [
+      "Mostrador",
+      0.6,
+      2.4,
+      3.2,
+      0.9
+     ],
+     [
+      "Cajas",
+      6.3,
+      3.2,
+      1.3,
+      1.2
+     ],
+     [
+      "Barriles",
+      0.3,
+      3.4,
+      1.1,
+      1.4
+     ]
+    ],
+    "estilo": "pobre",
+    "notas": "Armeros de pared con mosquetes y sables; pólvora en barriles."
    }
   },
   {

@@ -290,6 +290,16 @@ input.name:focus{border-color:var(--gold)}
 .ver-ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,6,4,.7);padding:16px;cursor:pointer;animation:pin .2s ease-out}
 .papel{background:linear-gradient(180deg,#f2e4c0,#e2cf9e);color:#3a2414;box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 0 50px rgba(120,80,30,.35);border-radius:2px}
 .nota-p{width:min(440px,90vw);padding:34px 38px;transform:rotate(1.2deg);font:600 26px/1.45 Caveat,cursive}.nota-p p{margin:0 0 6px}.nota-p .firma{text-align:right;margin-top:14px}
+.doc{position:relative;width:min(520px,92vw);padding:34px 40px 30px;transform:rotate(-.6deg);font:16px/1.55 Georgia,'Times New Roman',serif}.doc h4{margin:0 0 14px;text-align:center;font:700 21px Georgia,serif;letter-spacing:.14em;text-transform:uppercase}.doc p{margin:0 0 10px}
+.doc .firmas{display:flex;justify-content:space-between;gap:20px;margin-top:18px;font:600 22px Caveat,cursive}.doc .margen{margin-top:14px;font:600 20px/1.3 Caveat,cursive;color:#8a2a1e;transform:rotate(-1.5deg)}
+.doc .cinta{position:absolute;left:22px;top:-6px;bottom:-6px;width:10px;background:linear-gradient(90deg,#8a1e1a,#c0322a 50%,#8a1e1a)}.doc .sello{position:absolute;right:26px;bottom:20px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d24a3a,#8a1e1a 70%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.doc .copia{position:absolute;right:18px;top:14px;padding:2px 8px;border:2px solid rgba(138,30,26,.6);color:rgba(138,30,26,.75);font:700 11px sans-serif;letter-spacing:.12em;transform:rotate(6deg)}
+.doc.negra{background:#141110;color:#d8d0c0;box-shadow:0 30px 60px rgba(0,0,0,.6);border:1px solid #3a342e;text-align:center;width:min(360px,88vw)}.doc.negra h4{color:#c8c0b0}.doc.negra .margen{color:#9a9080}.doc .balanza{display:block;margin:0 auto 10px;width:52px;height:52px;line-height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8a8a8a,#3a3a3a);color:#1a1a1a;font-style:normal;font-size:26px}
+.minijuego{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 24px));padding:16px 18px;display:flex;flex-direction:column;gap:10px}.minijuego canvas{width:100%;height:auto;border-radius:10px;image-rendering:pixelated;display:block}.minijuego .nar{margin:0;font-size:17px;line-height:1.45;min-height:2.9em}.minijuego .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.minijuego .mesa{display:grid;gap:12px;padding:14px;border-radius:12px;background:radial-gradient(ellipse at center,#2f5a3a,#1a3322);box-shadow:inset 0 0 30px rgba(0,0,0,.45)}.minijuego .mano{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:10px;color:#f0ead8}.minijuego .mano b{font-size:13px;color:var(--gold2)}.minijuego .mano>span{font:700 22px Georgia,serif;min-width:2.4em;text-align:right}
+.minijuego .cartas{display:flex;gap:6px;flex-wrap:wrap}.carta{display:grid;place-items:center;width:46px;height:66px;border-radius:6px;background:#f6f0e0;border:2px solid var(--palo,#888);box-shadow:0 3px 6px rgba(0,0,0,.35);font-style:normal;color:var(--palo,#333);line-height:1}.carta b{font:700 22px Georgia,serif}.carta small{font-size:8px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:0 2px}
+.carta.tapada{background:repeating-linear-gradient(45deg,#7a1e24 0 4px,#5a141a 4px 8px);border-color:#c8a040}.minijuego .marcador{font-size:13px;opacity:.85}
+@media (max-width:560px){.minijuego .mano{grid-template-columns:1fr auto}.minijuego .mano b{grid-column:1/-1}}
 .lienzo{width:min(600px,92vw);padding:14px;transform:rotate(-.8deg);display:grid;gap:8px}.lienzo canvas{width:100%;height:auto;display:block}.lienzo small{font:600 18px Caveat,cursive;text-align:center}
 @media (max-width:700px){.cuerpo{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.fig{max-height:260px}}
 .purse b{font-weight:800;color:var(--gold2);font-size:14px}.purse.pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.12)}}
@@ -394,5 +404,6 @@ input.name:focus{border-color:var(--gold)}
 <script src="barco-propio.js"></script>
 <script src="goa.js"></script>
 <script src="goa-historia.js"></script>
+<script src="goa-arcos.js"></script>
 <script src="escenas.js"></script>
 <script src="juego.js"></script>

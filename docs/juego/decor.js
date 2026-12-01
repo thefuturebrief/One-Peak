@@ -121,3 +121,34 @@ const DECOR = {
     { at: [7.6, 3], fn: (g, X, Y, add) => it(add, gg => { gg.fillStyle = '#d6b35a'; for (let k = 0; k < 7; k++) gg.fillRect(X(7.5) - 7 + k * 2, Y(3.2) - 28 + (k % 2) * 2, 1, 26); gg.fillStyle = '#a07830'; gg.fillRect(X(7.5) - 8, Y(3.2) - 12, 16, 3); }, Y(3.2)) },
   ],
 };
+// ---------- la base de la Marina por dentro: literas, tablón de guardias y armeros ----------
+// Litera de dos pisos contra la pared del fondo (planta: x0..x1, y0..y1). De noche duerme la tropa: cabezas en la almohada y unas zetas.
+function litera(gg, x, y0, y1, k) { const w = 36, O = '#140c08', alto = 30, L = y1 - y0, h = hourNow(), noche = h >= 22 || h < 6, t = performance.now() / 1000;
+  const piel = ['#e8c0a0', '#c89878', '#a87050'], pelo = ['#3a2418', '#1a1410', '#8a5a2a'];
+  const colchon = (yy, dormido, j, visible) => { gg.fillStyle = O; gg.fillRect(x - 1, yy - 1, w + 2, L + 2); gg.fillStyle = '#7a4e2c'; gg.fillRect(x, yy, w, L); // marco
+    gg.fillStyle = '#e8e4d8'; gg.fillRect(x + 3, yy + 2, w - 6, 10); gg.fillStyle = '#fbf8f0'; gg.fillRect(x + 7, yy + 3, w - 14, 7); // sábana y almohada
+    gg.fillStyle = '#2a3a6a'; gg.fillRect(x + 3, yy + 12, w - 6, L - 15); gg.fillStyle = '#3a4c84'; gg.fillRect(x + 3, yy + 12, w - 6, 2); for (let st = yy + 18; st < yy + L - 4; st += 7) { gg.fillStyle = 'rgba(232,228,216,.8)'; gg.fillRect(x + 3, st, w - 6, 1); }
+    if (dormido && visible) { const cx = x + w / 2; gg.fillStyle = O; gg.beginPath(); gg.arc(cx, yy + 7, 5.5, 0, 7); gg.fill(); gg.fillStyle = piel[j % 3]; gg.beginPath(); gg.arc(cx, yy + 7, 4.5, 0, 7); gg.fill(); gg.fillStyle = pelo[j % 3]; gg.fillRect(cx - 5, yy + 1, 10, 4);
+      gg.fillStyle = '#1a1010'; gg.fillRect(cx - 2, yy + 8, 1, 1); gg.fillRect(cx + 1, yy + 8, 1, 1); gg.fillStyle = '#4a5c94'; gg.fillRect(x + 6, yy + 13, w - 12, 12); gg.fillStyle = 'rgba(255,255,255,.18)'; gg.fillRect(x + 6, yy + 13, w - 12, 2); } }; // cabeza en la almohada y bulto bajo la manta
+  const abajo = noche && hash(k, 1, 7) < .8, arriba = noche && hash(k, 2, 7) < .7;
+  colchon(y0, abajo, k, false); gg.fillStyle = 'rgba(0,0,0,.42)'; gg.fillRect(x, y1 - alto, w, 9); gg.fillStyle = 'rgba(0,0,0,.2)'; gg.fillRect(x, y1 - alto + 9, w, 5); // la sombra de la cama de arriba
+  if (abajo) { gg.fillStyle = '#4a5c94'; gg.fillRect(x + 6, y1 - alto + 6, w - 12, 10); gg.fillStyle = piel[k % 3]; gg.fillRect(x + w - 3, y1 - alto + 12, 3, 9); gg.fillStyle = O; gg.fillRect(x + w, y1 - alto + 12, 1, 9); } // de abajo asoman el bulto y un brazo que cuelga
+  for (const px of [x - 2, x + w - 1]) { gg.fillStyle = O; gg.fillRect(px, y0 - alto - 3, 4, L + alto + 3); gg.fillStyle = '#9a6a3c'; gg.fillRect(px + 1, y0 - alto - 2, 1, L + alto + 1); } // postes
+  colchon(y0 - alto, arriba, k + 1, true); gg.fillStyle = O; gg.fillRect(x - 2, y1 - alto - 2, w + 4, 5); gg.fillStyle = '#8a5a34'; gg.fillRect(x - 1, y1 - alto - 1, w + 2, 3); gg.fillStyle = '#b07a48'; gg.fillRect(x - 1, y1 - alto - 1, w + 2, 1); // larguero de delante
+  gg.fillStyle = O; gg.fillRect(x + w - 8, y1 - alto + 2, 7, alto - 2); for (let r = 0; r < 4; r++) { gg.fillStyle = '#8a5a34'; gg.fillRect(x + w - 7, y1 - alto + 5 + r * 7, 5, 2); } // escalerilla
+  if (abajo || arriba) for (let i = 0; i < 3; i++) { const ph = (t * .45 + i / 3 + k * .37) % 1, zx = x + w / 2 + 8 + ph * 10, zy = y0 - alto - 4 - ph * 20; gg.font = `900 ${9 + ph * 5 | 0}px sans-serif`; gg.lineWidth = 2; gg.strokeStyle = `rgba(20,12,8,${(1 - ph) * .7})`; gg.strokeText('z', zx, zy); gg.fillStyle = `rgba(240,244,255,${1 - ph})`; gg.fillText('z', zx, zy); } }
+// tablón de guardias: corcho, la lista con nombres y turnos, y avisos clavados
+function tablonGuardias(g, x, y, w) { const O = '#140c08'; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 2, y + 3, w, 30); g.fillStyle = O; g.fillRect(x - 1, y - 1, w + 2, 32); g.fillStyle = '#6a4228'; g.fillRect(x, y, w, 30); g.fillStyle = '#b8905a'; g.fillRect(x + 2, y + 2, w - 4, 26);
+  g.fillStyle = '#f0e8d4'; g.fillRect(x + 4, y + 4, 14, 20); g.fillStyle = '#2f4f9a'; g.fillRect(x + 5, y + 5, 12, 2); g.fillStyle = '#4a3a2a'; for (let r = 0; r < 5; r++) { g.fillRect(x + 6, y + 9 + r * 3, 5, 1); g.fillRect(x + 12, y + 9 + r * 3, 4, 1); } // la lista de guardias
+  if (w > 26) { g.fillStyle = '#e8dcc0'; g.fillRect(x + 20, y + 6, 10, 12); g.fillStyle = '#c8302a'; g.fillRect(x + 24, y + 5, 2, 2); g.fillStyle = '#5a4a3a'; g.fillRect(x + 22, y + 10, 6, 1); g.fillRect(x + 22, y + 13, 5, 1); } }
+// armero de pared: tabla con mosquetes en vertical y sables colgados
+function armeroPared(g, x, y, w, sables = true) { const O = '#140c08'; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 2, y + 3, w, 52); g.fillStyle = O; g.fillRect(x - 1, y - 1, w + 2, 54); g.fillStyle = '#5a3a20'; g.fillRect(x, y, w, 52); g.fillStyle = '#7a5030'; g.fillRect(x, y, w, 2); g.fillRect(x, y + 24, w, 3);
+  const n = Math.floor((w - 6) / 8); for (let i = 0; i < n; i++) { const mx = x + 5 + i * 8; if (sables && i % 3 === 2) { g.fillStyle = '#c8c8d0'; g.fillRect(mx, y + 8, 2, 38); g.fillStyle = '#e8e8f0'; g.fillRect(mx, y + 8, 1, 38); g.fillStyle = '#c8a040'; g.fillRect(mx - 2, y + 6, 6, 3); g.fillStyle = '#3a2418'; g.fillRect(mx, y + 2, 2, 5); continue; } // sable
+    g.fillStyle = O; g.fillRect(mx, y + 2, 4, 47); g.fillStyle = '#6a6a78'; g.fillRect(mx + 1, y + 3, 2, 32); g.fillStyle = '#a8a8b8'; g.fillRect(mx + 1, y + 3, 1, 32); g.fillStyle = '#d8d8e0'; g.fillRect(mx + 1, y, 1, 4); g.fillStyle = '#9a6a3c'; g.fillRect(mx, y + 34, 4, 14); g.fillStyle = '#c08a50'; g.fillRect(mx, y + 34, 1, 14); g.fillStyle = '#c8a040'; g.fillRect(mx, y + 30, 4, 1); } } // mosquete con culata
+Object.assign(DECOR, {
+  barracon: [{ at: [6, 3.5], fn: (g, X, Y, add) => { for (const [i, bx] of [0.3, 1.7, 3.1, 7.7, 9.1, 10.5].entries()) { const x = X(bx), y0 = Y(0.35), y1 = Y(2.35); add.item({ key: y1, fn: gg => litera(gg, x, y0, y1, i + 3) }); add.block([x, y0, 36, y1 - y0]); }
+    tablonGuardias(g, X(5.4) + 2, Y(0) - 2 * T + 12, 34); } }],
+  armeria: [{ at: [4, 2.5], fn: (g, X, Y) => { armeroPared(g, X(0.4), Y(0) - 2 * T + 8, X(2.9) - X(0.4)); armeroPared(g, X(3.3), Y(0) - 2 * T + 8, X(5.7) - X(3.3), false);
+    g.fillStyle = '#efe2bf'; g.fillRect(X(0.4), Y(0) - 2 * T + 62 - 12, 34, 9); g.fillStyle = '#c8302a'; g.font = '900 7px sans-serif'; g.textAlign = 'left'; g.fillText('PÓLVORA', X(0.4) + 3, Y(0) - 2 * T + 57); } }],
+});
+DECOR.cuartel.push({ at: [12, 6], fn: (g, X, Y) => { armeroPared(g, X(11.5), Y(4) - 2 * T + 8, X(13.2) - X(11.5)); tablonGuardias(g, X(5.6), Y(4) - 2 * T + 12, 34); } });

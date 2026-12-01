@@ -16,6 +16,7 @@ const TEMAS_HISTORIA = {
   coque: [{ id: 'h_memorial', need: () => F.goaTasacion, ask: '¿Qué vamos a hacer, abuela?', a: () => ['Lo que hicimos cuando ardió todo: quedarnos.', 'Esa gente necesita un papel para echarnos. Sin papel, la Guardia no se mueve. La capitana Duval es dura, pero no es una ladrona.', 'Si me traes ese papel, sé muy bien dónde ponerlo. (Mira el fuego del Memorial.)'] }],
 };
 function archivoAbre() { pista('goaPistaArchivo', 'La escritura del Archivo', 'En el Archivo Real hay una copia: la costa de la Terminal Gris, vendida hace una semana a «Casa Vardán». La firma el marqués de Albamar.');
+  const t = setInterval(() => { if (!G.talking) { clearInterval(t); verObjeto('legajo'); } }, 150); // al cerrar la charla, el legajo en pantalla
   return ['(Saca un legajo con cinta roja y lo abre sin dejártelo tocar.)', 'Venta de la costa del este, «llamada Terminal Gris». Comprador: Casa Vardán. Firmada hace una semana.', 'Vendedor... el marqués de Albamar, como «administrador de la costa». (Frunce el ceño.) Ese cargo no lo había visto nunca.']; }
 function temasHistoria() { for (const [id, ts] of Object.entries(TEMAS_HISTORIA)) { const n = P(id); if (!n) continue; n.topics = n.topics || []; for (const t of ts) if (!n.topics.some(x => x.id === t.id)) n.topics.unshift(t); }
   const c = F.stCompa && P(F.stCompa); if (c && !c.topics.some(t => t.id === 'h_plan')) c.topics.unshift(
@@ -46,7 +47,7 @@ function corrillo([cx, cy], n = 8) { const vs = PEOPLE.filter(p => p.scene === '
 function disolver() { for (const p of PEOPLE) if (p.corrillo) { p.corrillo = false; p.cita = false; p.quieto = false; } }
 function sumarNpc(id, sprite, name, scene, at) { let n = P(id); if (!n) { n = { id, sprite, name, dir: 'down', quieto: true, barks: { dia: [], tarde: [], noche: [] }, topics: [], greet: () => '...' }; PEOPLE.push(n); } Object.assign(n, { scene, x: at[0] * T, y: at[1] * T, goal: null }); return n; }
 // ---------- el plan ----------
-async function elegirPlan() { const c = P(F.stCompa), ops = [`Con ropa fina, por la puerta${vaElegante() ? '' : ' (hace falta ir bien vestido)'}.`, F.stCompa === 'rufo' ? 'De cocinero y pinche: Rufo entra por la cocina.' : 'Como criados: Fina conoce al mayordomo.', 'Por los tejados, con los Gorriones.'];
+async function elegirPlan() { const c = P(F.stCompa), ops = [`Con ropa fina, por la puerta${vaElegante() ? '' : tiene('pase') ? ' (con el pase del conde, vale cualquier ropa)' : ' (hace falta ir bien vestido)'}.`, F.stCompa === 'rufo' ? 'De cocinero y pinche: Rufo entra por la cocina.' : 'Como criados: Fina conoce al mayordomo.', 'Por los tejados, con los Gorriones.'];
   const i = await elige(c, ['¿Por dónde?'], ops); F.goaPlan = ['ropa', 'criado', 'tejados'][i]; F.goaPase = true;
   await dialogo(c, [['Pues a la sastrería, si hace falta. Esta noche, en la puerta de la mansión. Que se te vea rico.', 'Esta noche, en la puerta de la mansión. Entramos por la cocina con las bandejas; nadie mira a la cara de quien sirve.', 'Pina dice que desde el tejado del Archivo se salta al balcón del despacho. Esta noche, en la puerta de la mansión: ellos te suben.'][i]]);
   learn(['goa', 'El plan', ['Entraré a la fiesta por la puerta, con ropa fina.', 'Entraré a la fiesta como criado, por la cocina.', 'Entraré a la fiesta por los tejados, con los Gorriones, directo al despacho.'][i]]); }
@@ -54,9 +55,13 @@ async function elegirPlan() { const c = P(F.stCompa), ops = [`Con ropa fina, por
 const salaM = nombre => { const s = bld('mansion').scenes.find(s => s.rooms.some(r => r.n === nombre)); return s; };
 const enSala = (nombre, x, y) => { const s = salaM(nombre); return [s.id, s.X(x), s.Y(y)]; };
 function entrarFiesta() { const h = hourNow() % 24; if (h < 19.5 && h > 4) return note('La fiesta empieza a las ocho de la noche. Hay faroles colgados en el jardín y criados barriendo la entrada.');
-  if (F.goaPlan === 'ropa' && !vaElegante()) return note('Un lacayo te mira la ropa y te cierra el paso: «Esta noche solo invitados, caballero... o lo que sea usted.» Hace falta ropa fina.');
+  if (F.goaPlan === 'tejados' && !F.goaTejados) { F.goaTejados = true; G.paused = true; return cornisa().then(r => { F.goaRuido = r; entrarFiesta(); }); } // primero, los tejados
+  if (F.goaPlan === 'ropa' && !vaElegante() && !tiene('pase')) return note('Un lacayo te mira la ropa y te cierra el paso: «Esta noche solo invitados, caballero... o lo que sea usted.» Hace falta ropa fina.');
   F.goaFiesta = 'dentro'; poblarFiesta(); const [sid, x, y] = F.goaPlan === 'tejados' ? enSala('Dormitorio del marqués', 31.4, 2) : F.goaPlan === 'criado' ? enSala('Cocina', 4, 15.6) : enSala('Vestíbulo', 12, 16.8);
-  fade(() => { enter(sid, [x, y], F.goaPlan === 'tejados' ? 'right' : 'up'); later(500, () => narr([['(Un lacayo anuncia tu nombre falso con voz de trompeta. Nadie se gira: aquí todos fingen.)', '(El cocinero mayor te pone una bandeja de ostras en las manos. «Al salón. Sonríe y no hables.»)', '(Los Gorriones te izan por la cornisa hasta el balcón del dormitorio del marqués. La ventana está abierta.)'][['ropa', 'criado', 'tejados'].indexOf(F.goaPlan)],
+  const entra = { ropa: !vaElegante() && tiene('pase') ? '(El lacayo te mira la ropa, luego el pase con el sello del conde de Brisa, y traga saliva. «Adelante... invitado del señor conde.»)' : '(Un lacayo anuncia tu nombre falso con voz de trompeta. Nadie se gira: aquí todos fingen.)',
+    criado: F.goaRufo === 'hecho' && F.stCompa === 'rufo' ? '(El cocinero mayor ve a Rufo y abre los brazos: «¡El del pez espada! Pasa, pasa, que esta noche me salvas tú.» Te pone una bandeja de ostras en las manos. Nadie pregunta nada más.)' : '(El cocinero mayor te pone una bandeja de ostras en las manos. «Al salón. Sonríe y no hables.»)',
+    tejados: F.goaRuido ? '(Los Gorriones te izan hasta el balcón del dormitorio. Abajo, un lacayo levanta un farol hacia el tejado: «¿Gatos?» Alguien sabe ya que algo se mueve arriba.)' : '(Los Gorriones te izan por la cornisa hasta el balcón del dormitorio del marqués. Nadie os ha oído. La ventana está abierta.)' }[F.goaPlan];
+  fade(() => { enter(sid, [x, y], F.goaPlan === 'tejados' ? 'right' : 'up'); later(500, () => narr([entra,
     'Arañas encendidas, violines y olor a cera y a vino. El despacho del marqués está arriba, al fondo: se llega por la escalera de servicio de la galería y se entra por la biblioteca.'])); }); }
 // la gente de la fiesta: parejas que bailan, músicos en la tarima, camareros que van y vienen, invitados en la mesa, cocineros y un lacayo que se ha dormido arriba
 const FIESTA = [];
@@ -86,7 +91,7 @@ async function robo() { F.goaFiesta = 'huida'; darObjeto('invitacion'); darObjet
   await esperar(1200); await dialogo({ name: 'Celso Vardán', sprite: 'vardan' }, ['(Desde abajo, a través del suelo, una voz tranquila.) Ahí estás. Tu corazón late como un tambor de feria.']);
   sfx('golpe'); destello('rgba(255,250,235,.85)', 260); temblor(700, 10); await esperar(400);
   narr(['(Abajo, la araña del salón revienta en mil pedazos. Gritos. Los cristales de la biblioteca tiemblan en sus marcos.)', 'Vardán sube. Vuelve por donde viniste —biblioteca, pasillo, escalera de servicio, galería, vestíbulo— y sal al jardín. Corriendo (Mayús), es más lento que tú.']);
-  const V = P('vardan'); Object.assign(V, { scene: 'none', goal: null, sigue: performance.now() + 5000 }); F.goaCaza = 0; F.goaAtrapado = 0; }
+  const V = P('vardan'); Object.assign(V, { scene: 'none', goal: null, sigue: performance.now() + (F.goaRuido ? 3000 : 5000) }); /* si te oyeron en el tejado, Vardán ya estaba atento */ F.goaCaza = 0; F.goaAtrapado = 0; }
 // la persecución: Vardán entra por la misma puerta por la que entraste tú, unos segundos después; nunca aparece encima tuyo.
 // Si te alcanza, tu compañero lo frena una vez; la segunda, te saca por una ventana al jardín y la historia sigue.
 function cazaTick(now) { if (F.goaFiesta !== 'huida' || G.talking || G.paused || CINE.on) return; const V = P('vardan'); if (!V) return;
@@ -99,11 +104,14 @@ function atrapado(V, now) { V.goal = null; F.goaAtrapado = (F.goaAtrapado || 0) 
     narr([{ rufo: '(Rufo aparece con una bandeja de plata y se la estampa a Vardán en la cara. «¡Corre, idiota!»)', nerea: '(Nerea le tira un candelabro a los pies. El Tasador tropieza. «¡Sigue, no mires atrás!»)', niklas: '(Niklas cruza el asta de la lanza delante de Vardán y aguanta el empujón. «¡Vete!»)' }[F.stCompa] || '(Alguien empuja una mesa entre los dos. Ganas unos segundos.)']); return; }
   V.scene = 'none'; narr(['(Los dedos enguantados se cierran en tu hombro. Todo zumba: los cristales, los dientes, el aire.)', { rufo: '(Rufo le vacía una sopera hirviendo por la espalda y te arrastra por la ventana del comedor.)', nerea: '(Nerea rompe la ventana con una silla y tira de ti hacia el jardín.)', niklas: '(Niklas lo derriba con el asta y te empuja por la ventana. Caéis los dos al jardín.)' }[F.stCompa] || '(Te zafas y saltas por una ventana.)']);
   const sale = () => { if (G.talking) return later(300, sale); fade(() => { enter('town', tPx(12.5, 12.2), 'down'); }); }; sale(); }
-async function finHuida() { F.goaFiesta = 'fuera'; const V = P('vardan'); if (V) V.scene = 'none'; for (const n of FIESTA) n.scene = 'none'; const Sv = sumarNpc('severin', 'severin', 'Cadete Darío Severin', 'town', [12.5, 13.6]); Sv.dir = 'up'; G.paused = true;
-  await esperar(300); const i = await elige(Sv, ['(En el jardín, entre los setos, Severin te corta el paso con la espada desenvainada.)', 'Alto. ...El Tasador quiere eso que llevas. Si te dejo pasar, se lo debo a él. Si te detengo, también.'], ['Entonces no le debas nada a nadie. Apártate.', 'Pues pelea. Esta vez no hay desfile.']);
+async function finHuida() { F.goaFiesta = 'fuera'; const V = P('vardan'); if (V) V.scene = 'none'; for (const n of FIESTA) n.scene = 'none'; const Sv = sumarNpc('severin', 'severin', 'Cadete Darío Severin', 'town', [12.5, 14.6]); Sv.dir = 'up'; cineOn(); G.dir = 'down';
+  // el jardín a oscuras: la cámara baja entre los setos hasta la silueta, y luego se cierra sobre los dos
+  G.foco = tPx(12.5, 11); await camara(tPx(12.5, 14.4), 1300); await esperar(300); emote(Sv, '…', 1400); await esperar(700);
+  await anda(Sv, tPx(12.5, 13.5), 38); await camara(tPx(12.5, 12.9), 800);
+  const i = await elige(Sv, ['(El jardín está a oscuras. Entre los setos, la gorra de la Marina y la espada desenvainada, que refleja los faroles de la fiesta.)', 'Alto. ...El Tasador quiere eso que llevas. Si te dejo pasar, se lo debo a él. Si te detengo, también.'], ['Entonces no le debas nada a nadie. Apártate.', 'Pues pelea. Esta vez no hay desfile.']);
   const deja = i === 0 && (F.stSeverin === 'perdiste' || (S.ax.corazon || 0) >= 0);
-  if (deja) { await dialogo(Sv, ['(Te mira largo rato. Baja la espada.) ...Vete. No te he visto.', 'Pero en Loguetown no habrá jardín. Ni favores.']); F.goaSeverin = 'paso'; return escapeFiesta(); }
-  pelea({ kind: 'severin', foe: Sv, foeName: 'Cadete Darío Severin', foeMax: 90, rounds: 3, arma: S.arma, hitP: .62, dmgBase: 12, fin: f => { F.goaSeverin = f.won ? 'ganaste' : 'pelea'; later(600, escapeFiesta); } }); }
+  if (deja) { await dialogo(Sv, ['(Te mira largo rato. La espada baja despacio, hasta tocar la hierba.) ...Vete. No te he visto.', 'Pero en Loguetown no habrá jardín. Ni favores.']); Sv.dir = 'left'; await anda(Sv, tPx(10.6, 14.2), 50); await esperar(300); cineOff(); G.paused = true; F.goaSeverin = 'paso'; return escapeFiesta(); }
+  temblor(200, 3); cineOff(); pelea({ kind: 'severin', foe: Sv, foeName: 'Cadete Darío Severin', foeMax: 90, rounds: 3, arma: S.arma, hitP: .62, dmgBase: 12, fin: f => { F.goaSeverin = f.won ? 'ganaste' : 'pelea'; later(600, escapeFiesta); } }); }
 async function escapeFiesta() { const Sv = P('severin'); if (Sv) Sv.scene = 'none'; G.paused = true; learn(['goa', 'La huida', `Escapé de la mansión con la invitación y la escritura. ${F.goaSeverin === 'paso' ? 'Severin me dejó pasar en el jardín.' : 'Me crucé con Severin en el jardín.'} Vardán me oyó el corazón a través de una pared.`]);
   narr(['(Saltas el muro del jardín y corres por la ciudad dormida hasta el puente. Bram te abre sin preguntar.)', 'Pasáis la noche escondidos en el taller de Ama Sel. Nadie duerme.']);
   const espera = () => { if (G.talking) return later(400, espera); fade(() => { enter('town', tPx(92.5, 60.8), 'down'); G.minutes = (Math.floor(G.minutes / 1440) + 1) * 1440 + 6 * 60; F.goaFiesta = 'hecha'; G.paused = false; later(800, desalojo); }); }; later(600, espera); }
@@ -121,6 +129,7 @@ async function desalojo() { if (F.goaDesalojo) return; F.goaDesalojo = true; cin
   await dialogo(V, ['Entonces aparecerá.']);
   await dialogo(co, ['(La Abuela Coque te tiende la mano, temblando y firme a la vez.) Dame ese papel, hijo. Sé muy bien dónde ponerlo.']); quitarObjeto('escritura');
   await anda(co, tPx(84.2, 46), 40); co.dir = 'up'; sfx('golpe'); destello('rgba(255,170,80,.55)', 500); await dialogo(co, ['(Echa la escritura al fuego del Memorial. El papel se retuerce y se hace ceniza entre las cintas de colores.)', 'Aquí ya ardió una vez todo. Esto no se lo damos a nadie.']);
+  const mo = F.goaFosa && P('mola'); if (mo) { Object.assign(mo, { scene: 'town', x: 83 * T, y: 47.4 * T, goal: null, cita: true, quieto: true, dir: 'left' }); await dialogo(mo, ['(Mola se planta entre los guardias y el Memorial, con los brazos cruzados.) La Terminal no se vende. Y yo no me muevo de aquí.', F.goaFosa === 'gano' ? '(Mira a Niklas.) Te lo debía.' : '(Mira a Niklas.) Ya te dije que te quería a mi lado.']); }
   learn(['goa', 'La escritura, en el fuego', 'La Abuela Coque quemó la escritura en el Memorial del Fuego. Sin papel, la Guardia de Duval se retira. Vardán no.']);
   if (du) { await dialogo(du, ['...No hay escritura. Guardia: al cuartel.']); du.goal = null; gs.forEach(g => anda(g, tPx(72, 40), 80)); }
   await dialogo(V, ['(Se quita un guante, despacio.) Qué desperdicio de buena tasación.', '(El aire empieza a zumbar. Los cristales de las chabolas tiemblan.)']); temblor(600, 6);
@@ -143,5 +152,5 @@ function secretosMansion() { const B = bld('mansion'); for (const sc of B.scenes
         learn(['goa', 'El collar de bodas', 'Me llevé el collar de bodas de la marquesa de la cámara secreta. Diez mil berries que en Goa no puedo vender. Esto tendrá consecuencias.']); } }); }
 }
 // ---------- cada cuadro ----------
-function historiaTick(now) { temasHistoria(); cazaTick(now); fiestaTick(now);
+function historiaTick(now) { temasHistoria(); condeTick(); cazaTick(now); fiestaTick(now);
   if (!F.goaTasacion && !CINE.on && !G.talking && !G.paused && G.scene === 'town' && G.x > 74 * T && G.y > 44 * T && (pistasGoa() === 3 || diaG() >= 2) && F.goaTerminal) { const h = hourNow() % 24; if (h > 8 && h < 19) tasacion(); } }
