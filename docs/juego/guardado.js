@@ -1,8 +1,9 @@
 // Guardado de partida: en este navegador (localStorage). Se guarda solo al cambiar de lugar y en momentos clave,
-// y a mano desde la pausa. No se guarda durante el ataque a la plaza: si sales ahí, vuelves al último guardado de antes.
+// y a mano desde la pausa. No se guarda durante el ataque a la plaza ni durante la fiesta del marqués (los invitados no se guardan):
+// si sales ahí, vuelves al último guardado de antes.
 const CLAVE = 'onepeak-partida-v1';
 const leerGuardado = () => { try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
-const sePuedeGuardar = () => !cv.hidden && !(F.campana && !F.invitacion) && !G.lapse && !(F.zarpado && S.isla === 'kale') && !F.noGuardar && !PRUEBA; // en una escena de prueba no se toca la partida
+const sePuedeGuardar = () => !cv.hidden && !(F.campana && !F.invitacion) && !G.lapse && !(F.zarpado && S.isla === 'kale') && !F.noGuardar && !PRUEBA && !['dentro', 'huida', 'fuera'].includes(F.goaFiesta); // en una escena de prueba no se toca la partida
 function guardar(manual) {
   if (!sePuedeGuardar()) return false;
   const flags = {}; for (const [k, v] of Object.entries(F)) if (['string', 'number', 'boolean'].includes(typeof v)) flags[k] = v;

@@ -13,5 +13,6 @@ function anda(n, [x, y], speed = 90) { return new Promise(r => { n.goal = { x, y
 function globo(n, txt, ms = 1900) { bubble(n, txt, ms); return esperar(ms); }
 function dialogo(n, lines) { return new Promise(r => say(n, { lines, done: r })); }
 function elige(n, lines, opts) { return new Promise(r => say(n, { lines, opts: opts.map((t, i) => ({ t, then: () => r(i) })) })); }
-function temblor(ms = 300, f = 6) { document.getElementById('game').animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-f}px,${f / 2}px)` }, { transform: `translate(${f}px,${-f / 2}px)` }, { transform: 'translate(0,0)' }], { duration: ms }); }
-function destello(color = 'rgba(255,245,210,.9)', ms = 260) { const el = document.createElement('div'); el.className = 'destello'; el.style.background = color; document.getElementById('overlays').appendChild(el); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms }); setTimeout(() => el.remove(), ms); }
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches; // el sistema pide menos movimiento: sin sacudidas ni fogonazos
+function temblor(ms = 300, f = 6) { if (sinMovimiento) return; document.getElementById('game').animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-f}px,${f / 2}px)` }, { transform: `translate(${f}px,${-f / 2}px)` }, { transform: 'translate(0,0)' }], { duration: ms }); }
+function destello(color = 'rgba(255,245,210,.9)', ms = 260) { if (sinMovimiento) return; const el = document.createElement('div'); el.className = 'destello'; el.style.background = color; document.getElementById('overlays').appendChild(el); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms }); setTimeout(() => el.remove(), ms); }

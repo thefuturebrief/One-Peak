@@ -54,9 +54,9 @@ async function jugarEscena(id, c = 'nerea') { const e = ESCENAS.find(x => x.id =
   if (isla !== 'kale') { for (const n of PEOPLE) n.lugar = null; vecinosTick(true); }
   if (sc === 'town') enter('town', [x * T, y * T], dir); else { const [s2, p] = place(sc, [x, y]); enter(s2, p, dir); }
   document.querySelectorAll('.tip').forEach(t => t.remove());
-  aviso(`Escena de prueba: ${e.t}${e.compa ? ' · con ' + COMPA[c].n : ''}. No se guarda.`);
+  avisoEscena(`Escena de prueba: ${e.t}${e.compa ? ' · con ' + COMPA[c].n : ''}. No se guarda.`);
   await esperar(500); e.go && e.go(c); }
-function aviso(txt) { const el = document.createElement('div'); el.className = 'guardado'; el.textContent = txt; document.getElementById('overlays').appendChild(el); setTimeout(() => el.classList.add('out'), 3200); setTimeout(() => el.remove(), 3800); }
+function avisoEscena(txt) { const el = document.createElement('div'); el.className = 'guardado'; el.textContent = txt; document.getElementById('overlays').appendChild(el); setTimeout(() => el.classList.add('out'), 3200); setTimeout(() => el.remove(), 3800); }
 function escenasMenu() {
   const fila = e => `<div class="esc"><div><b>${e.t}</b><small>${e.d}</small></div><div class="esc-b">${e.compa ? Object.keys(COMPA).map(c => `<button class="btn sm" type="button" data-e="${e.id}" data-c="${c}">${COMPA[c].n}</button>`).join('') : `<button class="btn sm" type="button" data-e="${e.id}">Jugar</button>`}</div></div>`;
   show(`<div class="col"><div class="kick">Escenas sueltas</div><h2 class="t">Shells Town y Goa</h2><p class="lead">Empieza justo antes de cada momento, con un personaje de prueba. No toca tu partida guardada.</p>

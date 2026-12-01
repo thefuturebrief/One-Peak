@@ -276,6 +276,7 @@ input.name:focus{border-color:var(--gold)}
 .wanted .mar{font:800 12px Georgia,serif;letter-spacing:.5em;margin-top:6px;opacity:.75}
 #hud:has(.panelj) #pad,#hud:has(.panelj) .hbtns,#hud:has(.wanted-ov) #pad,#hud:has(.pausa) #pad{display:none}
 .guardado{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));padding:7px 12px;border-radius:10px;background:rgba(20,14,10,.8);color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.06em;transition:opacity .5s}.guardado.out{opacity:0}
+@media (hover:none) and (pointer:coarse){.guardado{bottom:auto;top:calc(max(14px,env(safe-area-inset-top,0px)) + 64px)}} /* en el móvil, abajo están los botones */
 .slot .ct{position:absolute;right:6px;bottom:5px;font-style:normal;font-size:12px;font-weight:800;color:var(--fg)}.cnt{color:var(--gold2);font-size:.85em}
 .cuerpo{display:grid;grid-template-columns:1fr 300px;height:100%}
 .fig{width:100%;max-height:100%;padding:18px;box-sizing:border-box}

@@ -22,4 +22,11 @@ Necesitan el juego servido en local: `cd docs/juego && python3 -m http.server 87
 - **`tapados.js [shells|kale|goa]`:** a todas las horas, avisa si un mueble, puesto o edificio tapa a alguien, si alguien pisa un mueble o si dos personas quedan una encima de otra.
 - **`hueco.js <isla> "id:edificio:x,y" ...`:** busca el sitio libre más cercano a ese punto de la planta donde la persona no quede tapada. `edificio` puede ser `town`.
 - **`escenas-test.js [ids]`:** abre cada escena suelta por enlace y comprueba que arranca sin errores y sin tocar el guardado.
+- **`todas.js`:** carga todas las escenas sueltas (Shells y Goa) y cuenta errores. Es la regresión rápida.
+- **`goa-historia-test.js`:** recorre el Acto 2 entero: pistas, tasación, plan, fiesta, robo, huida, Severin, desalojo y fin.
+- **`goa-arcos-test.js`:** los arcos de Rufo, Nerea y Niklas, y el camino de los tejados.
+- **`robo-test.js`:** registrar cajones con y sin testigos, el busto, la estantería y el collar de bodas.
+- **`globales.js`:** sin navegador. Falla si dos scripts definen el mismo nombre global (el último pisa al otro sin avisar).
+
+Antes de cada entrega: `node --check` de los scripts tocados, `globales.js` y `todas.js`. Las capturas de las pruebas van a la carpeta temporal del sistema, nunca al repositorio.
 

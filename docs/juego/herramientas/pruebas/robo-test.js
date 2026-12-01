@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1100, height: 720 } }); const err = []; p.on('pageerror', e => err.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+  await p.route('**/*.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, headers: { ...res.headers(), 'content-type': 'application/javascript; charset=utf-8' } }); });
+  await p.goto('http://127.0.0.1:8765/index.html?escena=goa_fiesta&compa=rufo'); await p.waitForFunction(() => typeof PEOPLE !== 'undefined' && PEOPLE.length > 20 && !G.paused, null, { timeout: 30000 }); await p.waitForTimeout(1500);
+  const avanza = async () => { for (let i = 0; i < 30; i++) { const st = await p.evaluate(() => { if (!G.talking) return 'libre'; G.talking.typing = false; const ch = document.querySelector('.dlg .ch button'); if (ch) { ch.click(); return 'e'; } advance(); return 's'; }); if (st === 'libre') return; await p.waitForTimeout(200); } };
+  await p.evaluate(() => { G.talking = null; renderTalk(); OBJS.find(o => o.id === 'h_fiesta').act(); }); await p.waitForTimeout(1500); await avanza();
+  const r = {}; const usa = async id => { await p.evaluate(id => { const o = OBJS.find(o => o.id === id); enter(o.scene, [o.x, o.y + 4], 'up'); }, id); await p.waitForTimeout(400); await p.evaluate(id => { OBJS.find(o => o.id === id).act(); }, id); await p.waitForTimeout(600); await avanza(); };
+  r.contenedores = await p.evaluate(() => OBJS.filter(o => String(o.id).startsWith('rb:mansion')).map(o => o.label + '@' + interior(o.scene).name.split('· ')[1]));
+  const visto = await p.evaluate(() => OBJS.find(o => String(o.id).startsWith('rb:mansion') && interior(o.scene).name.includes('Comedor')).id); await usa(visto); r.infamiaComedor = await p.evaluate(() => S.infamia || 0);
+  const dorm = await p.evaluate(() => OBJS.find(o => String(o.id).startsWith('rb:mansion') && interior(o.scene).name.includes('Dormitorio')).id); await usa(dorm); r.anillo = await p.evaluate(() => tiene('anillo'));
+  await p.evaluate(() => { const B = bld('mansion'), s = B.scenes.find(s => s.rooms.some(r => r.n === 'Biblioteca')), d = s.doors.find(d => String(d.lbl).startsWith('pas:')); window._d = d; G.scene = s.id; }); r.cerrada = await p.evaluate(() => !!_d.cerrada());
+  await usa('h_busto'); r.pasadizo = await p.evaluate(() => [F.goaPasadizo, !_d.cerrada(), _d.etiqueta, _d.to]);
+  await p.evaluate(() => { enter(_d.to, _d.at[0], _d.at[1]); G.zoomT = 1.6; }); await p.waitForTimeout(800); await p.screenshot({ path: require('os').tmpdir() + '/robo-camara.png' });
+  await usa('h_collar'); r.collar = await p.evaluate(() => [tiene('collar_bodas'), S.infamia, famaDe()]);
+  await p.evaluate(() => { const s = salaM('Biblioteca'); enter(s.id, [s.X(44), s.Y(2.5)], 'up'); G.zoomT = 1.3; }); await p.waitForTimeout(700); await p.screenshot({ path: require('os').tmpdir() + '/robo-biblio.png' });
+  console.log(JSON.stringify(r, null, 1)); console.log(err.join('\n') || 'sin errores'); await b.close(); })();

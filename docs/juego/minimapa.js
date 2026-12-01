@@ -10,7 +10,7 @@ function miniBase() { if (MINI.base && MINI.isla === S.isla) return MINI.base;
 // dónde está una escena en el mapa: la calle tal cual; un interior, en la puerta de su edificio
 function enMapa(o) { if (!o) return null; if (!o.scene || o.scene === 'town') return [o.x, o.y]; const b = WORLD.doors.find(s => s.id === o.scene.split(':')[0]); return b ? b.door : null; }
 function marcasMini() { const out = [], o = typeof objetivo === 'function' && objetivo(), m = enMapa(o); if (m) out.push(['mision', ...m]);
-  for (const n of PEOPLE) if (n.name && n.topics && n.scene !== 'none' && n.id !== F.stCompa && n.topics.some(t => t.learn && !t.tienda && (!t.need || t.need()) && !asked(n.id, t.id))) { const p = enMapa(n); if (p && !(m && Math.hypot(p[0] - m[0], p[1] - m[1]) < 20)) out.push(['algo', ...p]); }
+  for (const n of PEOPLE) if (n.name && n.topics && n.scene !== 'none' && n.id !== F.stCompa && n.topics.some(t => (t.learn || t.marca) && !t.tienda && (!t.need || t.need()) && !asked(n.id, t.id))) { const p = enMapa(n); if (p && !(m && Math.hypot(p[0] - m[0], p[1] - m[1]) < 20)) out.push(['algo', ...p]); }
   if (F.goaCita === 'llego') { const c = P(F.stCompa); if (c && c.scene === 'town') out.push(['algo', c.x, c.y]); } // tu compañero te espera con noticias
   for (const ob of OBJS) if (ob.scene === 'town' && ob.label && !F['visto ' + ob.label] && (!ob.si || ob.si())) out.push(['interes', ob.x, ob.y]);
   return out; }

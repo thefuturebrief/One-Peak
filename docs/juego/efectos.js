@@ -27,6 +27,9 @@ function fxIniciar() { if (FX.gl || FX.falla) return !!FX.gl; try {
 function fxTinte(h) { const k = [[5, [.75, .8, 1.05]], [7, [1.08, .96, .95]], [10, [1, 1, 1]], [16, [1.02, 1, .97]], [18.5, [1.12, .94, .82]], [20, [.8, .84, 1.1]], [24, [.75, .8, 1.05]]];
   for (let i = 1; i < k.length; i++) if (h <= k[i][0]) { const [h0, a] = k[i - 1], [h1, b] = k[i], f = (h - h0) / (h1 - h0); return a.map((v, j) => v + (b[j] - v) * f); } return k[0][1]; }
 function fxPintar(now) { const on = PREFS.visual === 'altos' && !cv.hidden && fxIniciar(); if (FX.cv) FX.cv.hidden = !on; cv.style.opacity = on ? 0 : ''; if (!on) return;
+  // sin aceleración (o en un equipo flojo) esta capa hunde los cuadros por segundo: si en los primeros dos segundos va por debajo de 35
+  // y nadie eligió los efectos a mano, se pasa a «normales» y se avisa. Una sola medición por partida.
+  if (!PREFS.visualElegido && !FX.medido) { const m = FX.med = FX.med || { t0: now, n: 0 }; m.n++; if (now - m.t0 > 2000) { FX.medido = true; if (m.n / ((now - m.t0) / 1000) < 35) { PREFS.visual = 'normales'; guardarPrefs(); if (typeof avisoEscena === 'function') avisoEscena('Efectos visuales en «normales» para que el juego vaya fluido. Puedes cambiarlo en Opciones.'); return; } } }
   const gl = FX.gl, c = FX.cv, dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(parseFloat(cv.style.width) * dpr), h = Math.round(parseFloat(cv.style.height) * dpr);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.left = cv.style.left; c.style.top = cv.style.top; c.style.width = cv.style.width; c.style.height = cv.style.height; c.style.transform = cv.style.transform;
   gl.viewport(0, 0, w, h); gl.bindTexture(gl.TEXTURE_2D, FX.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cv);
