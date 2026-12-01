@@ -120,3 +120,17 @@ Ropa: lo mismo. Cada isla vende lo suyo (Goa: ropa de clase y algo de pirata; Lo
 - **Armas de fuego:** un solo diseño de pistola y uno de mosquete para todo el mundo, piratas y marines. Se dibujan por código:
   - al disparar, en la mano según el cuadro, con retroceso, fogonazo y humo;
   - al caminar, la pistola en una funda en la cadera y el mosquete colgado a la espalda.
+
+
+## Armas con nombre: cada una con su diseño
+Un arma con grado nunca es igual a una del montón. Cada una se describe con piezas (`DISENO` en `juego/armas.js`), y el dibujo del ícono y del arma colgada las respeta:
+- **Guarda:** cruz, tsuba redonda o cuadrada, flor, luna, alas, calavera, cazoleta, taza y pez (la hoja sale de la boca).
+- **Pomo:** bola, anilla o gema (con su color).
+- **Puño:** color de la empuñadura y de la trenza.
+- **Metal de las guarniciones:** oro, plata, hierro o bronce.
+- **Hoja:** el color (`hoja`) y un rasgo: hamon (línea ondulada), dientes, grabado o doble acanaladura.
+- **Adornos:** borla de color, vaina propia y, en las armas de asta, color del asta y cintas.
+
+**Series.** Como las espadas hermanas de un mismo herrero, puede haber series con nombre. La primera es **Las Mareas de Orrin** (Marea Primera, Segunda y Tercera): misma guarda de flor y distinto color, y la Tercera, mejor. Todavía no están en ninguna tienda.
+
+**Pendiente.** En la pelea, el arma en la mano sigue siendo la pieza LPC recoloreada: cambia el color, no la guarda. El diseño completo se ve en el ícono, en la tienda y colgada del cinto o la espalda.

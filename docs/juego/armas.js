@@ -53,6 +53,24 @@ for (const [tipo, [n, gr]] of Object.entries(TIPO)) if (!ARMAS.some(a => a.id ==
 const CALIDAD = { tosca: ['Tosca', .6, 'oxido', 'Hoja con óxido y mellas. Sirve, pero no le pidas mucho.', -3], fina: ['Fina', 2.5, 'plata', 'Acero pulido y bien templado. Aguanta más y corta mejor.', 4] };
 for (const [tipo, [n, gr]] of Object.entries(TIPO)) if (gr !== 'personaje' && TIPO[tipo][2] !== 'fuego') for (const [c, [cn, , hoja, d]] of Object.entries(CALIDAD))
   ARMAS.push({ id: tipo + '__' + c, n: `${n} ${cn.toLowerCase()}`, tipo, grado: 'sin', hoja, calidad: c, desc: d });
+// series: como los herreros que forjan varias hermanas de una misma hoja (ninguna es del canon; aún no están en ninguna tienda)
+ARMAS.push(
+  { id: 'marea_1', n: 'Marea Primera', tipo: 'sable', grado: 'waza', hoja: 'acero', serie: 'Las Mareas de Orrin', desc: 'La primera de tres hermanas que forjó Orrin el Sordo. Hoja ondulada como la resaca. Sus hermanas andan sueltas por el mar.' },
+  { id: 'marea_2', n: 'Marea Segunda', tipo: 'sable', grado: 'waza', hoja: 'azul', serie: 'Las Mareas de Orrin', desc: 'La segunda Marea. Dicen que, juntas, las tres hojas cantan como el mar contra un casco.' },
+  { id: 'marea_3', n: 'Marea Tercera', tipo: 'sable', grado: 'ryo', hoja: 'verdemar', serie: 'Las Mareas de Orrin', desc: 'La última y la mejor. Orrin se quedó sordo forjándola; desde entonces solo oía el mar.' },
+  { id: 'boca_de_mero', n: 'Boca de Mero', tipo: 'sable', grado: 'waza', hoja: 'acero', desc: 'La hoja sale de la boca de un mero de bronce. Su dueño, un pirata de Loguetown, jura que el pez muerde.' });
+// diseño propio de cada arma con nombre: así ninguna se parece a la del montón
+const DISENO = {
+  tsukikage: { guarda: 'luna', metal: 'plata', puno: '#1e2a4a', hoja: 'hamon', borla: '#8ab4ff', vaina: ['#101828', '#24345a'] }, shiranami: { guarda: 'flor', metal: 'plata', puno: '#d8dce4', trenza: '#6a7898', hoja: 'hamon' },
+  durgan: { guarda: 'alas', metal: 'oro', puno: '#6a1a24', pomo: 'gema', gema: '#c8402e' }, colibri: { guarda: 'taza', metal: 'plata', puno: '#2a6a5a', pomo: 'anilla' },
+  kagero: { guarda: 'tsuba_cuadrada', metal: 'hierro', puno: '#6a1a24', hoja: 'hamon', borla: '#c8402e', vaina: ['#2a0a10', '#5a1a24'] }, diente: { guarda: 'alas', metal: 'bronce', puno: '#4a6a7a' },
+  nagi: { guarda: 'tsuba', metal: 'hierro', puno: '#2a2a3a' }, viento_sur: { guarda: 'cruz', metal: 'plata', puno: '#3a5a8a', pomo: 'anilla' }, aguja: { guarda: 'taza', metal: 'plata', puno: '#e8e2d0', hoja: 'grabado' },
+  escama: { guarda: 'pez', color: '#3a9a8e', metal: 'bronce' }, boca_de_mero: { guarda: 'pez', color: '#c8743a', metal: 'bronce', puno: '#4a2c18', borla: '#c8402e' },
+  marea_1: { guarda: 'flor', metal: 'plata', puno: '#24407a', hoja: 'hamon', pomo: 'anilla' }, marea_2: { guarda: 'flor', metal: 'plata', puno: '#24407a', hoja: 'hamon', pomo: 'anilla', borla: '#4a78c8' },
+  marea_3: { guarda: 'flor', metal: 'oro', puno: '#1e5a56', hoja: 'hamon', pomo: 'gema', gema: '#3a9a8e', borla: '#9ae8d8' },
+  umibozu: { asta: ['#0e1414', '#22302e'], borla: '#5ae0c8', cinta: '#3a9a8e' }, arpon_norte: { asta: ['#1a2440', '#2e4a8a'], cinta: '#e8e2d0' }, garza: { asta: ['#6a5a48', '#a89878'], borla: '#e8e2d0' },
+  rompemares: { asta: ['#140c08', '#2c2028'], borla: '#c83a3a' }, lenadora: { asta: ['#4a2c18', '#8a5a34'], cinta: '#c8402e' }, astillero: { cinta: '#e8c860' }, campana: { cinta: '#d8a060' }, colmillo_negro: { borla: '#8a1a1a' } };
+for (const a of ARMAS) if (DISENO[a.id]) a.diseno = DISENO[a.id];
 const arma = id => ARMAS.find(a => a.id === id);
 // lo que suma el arma al daño: la calidad o el grado
 const bonoArma = id => { const a = id && arma(id); if (!a) return 0; return a.calidad ? CALIDAD[a.calidad][4] : { waza: 6, ryo: 9, o: 12, saijo: 16 }[a.grado] || 0; };
@@ -133,6 +151,7 @@ function drawFuego(g, a, x, y, dir, anim, f, tras) {
 // espadas: largo de hoja, ancho, curva, guarda, largo del puño
 const FORMA_ESPADA = { daga: [12, 3, 0, 'cruz', 4], espada_corta: [17, 3, 0, 'cruz', 5], sable: [20, 2.6, .5, 'cazoleta', 5], mandoble: [24, 4, 0, 'cruz', 7], mandoble_fino: [24, 2.6, 0, 'cruz', 7],
   cimitarra: [18, 3.4, .9, 'cruz', 5], katana: [22, 2.2, .35, 'tsuba', 7], estoque: [24, 1.4, 0, 'taza', 5] };
+const METAL = { oro: ['#6a4a14', '#b08a2a', '#e8c860'], plata: ['#3c4250', '#9aa4b4', '#eef2f6'], hierro: ['#1c1e24', '#4a4e58', '#80868e'], bronce: ['#3a2210', '#9a6230', '#d8a060'] };
 const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 // pintaArma: la misma pieza para el icono (icono: true, cabe en 32 x 32) o para llevarla encima (ángulo y escala libres; funda: envainada).
 // Devuelve el lienzo recortado y el punto de enganche (la guarda en las espadas; el centro, o «ancla», en lo demás).
@@ -147,22 +166,39 @@ function pintaArma(a, { ang = Math.PI / 4, k: k0 = 1, funda = false, icono = fal
   const dibuja = () => {
   const R = (x, y, w, h) => q => q.fillRect(x, y, w, h), P = pts => q => { q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.fill(); },
     Ln = (pts, w) => q => { q.lineWidth = w; q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.stroke(); }, C = (x, y, r) => q => { q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
-  const asta = (y0, y1, w = 2.4) => { capa(M[1], R(-w / 2, y1, w, y0 - y1)); capa(M[2], R(-w / 2, y1, w / 2, y0 - y1)); };
-  if (FORMA_ESPADA[t]) { const [Lb, W, cur, guard, gl] = FORMA_ESPADA[t], tot = Lb + gl + 4, y0 = tot / 2, gy = y0 - 2 - gl - 1, n = 16;
+  // diseño propio de las armas con nombre (ver DISENO): guarda, pomo, puño, metal de las guarniciones, rasgos de la hoja, borla, asta y cintas
+  const DZ = a.diseno || {}, Mt = DZ.metal ? METAL[DZ.metal] : Au, PU = DZ.puno || (t === 'katana' ? '#2a2a3a' : M[1]);
+  const borla = (x, y) => { if (!DZ.borla) return; capa(DZ.borla, Ln([[x, y], [x + .6, y + 3.4]], 1)); capa(DZ.borla, C(x + .8, y + 4.6, 1.5)); };
+  const asta = (y0, y1, w = 2.4) => { const [ca, cb] = DZ.asta || [M[1], M[2]]; capa(ca, R(-w / 2, y1, w, y0 - y1)); capa(cb, R(-w / 2, y1, w / 2, y0 - y1)); if (DZ.cinta) for (const yy of [y1 + 2, y1 + 5, y0 - 6]) capa(DZ.cinta, R(-w / 2 - .3, yy, w + .6, 1.2)); borla(w / 2 + .2, y1 + 1.5); };
+  if (FORMA_ESPADA[t]) { const [Lb, W, cur, guard0, gl] = FORMA_ESPADA[t], guard = DZ.guarda || guard0, tot = Lb + gl + 4, y0 = tot / 2, gy = y0 - 2 - gl - 1, n = 16;
     const eje = s => [cur * 9 * s * s, gy - 1 - s * Lb], ancho = s => (t === 'cimitarra' ? W * (1 + .5 * Math.min(1, s / .75)) : W) * (s < .8 ? 1 : (1 - s) / .2);
     anc = [0, gy]; const izq = [], der = []; for (let k = 0; k <= n; k++) { const s = k / n, [x, y] = eje(s), w = ancho(s) / 2; izq.push([x - w, y]); der.unshift([x + w, y]); }
     if (funda) { const fw = s => Math.max(W, 2.4) / 2 + .6 - (s > .9 ? (s - .9) * 6 : 0), fi = [], fd = []; for (let k = 0; k <= n; k++) { const s = k / n, [x, y] = eje(s); fi.push([x - fw(s), y]); fd.unshift([x + fw(s), y]); }
-      const cue = t === 'katana' ? ['#14141c', '#2e2e3c'] : ['#3a2214', '#6a4228']; capa(cue[0], P([...fi, ...fd])); capa(cue[1], Ln(fi.slice(1, n - 1).map(([x, y]) => [x + .8, y]), 1));
-      capa(Au[1], P([...fi.slice(0, 2), ...fd.slice(-2)])); capa(Au[1], P([...fi.slice(n - 2), ...fd.slice(0, 2)])); }
-    else { capa(H[1], P([...izq, ...der])); capa(H[2], P([...izq, ...der.map(([x, y], i) => [x - Math.max(0, ancho(1 - i / n) * .45), y])])); // filo claro del lado de fuera
-    capa(H[3], Ln(izq.slice(1, n - 1).map(([x, y]) => [x + .6, y]), 1));
-    if (W >= 3 && !cur) capa(H[1], Ln([[0, gy - 2], [0, gy - 1 - Lb * .6]], 1)); } // acanaladura
-    capa(t === 'katana' ? '#2a2a3a' : M[1], R(-1.3, gy + 1, 2.6, gl + .5)); if (t === 'katana') for (let k = 0; k < gl; k += 2) capa('#d8d0c0', R(-.5, gy + 1.5 + k, 1, 1));
-    if (guard === 'cruz') { const G = W / 2 + 3; capa(Au[1], R(-G, gy - .5, 2 * G, 2)); capa(Au[2], R(-G, gy - .5, 2 * G, 1)); }
-    if (guard === 'tsuba') { capa(Au[0], q => { q.beginPath(); q.ellipse(0, gy + .5, 3.4, 1.4, 0, 0, 7); q.fill(); }); capa(Au[1], R(-2.4, gy, 4.8, 1)); }
-    if (guard === 'cazoleta') { capa(Au[1], R(-3, gy - .5, 6, 2)); capa(Au[1], q => { q.lineWidth = 1.2; q.beginPath(); q.moveTo(3, gy + .5); q.quadraticCurveTo(5, y0 - 2, .5, y0 - 1); q.stroke(); }); }
-    if (guard === 'taza') { capa(Au[1], C(0, gy + 1, 3.2)); capa(Au[2], C(-.6, gy + .4, 1.4)); capa(Au[1], R(-4.5, gy - .5, 9, 1.2)); }
-    capa(Au[1], C(0, y0 - 1, 1.8)); capa(Au[2], R(-.8, y0 - 2, 1, 1)); }
+      const cue = DZ.vaina || (t === 'katana' ? ['#14141c', '#2e2e3c'] : ['#3a2214', '#6a4228']); capa(cue[0], P([...fi, ...fd])); capa(cue[1], Ln(fi.slice(1, n - 1).map(([x, y]) => [x + .8, y]), 1));
+      capa(Mt[1], P([...fi.slice(0, 2), ...fd.slice(-2)])); capa(Mt[1], P([...fi.slice(n - 2), ...fd.slice(0, 2)])); }
+    else { if (DZ.hoja === 'dientes') for (let k = 3; k < n - 2; k += 2) { const [x, y] = der[n - k], [x2, y2] = der[n - k - 1]; capa(H[1], P([[x, y], [x + 1.4, (y + y2) / 2], [x2, y2]])); }
+      capa(H[1], P([...izq, ...der])); capa(H[2], P([...izq, ...der.map(([x, y], i) => [x - Math.max(0, ancho(1 - i / n) * .45), y])])); // filo claro del lado de fuera
+      capa(H[3], Ln(izq.slice(1, n - 1).map(([x, y]) => [x + .6, y]), 1));
+      if (DZ.hoja === 'hamon') capa(H[3], Ln(izq.slice(1, n - 2).map(([x, y], k) => [x + ancho(k / n) * .55 + Math.sin(k * 1.7) * .35, y]), .9));
+      if (DZ.hoja === 'grabado') for (let k = 2; k < n - 4; k += 2) { const [x, y] = eje(k / n); capa(DZ.tinta || '#f2c14e', R(x - .45, y, .9, .9)); }
+      if (DZ.hoja === 'doble' && W >= 2.4) for (const dx of [-.5, .5]) capa(H[1], Ln([[dx, gy - 2], [dx, gy - 1 - Lb * .55]], .8));
+      else if (W >= 3 && !cur) capa(H[1], Ln([[0, gy - 2], [0, gy - 1 - Lb * .6]], 1)); } // acanaladura
+    capa(PU, R(-1.3, gy + 1, 2.6, gl + .5)); if (t === 'katana' || DZ.puno) for (let k = 0; k < gl; k += 2) capa(DZ.trenza || '#d8d0c0', R(-.5, gy + 1.5 + k, 1, 1));
+    if (guard === 'cruz') { const G = W / 2 + 3; capa(Mt[1], R(-G, gy - .5, 2 * G, 2)); capa(Mt[2], R(-G, gy - .5, 2 * G, 1)); }
+    if (guard === 'tsuba') { capa(Mt[0], q => { q.beginPath(); q.ellipse(0, gy + .5, 3.4, 1.4, 0, 0, 7); q.fill(); }); capa(Mt[1], R(-2.4, gy, 4.8, 1)); }
+    if (guard === 'tsuba_cuadrada') { capa(Mt[0], R(-3.6, gy - .7, 7.2, 2.8)); capa(Mt[1], R(-2.9, gy - .2, 5.8, 1.3)); capa(Mt[2], R(-2.9, gy - .2, 5.8, .6)); }
+    if (guard === 'flor') { for (const dx of [-2.7, 0, 2.7]) capa(Mt[1], C(dx, gy + .5, dx ? 1.5 : 2)); capa(Mt[2], C(-.4, gy, .8)); }
+    if (guard === 'luna') { capa(Mt[1], q => { q.lineWidth = 1.7; q.beginPath(); q.arc(0, gy + 3, 4.6, Math.PI * 1.12, Math.PI * 1.88); q.stroke(); }); capa(Mt[2], C(0, gy - 1.4, .9)); }
+    if (guard === 'alas') { capa(Mt[1], Ln([[-5.5, gy - 3.4], [-2, gy - .4], [0, gy + .6], [2, gy - .4], [5.5, gy - 3.4]], 1.7)); capa(Mt[2], Ln([[-5, gy - 3.4], [-2, gy - .9]], .8)); }
+    if (guard === 'calavera') { capa('#e8e2d0', C(0, gy + .2, 2.9)); capa('#e8e2d0', R(-1.6, gy + 1.6, 3.2, 1.6)); capa('#140c08', R(-1.7, gy - .4, 1.2, 1.3)); capa('#140c08', R(.5, gy - .4, 1.2, 1.3)); }
+    if (guard === 'pez') { const pc = DZ.color || '#d0703a'; capa(pc, q => { q.beginPath(); q.ellipse(0, gy + .6, 2.8, 4.2, 0, 0, 7); q.fill(); }); capa(pc, P([[0, gy + 3.6], [-3.8, gy + 6.6], [-.6, gy + 5.4], [.6, gy + 5.4], [3.8, gy + 6.6]]));
+      capa(pc, P([[-2.6, gy], [-4.6, gy + 1.8], [-2.4, gy + 2]])); capa(pc, P([[2.6, gy], [4.6, gy + 1.8], [2.4, gy + 2]])); capa('#f4ecd8', C(-.9, gy - 1.6, .8)); capa('#140c08', R(-1.1, gy - 1.8, .6, .6)); capa('#f0b080', Ln([[1.2, gy - 1], [1.2, gy + 2.6]], .7)); }
+    if (guard === 'cazoleta') { capa(Mt[1], R(-3, gy - .5, 6, 2)); capa(Mt[1], q => { q.lineWidth = 1.2; q.beginPath(); q.moveTo(3, gy + .5); q.quadraticCurveTo(5, y0 - 2, .5, y0 - 1); q.stroke(); }); }
+    if (guard === 'taza') { capa(Mt[1], C(0, gy + 1, 3.2)); capa(Mt[2], C(-.6, gy + .4, 1.4)); capa(Mt[1], R(-4.5, gy - .5, 9, 1.2)); }
+    if (DZ.pomo === 'anilla') capa(Mt[1], q => { q.lineWidth = 1.1; q.beginPath(); q.arc(0, y0 - .4, 1.6, 0, 7); q.stroke(); });
+    else if (DZ.pomo === 'gema') { capa(Mt[1], C(0, y0 - 1, 2)); capa(DZ.gema || '#c8402e', P([[0, y0 - 2.6], [1.3, y0 - 1], [0, y0 + .6], [-1.3, y0 - 1]])); }
+    else { capa(Mt[1], C(0, y0 - 1, 1.8)); capa(Mt[2], R(-.8, y0 - 2, 1, 1)); }
+    borla(.4, y0); }
   else if (t === 'hacha') { asta(19, -17); capa(H[1], R(-3.4, -18, 7, 6)); capa(H[2], P([[3, -18.5], [8.5, -21.5], [10.5, -14.5], [8.5, -7.5], [3, -11.5]])); capa(H[3], Ln([[9, -20.5], [10, -14.5], [8.5, -8.5]], 1)); capa(H[1], R(-3.4, -18, 1.5, 6)); }
   else if (t === 'hacha_guerra') { asta(20, -16); for (const s of [1, -1]) { capa(H[1], P([[s * 1.5, -18], [s * 7, -22.5], [s * 11.5, -14.5], [s * 7, -5.5], [s * 1.5, -10]])); capa(H[2], P([[s * 3, -17], [s * 7, -20.5], [s * 10, -14.5], [s * 7, -7.5], [s * 3, -11]])); capa(H[3], Ln([[s * 7.5, -21], [s * 11, -14.5], [s * 7.5, -6.5]], 1)); }
     capa(H[1], P([[-1.4, -17], [0, -22], [1.4, -17]])); capa(H[1], R(-2, -18, 4, 9)); }
