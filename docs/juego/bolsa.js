@@ -45,13 +45,16 @@ const iconoRetrato = px => icono32(g => { g.fillStyle = '#2a1a10'; g.fillRect(4,
 
 // ---------- panel: Bolsa, Cuerpo y Diario en un mismo sitio ----------
 let PANEL = null;
-const PESTANAS = [['bolsa', 'Bolsa', 'I'], ['cuerpo', 'Cuerpo', 'K'], ['diario', 'Diario', 'J']];
-function openPanel(tab = 'bolsa', sub) { sfx('pagina'); G.paused = true; G.keys = {}; PANEL = { ...(PANEL || {}), tab, sub: sub || (PANEL && PANEL.sub) || null }; if (tab === 'bolsa') document.getElementById('openBag').classList.remove('new'); if (tab === 'diario') document.getElementById('openBag').classList.remove('new-d');
+// tres entradas: la Bolsa (I), tu ficha desde el retrato (K) y el Panel (J): diario y tripulación
+const PESTANAS = [['bolsa', 'Bolsa', 'I'], ['cuerpo', 'Tú', 'K'], ['diario', 'Diario', 'J'], ['tripulacion', 'Tripulación', 'T']];
+const grupoDe = tab => tab === 'bolsa' ? ['bolsa'] : tab === 'cuerpo' ? ['cuerpo'] : ['diario', 'tripulacion'];
+function openPanel(tab = 'bolsa', sub) { sfx('pagina'); G.paused = true; G.keys = {}; PANEL = { ...(PANEL || {}), tab, sub: sub || (PANEL && PANEL.sub) || null }; if (tab === 'bolsa') document.getElementById('openBag').classList.remove('new'); if (tab === 'diario') document.getElementById('openPanelB').classList.remove('new-d');
   const ov = document.getElementById('overlays'), old = ov.querySelector('.panelj'); old && old.remove(); const d = document.createElement('div'); d.className = 'panelj';
-  d.innerHTML = `<div class="glass book" role="dialog" aria-label="${PESTANAS.find(p => p[0] === tab)[1]}"><div class="tabs top">${PESTANAS.map(([k, n, kb]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${n} <kbd>${kb}</kbd></button>`).join('')}<button type="button" class="x" aria-label="Cerrar">Cerrar ✕</button></div>
-    <div class="pbody">${tab === 'bolsa' ? bolsaHTML() : tab === 'cuerpo' ? cuerpoHTML() : diarioHTML(sub || 'yo')}</div></div>`;
+  d.innerHTML = `<div class="glass book" role="dialog" aria-label="${PESTANAS.find(p => p[0] === tab)[1]}"><div class="tabs top">${PESTANAS.filter(([k]) => grupoDe(tab).includes(k)).map(([k, n, kb]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${n} <kbd>${kb}</kbd></button>`).join('')}<button type="button" class="x" aria-label="Cerrar">Cerrar ✕</button></div>
+    <div class="pbody">${tab === 'bolsa' ? bolsaHTML() : tab === 'cuerpo' ? fichaHTML() : tab === 'tripulacion' ? tripulacionHTML() : diarioHTML(sub || 'yo')}</div></div>`;
   ov.appendChild(d); d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openPanel(b.dataset.t)); d.querySelector('.x').onclick = closePanel; d.onclick = e => { if (e.target === d) closePanel(); };
   if (tab === 'diario') { d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => openPanel('diario', b.dataset.k)); d.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { closePanel(); abrirPeriodico(S.periodicos.find(p => p.n === +b.dataset.per)); }); }
+  d.querySelectorAll('canvas[data-cara]').forEach(c => pintarCara(c, c.dataset.cara));
   if (tab === 'cuerpo') { d.querySelectorAll('[data-z]').forEach(z => { z.onclick = () => { PANEL.zona = z.dataset.z; openPanel('cuerpo'); }; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); z.onclick(); } }; });
     d.querySelectorAll('[data-cura]').forEach(b => b.onclick = () => { curar(PANEL.zona, b.dataset.cura); openPanel('cuerpo'); }); }
   if (tab === 'bolsa') { d.querySelectorAll('button.slot').forEach(b => b.onclick = () => { PANEL.sel = b.dataset.id; openPanel('bolsa'); }); const sel = PANEL.sel && tiene(PANEL.sel) ? PANEL.sel : (S.bag || [])[0];
@@ -73,6 +76,22 @@ function bolsaHTML() {
   return `<div class="bolsa"><div class="colb"><div class="slots">${bag.map(id => `<button type="button" class="slot${id === sel ? ' on' : ''}" data-id="${id}" aria-label="${infoObjeto(id).n}">${marca(id)}${OBJETOS[id] && OBJETOS[id].cuenta ? `<i class="ct">×${cant(id)}</i>` : ''}</button>`).join('')}${Array.from({ length: Math.max(0, 15 - bag.length) }, () => '<span class="slot vacio"></span>').join('')}</div>${equipoHTML}</div>
     <div class="det"><div class="ic"></div><b>${o.n}${o.cuenta ? ` <span class="cnt">×${cant(sel)}</span>` : ''}</b>${a ? `<div class="meta">${TIPOS[a.tipo]} · ${GRUPOS[TIPO[a.tipo][1]]}${grado}</div>` : ''}<p>${o.desc}</p>${btn}</div></div>`;
 }
+// ---------- tu cara, en primer plano: el cuadro de frente, recortado a la cabeza ----------
+function pintarCara(c, id = 'grumete') { const g = c.getContext('2d'), im = SHEETS[id]; if (!im) return; g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); const k = c.width / 30;
+  g.drawImage(im, 17, ROW.down * 64 + 9, 30, 30, 0, 0, 30 * k, 30 * k); }
+// ---------- tu ficha: la cara, los datos y el cuerpo con sus heridas ----------
+const RASGO_N = { temerario: 'Temerario', cauto: 'Cauto', compasivo: 'Compasivo', frio: 'Frío', orgulloso: 'Orgulloso', humilde: 'Humilde', libre: 'Libre', disciplinado: 'Disciplinado', ambicioso: 'Ambicioso', sereno: 'Sereno', neutro: 'Por descubrir' };
+function fichaHTML() { const L = player.look || {}, top = Object.entries(S.of || {}).sort((a, b) => b[1] - a[1])[0], of = top && top[1] > 0 ? OFICIOS[top[0]] : 'Sin oficio fijo', b = typeof barcoDe === 'function' && barcoDe();
+  const dato = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return `<div class="ficha"><div class="perfil"><div class="cara-g"><canvas data-cara="grumete" width="150" height="150" aria-label="Tu cara"></canvas></div><b class="nom">${fullName()}</b>
+    <dl>${dato('Edad', '17 años')}${dato('Altura', (L.altura || 172) + ' cm')}${dato('Peso', (L.peso || 66) + ' kg')}${dato('Nació en', 'Kalé, East Blue')}${dato('Oficio', of)}${dato('Carácter', RASGO_N[rasgo()] || 'Por descubrir')}${b ? dato('Barco', b.nombre || MODELOS[b.modelo].corto) : ''}${dato('Sueño', S.dream || '—')}</dl></div>${cuerpoHTML()}</div>`; }
+// ---------- tripulación ----------
+const OFICIO_COMPA = { rufo: 'Cocinero', nerea: 'Navegante', niklas: 'Lancero' };
+function tripulacionHTML() { const id = F.stCompa; if (!id) return '<p class="empty">Todavía navegas solo. Eso va a cambiar.</p>'; const c = COMPA[id], n = P(id);
+  const donde = F.goaCita === 'va' ? 'Investigando por su cuenta' : F.goaCita === 'llego' ? 'Te espera con noticias' : F.goaSigue === false ? 'Te espera donde lo dejaste' : 'Contigo';
+  return `<div class="tripu"><div class="miembro"><div class="cara-g s"><canvas data-cara="${n ? n.sprite : SPRITE_COMPA[id]}" width="96" height="96"></canvas></div><div><b>${c.nc}</b><small>${OFICIO_COMPA[id]} · se unió en Shells Town</small>
+    <dl><div><dt>Ahora</dt><dd>${donde}</dd></div><div><dt>Lleva</dt><dd>${c.cosa[0].toUpperCase() + c.cosa.slice(1)}</dd></div></dl></div></div>
+    <p class="nota">Puestos vacíos: ${['Navegante', 'Cocinero', 'Lancero', 'Médico', 'Carpintero', 'Tirador', 'Músico'].filter(o => o !== OFICIO_COMPA[id]).join(', ').toLowerCase()}. Se llenan por el camino.</p></div>`; }
 // ---------- cuerpo: una figura por zonas; tocas una y ves qué tiene y qué le puedes poner ----------
 const ESTADO = { sana: ['Sana', 'Nada que curar.'], herida: ['Herida', 'Sangra un poco. Primero la emulsión, después la venda.'], tratada: ['Con emulsión', 'Ya no sangra. Una venda la protege mientras cierra.'], vendada: ['Vendada', 'Bien tapada. Cerrará sola en unos días.'] };
 const estadoDe = z => (S.cuerpo || {})[z] || 'sana';

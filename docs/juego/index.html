@@ -73,8 +73,17 @@ input.name:focus{border-color:var(--gold)}
 
 /* ===== juego ===== */
 #hud{position:absolute;inset:0;pointer-events:none}
-#hud > *{pointer-events:auto}
-.clock{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));padding:8px 14px;display:flex;flex-direction:column;line-height:1.1}
+#hud > *{pointer-events:auto}#hud > .franjas{pointer-events:none}
+.cc-row .rng{flex:1;accent-color:var(--gold);min-width:120px}.cc-row .num{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.retrato{all:unset;box-sizing:border-box;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));width:60px;height:60px;border-radius:50%;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 35%,#3a4a5a,#1a1c24);box-shadow:0 0 0 2.5px var(--gold),0 8px 22px rgba(0,0,0,.45)}
+.retrato canvas{width:60px;height:60px;image-rendering:pixelated;display:block}.retrato.herido{box-shadow:0 0 0 2.5px #d0483a,0 8px 22px rgba(0,0,0,.45)}.retrato:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ficha{display:grid;grid-template-columns:260px 1fr;height:100%}.ficha .perfil{border-right:1px solid var(--edge);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto}
+.cara-g{width:150px;height:150px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a4a5a,#1a1c24);box-shadow:0 0 0 3px var(--gold)}.cara-g canvas{width:100%;height:100%;image-rendering:pixelated;display:block}.cara-g.s{width:96px;height:96px;flex:none}
+.ficha .nom{font-size:19px}.ficha dl,.tripu dl{margin:0;width:100%;display:grid;gap:6px}.ficha dl div,.tripu dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:5px;font-size:13px}
+.ficha dt,.tripu dt{color:var(--dim)}.ficha dd,.tripu dd{margin:0;text-align:right;font-weight:700}.ficha .cuerpo{min-height:0}
+.tripu{padding:20px;display:flex;flex-direction:column;gap:14px}.miembro{display:flex;gap:18px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04)}.miembro b{font-size:18px}.miembro small{display:block;color:var(--dim);margin:2px 0 10px}.miembro>div:last-child{flex:1}
+@media (max-width:640px){.ficha{grid-template-columns:1fr;height:auto}.ficha .perfil{border-right:0;border-bottom:1px solid var(--edge)}}
+.clock{position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 72px);top:max(14px,env(safe-area-inset-top,0px));padding:8px 14px;display:flex;flex-direction:column;line-height:1.1}
 .clock b{font-size:17px;font-weight:800}.clock span{font-size:13px;color:var(--gold2);font-weight:600}
 .periodico-ov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,8,6,.55);z-index:30;padding:16px;overflow:auto}
 .periodico{margin:auto;width:min(720px,100%);background:#efe6d2;color:#231a12;padding:26px 34px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 90px rgba(120,90,40,.25);font-family:Georgia,"Times New Roman",serif;transform:rotate(-.4deg)}
@@ -117,7 +126,7 @@ input.name:focus{border-color:var(--gold)}
 .dlg{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100% - 24px));padding:16px 20px 16px 16px;display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:start}
 .dlg .face{width:76px;height:76px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#4a6a9a,#22344e);overflow:hidden;position:relative}
 .dlg .face canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.franjas{position:absolute;inset:0;pointer-events:none}.franjas::before,.franjas::after{content:'';position:absolute;left:0;right:0;height:0;background:#050403;transition:height .6s ease}.franjas::before{top:0}.franjas::after{bottom:0}body.cine .franjas::before,body.cine .franjas::after{height:10vh}body.cine #hud .hbtns,body.cine #hud .clock,body.cine .purse,body.cine #pad{opacity:0;transition:opacity .4s}.destello{position:absolute;inset:0;pointer-events:none}
+.franjas,.franjas *{pointer-events:none}.franjas{position:absolute;inset:0}.franjas::before,.franjas::after{content:'';position:absolute;left:0;right:0;height:0;background:#050403;transition:height .6s ease}.franjas::before{top:0}.franjas::after{bottom:0}body.cine .franjas::before,body.cine .franjas::after{height:10vh}body.cine #hud .hbtns,body.cine #hud .clock,body.cine .purse,body.cine #pad{opacity:0;transition:opacity .4s}.destello{position:absolute;inset:0;pointer-events:none}
 .dlg.pedir{grid-template-columns:1fr}.dlg.pedir label{display:grid;gap:6px;margin:10px 0 4px}.dlg.pedir .err{display:block;min-height:1.2em;color:#ffb48a}
 .dlg b.nm{font-size:15px;font-weight:800;color:var(--gold2);letter-spacing:.04em}
 .dlg p{margin:4px 0 0;font-size:18px;line-height:1.45}
@@ -346,10 +355,11 @@ input.name:focus{border-color:var(--gold)}
   <div id="vig" aria-hidden="true"></div>
   <div id="root"></div>
   <div id="hud" hidden>
+    <button class="retrato" id="retrato" type="button" aria-label="Tú: salud y ficha (K)"><canvas width="60" height="60" aria-hidden="true"></canvas></button>
     <div class="clock glass"><b id="day">Día 1</b><span id="hour">08:00</span></div>
     <div class="place glass" id="placeName">Kalé</div>
     <div class="purse glass"><i></i><span>300</span><b>฿</b></div>
-    <div class="hbtns"><button class="hb glass" id="compBtn" type="button" hidden aria-pressed="false">Brújula <kbd>C</kbd></button><button class="hb glass" id="openBag" type="button">Bolsa <kbd>I</kbd></button><button class="hb glass" id="pauseBtn" type="button" aria-label="Pausa">❚❚</button></div>
+    <div class="hbtns"><button class="hb glass" id="compBtn" type="button" hidden aria-pressed="false">Brújula <kbd>C</kbd></button><button class="hb glass" id="openPanelB" type="button">Panel <kbd>J</kbd></button><button class="hb glass" id="openBag" type="button">Bolsa <kbd>I</kbd></button><button class="hb glass" id="pauseBtn" type="button" aria-label="Pausa">❚❚</button></div>
     <div id="barra" class="barra" hidden aria-label="Lo que llevas encima (1, 2, 3)"></div>
     <div id="brujula" hidden aria-label="Brújula"><canvas id="bruCv" width="220" height="220"></canvas></div>
     <div class="franjas" aria-hidden="true"></div>

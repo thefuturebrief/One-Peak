@@ -42,6 +42,7 @@ const CUERPO = { h: { normal: 'male', fornido: 'muscular', menudo: 'teen' }, m: 
 function ajustar(L) { if (!L.sexo) { L.sexo = L.cuerpo === 'female' ? 'm' : 'h'; L.complexion = { muscular: 'fornido', teen: 'menudo' }[L.cuerpo] || 'normal'; }
   if (!CUERPO[L.sexo][L.complexion]) L.complexion = 'normal'; L.cuerpo = CUERPO[L.sexo][L.complexion];
   if (!L.accesorio) { L.accesorio = 'nada'; L.accesorioColor = 'black'; }
+  if (!L.altura) { const a = { h: { normal: 175, fornido: 182, menudo: 166 }, m: { normal: 166, menudo: 157 } }[L.sexo] || {}; L.altura = a[L.complexion] || 172; L.peso = Math.round((L.altura - 100) * (L.complexion === 'fornido' ? 1.08 : L.complexion === 'menudo' ? .86 : .95)); } // simbólicos: no cambian el sprite
   for (const k of ROPA_TODA) if (!opciones(k, L.cuerpo).some(o => o.id === L[k])) L[k] = opciones(k, L.cuerpo)[0].id; return L; }
 function capasDe(L) {
   const b = L.cuerpo, out = [[CAT.fijas.cuerpo[b], 'body', L.piel], [CAT.fijas[`cabeza_${L.rostro}${b === 'teen' ? '_small' : ''}`], 'body', L.piel], [CAT.fijas.ojos, 'eye', L.ojos], [CAT.fijas[L.rostro === 'male' ? 'cejas_gruesas' : 'cejas_finas'], 'hair', L.peloColor]];
@@ -126,7 +127,9 @@ function create() {
       <div class="cc-row"><span class="lbl">Rostro</span>${seg('rostro', [['male', 'Rasgos marcados'], ['female', 'Rasgos suaves']])}</div>
       <div class="cc-row"><span class="lbl">Piel</span>${sw('piel', 'body', SET.piel)}</div>
       <div class="cc-row"><span class="lbl">Ojos</span>${sw('ojos', 'eye', SET.ojos)}</div>
-      <div class="cc-row"><span class="lbl">Pelo</span>${pickr('pelo', CAT.capas.pelo)}${sw('peloColor', 'hair', SET.pelo)}</div>` : ROPA.map(ropa).join('')}
+      <div class="cc-row"><span class="lbl">Pelo</span>${pickr('pelo', CAT.capas.pelo)}${sw('peloColor', 'hair', SET.pelo)}</div>
+      <div class="cc-row"><span class="lbl">Altura</span><input class="rng" type="range" min="148" max="205" step="1" data-num="altura" value="${L.altura}" aria-label="Altura en centímetros"><b class="num">${L.altura} cm</b></div>
+      <div class="cc-row"><span class="lbl">Peso</span><input class="rng" type="range" min="42" max="120" step="1" data-num="peso" value="${L.peso}" aria-label="Peso en kilos"><b class="num">${L.peso} kg</b></div>` : ROPA.map(ropa).join('')}
     </div>
     <div class="row"><button class="btn" type="button" id="go">Comenzar</button><button class="btn ghost" type="button" id="back">Volver</button></div></div></div>`);
   root.querySelector('.cc-scroll').scrollTop = scroll;
@@ -134,6 +137,7 @@ function create() {
   const redo = () => { player.name = document.getElementById('nm').value; player.last = document.getElementById('ap').value; create(); };
   root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { player.ccTab = b.dataset.tab; redo(); root.querySelector('.cc-scroll').scrollTop = 0; });
   root.querySelectorAll('[data-f][data-v]').forEach(b => b.onclick = () => { if (b.dataset.f === 'sexo' && L.sexo !== b.dataset.v) L.rostro = b.dataset.v === 'm' ? 'female' : 'male'; L[b.dataset.f] = b.dataset.v; ajustar(L); redo(); });
+  root.querySelectorAll('[data-num]').forEach(i => i.oninput = () => { L[i.dataset.num] = +i.value; i.nextElementSibling.textContent = i.value + (i.dataset.num === 'altura' ? ' cm' : ' kg'); });
   root.querySelectorAll('.ar').forEach(b => b.onclick = () => { const f = b.dataset.f, list = f === 'pelo' ? CAT.capas.pelo : opcionesIni(f, L.cuerpo), i = list.findIndex(o => o.id === L[f]); L[f] = list[(i + +b.dataset.d + list.length) % list.length].id; redo(); });
   document.getElementById('rnd').onclick = () => { const p = a => a[Math.floor(Math.random() * a.length)]; L.sexo = p(['h', 'm']); L.complexion = p(COMPLEXION[L.sexo])[0]; ajustar(L); L.rostro = Math.random() < .8 ? (L.sexo === 'm' ? 'female' : 'male') : p(['male', 'female']); L.piel = p(SET.piel); L.ojos = p(SET.ojos); L.pelo = p(CAT.capas.pelo).id; L.peloColor = p(SET.pelo.slice(0, 20));
     for (const k of ROPA) { L[k] = p(opcionesIni(k, L.cuerpo)).id; L[k + 'Color'] = p(Object.keys(CAT.paletas.cloth)); } redo(); };

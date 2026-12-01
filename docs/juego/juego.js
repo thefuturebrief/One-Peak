@@ -265,7 +265,7 @@ const openNow = b => !b.ext.horario || b.ext.horario.some(([a, z]) => hourNow() 
 // DIARIO
 // =====================================================================
 const DIARY = { yo: [], familia: [], gente: [], rumores: [], kale: [], shells: [], goa: [], encargos: [] };
-function learn(e) { if (!e) return; const [sec, title, txt] = e; if (DIARY[sec].some(x => x.title === title)) return; DIARY[sec].push({ title, txt }); document.getElementById('openBag').classList.add('new-d'); }
+function learn(e) { if (!e) return; const [sec, title, txt] = e; if (DIARY[sec].some(x => x.title === title)) return; DIARY[sec].push({ title, txt }); document.getElementById('openPanelB').classList.add('new-d'); }
 function diarioHTML(tab) { const TABS = [['yo', 'Yo'], ['familia', 'Familia'], ['gente', 'Gente'], ['rumores', 'Rumores'], ['kale', 'Kalé'], ['shells', 'Shells Town'], ['goa', 'Goa'], ['encargos', 'Encargos'], ['periodicos', 'Periódicos']].filter(([k]) => k === 'periodicos' ? (S.periodicos || []).length : !['shells', 'goa'].includes(k) || DIARY[k].length);
   const page = k => { if (k === 'yo') { const top = Object.entries(S.of).sort((a, b) => b[1] - a[1])[0], of = top[1] > 0 ? OFICIOS[top[0]] : 'Sin oficio fijo';
       return `<div class="entry"><b>${fullName()}</b><span>17 años. Nací en Kalé, en el East Blue. ${of}.</span></div><div class="entry"><b>Mi sueño</b><span>${S.dream}<br><i>${motive()}</i></span></div>
@@ -274,6 +274,8 @@ function diarioHTML(tab) { const TABS = [['yo', 'Yo'], ['familia', 'Familia'], [
     if (k === 'periodicos') return [...(S.periodicos || [])].reverse().map(p => `<button type="button" class="entry per" data-per="${p.n}"><b>Día ${p.dia} · ${noticia(p.ids[0]).tit}</b><span>${p.ids.slice(1).map(id => noticia(id).tit).join(' · ')}</span></button>`).join('');
     return DIARY[k].length ? [...DIARY[k]].reverse().map(e => `<div class="entry${e.hecho ? ' hecho' : ''}"><b>${e.title}</b><span>${e.txt}</span></div>`).join('') : '<p class="empty">Todavía no has escrito nada aquí.</p>'; };
   return `<div class="diario"><nav class="sub">${TABS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === tab ? 'on' : ''}">${n}${DIARY[k] && k !== 'yo' && DIARY[k].length ? `<i>${DIARY[k].length}</i>` : ''}</button>`).join('')}</nav><div class="page">${page(tab)}</div></div>`; }
+// el retrato del HUD: se repinta si cambia tu aspecto; el aro se pone rojo si tienes una herida abierta
+let RET_HOJA = null, RET_HERIDA = null; function retratoTick() { const c = document.querySelector('#retrato canvas'); if (!c) return; const herida = Object.values(S.cuerpo || {}).some(e => e === 'herida'); if (SHEETS.grumete !== RET_HOJA) { RET_HOJA = SHEETS.grumete; pintarCara(c); } if (herida !== RET_HERIDA) { RET_HERIDA = herida; document.getElementById('retrato').classList.toggle('herido', herida); } }
 const openDiary = (tab = 'yo') => openPanel('diario', tab), closeDiary = () => closePanel();
 
 // =====================================================================
@@ -420,14 +422,17 @@ document.addEventListener('keydown', e => { if (cv.hidden) return; const k = e.k
   if (k === 'j' && !G.talking && !G.paused) openDiary();
   if ((k === 'i' || k === 'tab') && !G.talking && !G.paused) { e.preventDefault(); openPanel('bolsa'); }
   if (k === 'k' && !G.talking && !G.paused) openPanel('cuerpo');
+  if (k === 't' && !G.talking && !G.paused) openPanel('tripulacion');
   if (k === 'c' && !G.talking) toggleBrujula();
   if (k === 'm' && !G.talking) { MINI.on = !MINI.on; }
   if (['1', '2', '3'].includes(k) && !G.talking && !G.paused) elegirBarra(+k - 1); });
 document.addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { G.keys = {}; });
-document.getElementById('openBag').onclick = () => !G.talking && !G.paused && openPanel(document.getElementById('openBag').classList.contains('new-d') && !document.getElementById('openBag').classList.contains('new') ? 'diario' : 'bolsa');
+document.getElementById('openBag').onclick = () => !G.talking && !G.paused && openPanel('bolsa');
+document.getElementById('openPanelB').onclick = () => !G.talking && !G.paused && openPanel('diario');
+document.getElementById('retrato').onclick = () => !G.talking && !G.paused && openPanel('cuerpo');
 document.getElementById('compBtn').onclick = () => toggleBrujula();
-const CONTROLES = [['WASD / flechas', 'Caminar'], ['Mayús', 'Correr'], ['E · Espacio', 'Hablar, abrir, mirar'], ['I', 'Bolsa'], ['K', 'Cuerpo'], ['J', 'Diario'], ['C', 'Brújula (cuando la tengas)'], ['M', 'Mapa (clic para agrandar)'], ['1 · 2 · 3', 'Elegir lo que llevas encima'], ['Rueda · + −', 'Acercar y alejar'], ['Esc', 'Pausa']];
+const CONTROLES = [['WASD / flechas', 'Caminar'], ['Mayús', 'Correr'], ['E · Espacio', 'Hablar, abrir, mirar'], ['I', 'Bolsa'], ['K', 'Tú (o el retrato)'], ['J', 'Panel: diario'], ['T', 'Tripulación'], ['C', 'Brújula (cuando la tengas)'], ['M', 'Mapa (clic para agrandar)'], ['1 · 2 · 3', 'Elegir lo que llevas encima'], ['Rueda · + −', 'Acercar y alejar'], ['Esc', 'Pausa']];
 function openPause() { G.paused = true; G.keys = {}; const ov = document.getElementById('overlays'), el = document.createElement('div'); el.className = 'pausa glass'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pausa');
   el.innerHTML = `<div class="kick">Pausa</div><dl>${CONTROLES.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="pb"><button class="btn" type="button" data-a="c">Continuar</button><button class="btn ghost" type="button" data-a="g">Guardar</button><button class="btn ghost" type="button" data-a="m">Salir al menú</button></div><small>${sePuedeGuardar() ? 'La partida también se guarda sola cada vez que cambias de lugar.' : 'Ahora no se puede guardar: pasa algo en la plaza. Al salir, vuelves al último guardado.'}</small>`;
   ov.appendChild(el); el.querySelector('[data-a="c"]').onclick = closePause; el.querySelector('[data-a="m"]').onclick = () => location.reload(); el.querySelector('[data-a="g"]').onclick = () => { if (guardar(true)) closePause(); }; el.querySelector('button').focus(); }
@@ -467,7 +472,7 @@ function loop(now) {
   }
   stepWalkers(dt); moverCamara(now); if (G.cam) pasos(now, G.cam); cv.style.transform = F.navegando && G.scene !== 'town' ? `scale(1.04) rotate(${(Math.sin(now / 1300) * .7).toFixed(3)}deg) translateY(${(Math.sin(now / 900) * 2).toFixed(1)}px)` : '';
   if (G.zoomT && Math.abs(G.zoomT - G.zoom) > .002) { G.zoom += (G.zoomT - G.zoom) * Math.min(1, dt * 12); fitGame(); }
-  draw(now); fxPintar(now); dibujarMinimapa(now); barraTick(); if (!cv.hidden) requestAnimationFrame(loop); else fxPintar(now);
+  draw(now); fxPintar(now); dibujarMinimapa(now); barraTick(); retratoTick(); if (!cv.hidden) requestAnimationFrame(loop); else fxPintar(now);
 }
 function draw(now) {
   const VW = G.VW, VH = G.VH, inside = G.scene !== 'town', I = inside && interior(G.scene), SW = inside ? I.w : WORLD.w, SH = inside ? I.h : WORLD.h;
