@@ -147,3 +147,7 @@ Object.assign(DECOR, {
     g.strokeStyle = OI; g.lineWidth = 9; g.beginPath(); g.arc(X(6.5), wy + 46, 40, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); g.strokeStyle = '#efe6d0'; g.lineWidth = 6; g.stroke();
     g.fillStyle = '#7a4a2a'; g.fillRect(X(4.6), wy + 4, 80, 14); g.fillStyle = '#f0d890'; g.font = '700 9px Georgia, serif'; g.textAlign = 'center'; g.fillText('LA BALLENA VARADA', X(4.6) + 40, wy + 14); g.textAlign = 'left'; } }],
 });
+
+// la escalera de honor del vestíbulo: dos tramos de mármol contra la pared, con barandilla dorada (un lacayo la vigila: no se sube por aquí)
+DECOR.mansion = [{ at: [12, 12], fn: (g, X, Y, add) => { for (const x0 of [8.25, 13.95]) { const xa = X(x0), w = 1.8 * T, top = Y(11) - 2 * T + 6, bot = Y(13.9); escalones(g, xa, w, top, bot, true);
+  g.fillStyle = '#e8e2d8'; for (let k = 0; k < 7; k++) g.fillRect(xa + 2, top + k * (bot - top) / 7, w - 4, 2); add.block([xa - 3, Y(11) - 4, w + 6, bot - Y(11) + 4]); } } }];

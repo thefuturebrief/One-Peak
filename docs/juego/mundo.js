@@ -379,6 +379,47 @@ function sceneGroups(I) {
 const sceneName = (b, g) => b.n + ' · ' + [...new Set(g.map(r => r.n))].map((n, i) => i ? n[0].toLowerCase() + n.slice(1) : n).join(' y ');
 // tramos de un borde horizontal (y) entre x1 y x2 donde del otro lado no hay escena
 function runs(x1, x2, outside) { const out = []; let start = null; for (let x = x1; x <= x2 + 1e-6; x += .25) { const o = x < x2 - 1e-6 && outside(x + .125); if (o && start === null) start = x; if (!o && start !== null) { out.push([start, x]); start = null; } } if (start !== null) out.push([start, x2]); return out; } // el último tramo se cierra aunque el ancho no sea múltiplo de 0,25
+// ---------- decoración de las paredes y luz de noche ----------
+// Según el estilo del edificio (int.estilo: lujo, normal, pobre; normal si no dice): cuadros, apliques con vela y arañas en los cuartos grandes.
+// Cada aplique y cada araña es una luz: de noche, la casa se ilumina por dentro.
+function cuadro(g, x, y, w, h, k, lujo) { const O = '#140c08', mar = hash(k, 1, 33) < .5; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y + 3, w, h); g.fillStyle = O; g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle = lujo ? '#c8a040' : '#6a4228'; g.fillRect(x, y, w, h); g.fillStyle = lujo ? '#8a6420' : '#4a2c18'; g.fillRect(x + 2, y + 2, w - 4, h - 4);
+  const ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6, tipo = Math.floor(hash(k, 2, 33) * 3);
+  if (tipo === 0) { const sk = g.createLinearGradient(0, iy, 0, iy + ih); sk.addColorStop(0, mar ? '#8ab0d0' : '#e8b880'); sk.addColorStop(1, mar ? '#d8e8f0' : '#f0d8a0'); g.fillStyle = sk; g.fillRect(ix, iy, iw, ih);
+    g.fillStyle = mar ? '#2e5a80' : '#4a6a3a'; g.fillRect(ix, iy + ih * .62, iw, ih * .38); g.fillStyle = '#2a1a10'; g.fillRect(ix + iw * .55, iy + ih * .3, 1, ih * .34); g.fillStyle = '#f0ece0'; g.fillRect(ix + iw * .55 + 1, iy + ih * .32, iw * .16, ih * .2); } // marina o paisaje
+  else if (tipo === 1) { g.fillStyle = '#2a2420'; g.fillRect(ix, iy, iw, ih); g.fillStyle = ['#c8a080', '#a87858', '#e0b898'][k % 3]; g.beginPath(); g.ellipse(ix + iw / 2, iy + ih * .38, iw * .16, ih * .2, 0, 0, 7); g.fill();
+    g.fillStyle = ['#3a2a5a', '#5a1a22', '#1e3a2a'][k % 3]; g.beginPath(); g.ellipse(ix + iw / 2, iy + ih, iw * .34, ih * .42, 0, Math.PI, 0); g.fill(); } // retrato
+  else { g.fillStyle = '#3a2a1a'; g.fillRect(ix, iy, iw, ih); g.fillStyle = '#c8402e'; g.beginPath(); g.arc(ix + iw * .4, iy + ih * .6, Math.min(iw, ih) * .18, 0, 7); g.fill(); g.fillStyle = '#e8c060'; g.beginPath(); g.arc(ix + iw * .62, iy + ih * .62, Math.min(iw, ih) * .14, 0, 7); g.fill(); g.fillStyle = '#8a6a4a'; g.fillRect(ix + 2, iy + ih * .78, iw - 4, 2); } // bodegón
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(ix, iy, iw, 1); }
+function aplique(g, x, y, lujo) { const O = '#140c08'; g.fillStyle = O; g.fillRect(x - 2, y, 5, 8); g.fillRect(x - 5, y + 6, 11, 3); g.fillStyle = lujo ? '#c8a040' : '#5a5a66'; g.fillRect(x - 1, y + 1, 3, 6); g.fillRect(x - 4, y + 7, 9, 1);
+  g.fillStyle = '#f4ecd8'; g.fillRect(x - 1, y - 5, 3, 5); g.fillStyle = '#ffd060'; g.fillRect(x - 1, y - 9, 3, 4); g.fillStyle = '#fff4c0'; g.fillRect(x, y - 8, 1, 2); }
+const LUJO = new Set(['mansion', 'palacio', 'archivo', 'joyeria', 'perfumeria', 'marina']), POBRE = new Set(['cantina_lata', 'taller_sel', 'chabola1', 'chabola2', 'chabola3', 'chabola4', 'chabola5']);
+function decorarEscena(I, s, bid) { if (I.barco || !s.lines) return; const estilo = I.estilo || (LUJO.has(bid) ? 'lujo' : POBRE.has(bid) || /^chabola/.test(bid) ? 'pobre' : 'normal'), lujo = estilo === 'lujo', g = s.canvas.getContext('2d');
+  const libre = (x0, x1, top) => !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - (x0 + x1) / 2) < l.w / 2 + (x1 - x0) / 2 + 4) && !s.doors.some(d => d.args[4] === 'N' && s.X(d.args[0]) - 8 < x1 && s.X(d.args[0] + d.args[3]) + 8 > x0)
+    && !s.items.some(it => it.img && it.x < x1 && it.x + it.img[3] > x0 && it.y < top + 2 * T - 4 && it.y + it.img[4] > top + 6);
+  let k = 0; for (const [ly, x1, x2] of s.lines) { const top = s.Y(ly) - 2 * T, a = s.X(x1), z = s.X(x2), paso = lujo ? 58 : estilo === 'pobre' ? 150 : 84;
+    for (let cx = a + paso / 2; cx < z - 20; cx += paso, k++) {
+      const cw = lujo ? (k % 2 ? 26 : 34) : 22, ch = lujo ? (k % 2 ? 20 : 26) : 16;
+      if (estilo !== 'pobre' && libre(cx - cw / 2 - 2, cx + cw / 2 + 2, top) && hash(k, ly | 0, bid.length) < (lujo ? .95 : .6)) cuadro(g, Math.round(cx - cw / 2), top + (lujo ? 8 : 10), cw, ch, k + bid.length, lujo);
+      const sx = Math.round(cx + paso / 2); if (sx < z - 12 && (lujo || k % 2 === 0) && libre(sx - 6, sx + 6, top)) { aplique(g, sx, top + T + (lujo ? 2 : 4), lujo); s.fires.push({ x: sx, y: top + T, r: lujo ? 110 : 85, kind: 'vela', flame: false }); } } }
+  // araña en los cuartos grandes: cuelga del techo y alumbra el cuarto entero
+  if (estilo !== 'pobre') for (const r of s.rooms) if (r.w * r.h >= (lujo ? 18 : 30)) { const x = s.X(r.x + r.w / 2), y = s.Y(r.y + r.h * .42), n = lujo ? 8 : 5, rr = lujo ? 16 : 11;
+    s.items.push({ key: y + 200, fn: gg => { gg.strokeStyle = 'rgba(20,12,8,.5)'; gg.lineWidth = 1; gg.beginPath(); gg.moveTo(x, y - 60); gg.lineTo(x, y - 6); gg.stroke(); gg.strokeStyle = lujo ? '#c8a040' : '#5a5a66'; gg.lineWidth = 2; gg.beginPath(); gg.ellipse(x, y, rr, rr * .4, 0, 0, 7); gg.stroke();
+      for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2, px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr * .4; gg.fillStyle = '#f4ecd8'; gg.fillRect(px - 1, py - 5, 2, 4); gg.fillStyle = '#ffd060'; gg.fillRect(px - 1, py - 8, 2, 3); }
+      if (lujo) { gg.fillStyle = 'rgba(220,240,255,.7)'; for (let i = 0; i < 6; i++) gg.fillRect(x - 6 + i * 2.4, y + 3 + (i % 2) * 2, 1, 3); } } });
+    s.fires.push({ x, y: y + 30, r: lujo ? 190 : 140, kind: 'vela', flame: false }); } }
+// pisos finos: mármol en damero con vetas, y parquet en espiga
+function pisoFino(g, f, x, y, w, h) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (f === 'marmol') { for (let yy = y, j = 0; yy < y + h; yy += 32, j++) for (let xx = x, i = 0; xx < x + w; xx += 32, i++) { const b = (i + j) % 2; g.fillStyle = b ? '#d8d2c8' : '#ece8e0'; g.fillRect(xx, yy, 32, 32); g.fillStyle = 'rgba(120,110,100,.18)'; g.fillRect(xx, yy, 32, 1); g.fillRect(xx, yy, 1, 32);
+      g.strokeStyle = 'rgba(140,130,120,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(xx + hash(i, j, 3) * 32, yy); g.quadraticCurveTo(xx + 16, yy + 16, xx + hash(i, j, 4) * 32, yy + 32); g.stroke(); } }
+  else for (let yy = y, j = 0; yy < y + h; yy += 16, j++) for (let xx = x - 16 + (j % 2) * 16, i = 0; xx < x + w; xx += 32, i++) { const c = ['#8a5a32', '#9a6a3c', '#7a4e2c'][(i + j) % 3];
+    g.fillStyle = c; g.fillRect(xx, yy, 32, 16); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(xx, yy + 15, 32, 1); g.fillRect(xx + 15, yy, 1, 16); g.fillStyle = 'rgba(255,230,190,.08)'; g.fillRect(xx, yy, 15, 1); }
+  g.restore(); }
+// escalera dibujada en la puerta: subiendo hacia la pared (N) o bajando desde el borde (S)
+function escalones(g, x0, w, yTop, yBot, sube) { const n = 7, O = '#1a100a'; g.fillStyle = O; g.fillRect(x0 - 3, yTop, w + 6, yBot - yTop);
+  for (let k = 0; k < n; k++) { const t = k / n, y0 = yTop + (yBot - yTop) * t, hh = (yBot - yTop) / n, sh = sube ? 1 - t * .25 : .8 + t * .2, ww = w * sh, xx = x0 + (w - ww) / 2;
+    g.fillStyle = sube ? ['#9a6a3c', '#8a5a32'][k % 2] : `rgb(${120 - k * 10},${84 - k * 8},${50 - k * 5})`; g.fillRect(xx, y0, ww, hh - 1); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(xx, y0 + hh - 2, ww, 2); g.fillStyle = 'rgba(255,230,190,.15)'; g.fillRect(xx, y0, ww, 1); }
+  g.fillStyle = '#c8a040'; g.fillRect(x0 - 3, yTop, 3, yBot - yTop); g.fillRect(x0 + w, yTop, 3, yBot - yTop); }
 // ojo de buey: aro de latón y cristal redondo
 function ojoDeBuey(g, x, y) { g.fillStyle = '#140c08'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.fillStyle = '#b08a2a'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#e8c860'; g.beginPath(); g.arc(x - 2, y - 2, 11, 3.6, 5.2); g.lineTo(x, y); g.fill();
   g.fillStyle = '#2a4a6a'; g.beginPath(); g.arc(x, y, 7.5, 0, 7); g.fill(); g.fillStyle = '#9fd0f0'; g.beginPath(); g.arc(x - 2, y - 2, 4, 0, 7); g.fill(); for (const a of [0, 1.57, 3.14, 4.71]) { g.fillStyle = '#6a4a14'; g.fillRect(x + Math.cos(a) * 9 - 1, y + Math.sin(a) * 9 - 1, 2, 2); } }
@@ -391,10 +432,14 @@ function buildInteriors(b) {
     const mid = o === 'h' ? [x + len / 2, y] : [x, y + len / 2], eps = .3;
     const a = o === 'h' ? sceneOfPt(mid[0], y - eps) : sceneOfPt(x - eps, mid[1]), c = o === 'h' ? sceneOfPt(mid[0], y + eps) : sceneOfPt(x + eps, mid[1]);
     const sides = [[a, o === 'h' ? 'S' : 'E'], [c, o === 'h' ? 'N' : 'O']].filter(([s]) => s);
-    for (const [s, side] of sides) { const other = sides.find(([t]) => t !== s), d = s.addDoor(x, y, o, len, side); d.to = other ? other[0].id : 'town'; d.twin = other ? { s: other[0], side: other[1], x, y, o, len } : null; }
+    for (const [s, side] of sides) { const other = sides.find(([t]) => t !== s), d = s.addDoor(x, y, o, len, side, to); d.to = other ? other[0].id : 'town'; d.twin = other ? { s: other[0], side: other[1], x, y, o, len } : null; }
   }
+  // escaleras: dos puertas al borde con la misma etiqueta 'esc:...' se unen entre sí (una planta con la otra)
+  const esc = {}; for (const s of scenes) for (const d of s.doors) if (String(d.lbl || '').startsWith('esc:') && d.to === 'town') (esc[d.lbl] = esc[d.lbl] || []).push([s, d]);
+  for (const par of Object.values(esc)) if (par.length === 2) par.forEach(([s, d], i) => { const [s2, d2] = par[1 - i], a = d2.args; d.to = s2.id; d.twin = { s: s2, side: a[4], x: a[0], y: a[1], o: a[2], len: a[3] }; d.etiqueta = d.args[4] === 'N' ? 'Subir la escalera' : 'Bajar la escalera'; });
   for (const s of scenes) for (const d of s.doors) if (d.twin) d.at = d.twin.s.doorArrival(d.twin.x, d.twin.y, d.twin.o, d.twin.len, d.twin.side);
   // una puerta al fondo que da a otro cuarto lleva una ventanita al lado: así se lee que detrás sigue la casa
+  for (const s of scenes) decorarEscena(I, s, b.id);
   if (!I.barco) for (const s of scenes) for (const d of s.doors) { const [x, y, o, len, side] = d.args; if (side !== 'N' || !d.twin) continue;
     const dc = s.X(x + len / 2), wy = s.Y(y) - 2 * T + 8, libre = cx => cx - 18 > WALL && cx + 18 < s.w - WALL && !s.items.some(it => it.x < cx + 20 && it.x + it.img[3] > cx - 20 && it.y < wy + 46 && it.y + it.img[4] > wy)
       && !s.lights.some(l => l.wall === 'N' && Math.abs(l.x - cx) < 40) && !s.doors.some(e => e !== d && e.args[4] === 'N' && Math.abs(s.X(e.args[0] + e.args[3] / 2) - cx) < 44);
@@ -410,11 +455,14 @@ function buildScene(b, sc, all) {
   const [c, g] = mkCanvas(W, H), blocks = [], items = [], fires = [], lights = [], doors = [];
   g.fillStyle = '#1a100b'; g.fillRect(0, 0, W, H);
   // pisos: un cuarto sigue por debajo de la línea de abajo salvo que esa línea lo cierre entero
-  for (const r of rs) { g.fillStyle = r.f === 'piedra' ? pat(g, R.floorStone) : pat(g, R.floorWood); const closes = lines.some(l => near0(l[0], r.y + r.h) && l[1] <= r.x + 1e-6 && l[2] >= r.x + r.w - 1e-6); g.fillRect(X(r.x), Y(r.y), r.w * T, Y(r.y + r.h) - Y(r.y) - (closes ? 2 * T : 0)); }
+  for (const r of rs) { g.fillStyle = r.f === 'piedra' ? pat(g, R.floorStone) : pat(g, R.floorWood); const closes = lines.some(l => near0(l[0], r.y + r.h) && l[1] <= r.x + 1e-6 && l[2] >= r.x + r.w - 1e-6), fx = X(r.x), fy = Y(r.y), fw = r.w * T, fh = Y(r.y + r.h) - Y(r.y) - (closes ? 2 * T : 0);
+    if (r.f === 'marmol' || r.f === 'parquet') pisoFino(g, r.f, fx, fy, fw, fh); else g.fillRect(fx, fy, fw, fh); }
   if (I.redondo) { g.save(); g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.ellipse(W / 2, (H + 2 * T) / 2, W / 2 - 2, (H - 2 * T) / 2, 0, 0, 7); g.rect(0, 0, W, 2 * T + 8); g.fill(); g.restore(); }
   // caras de pared en cada borde superior
   for (const [ly, x1, x2] of lines) { const top = Y(ly) - 2 * T, x = X(x1), w = (x2 - x1) * T;
     if (I.barco) { g.fillStyle = pat(g, R.planks); g.fillRect(x, top, w, 2 * T); g.fillStyle = 'rgba(30,16,8,.45)'; g.fillRect(x, top, w, 2 * T); for (let yy = top + 7; yy < top + 2 * T; yy += 8) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, yy, w, 1); } for (let xx = x + 30; xx < x + w; xx += 64) { g.fillStyle = '#2a1a10'; g.fillRect(xx, top, 6, 2 * T); g.fillStyle = '#4a2c18'; g.fillRect(xx + 1, top, 2, 2 * T); } } // bajo cubierta: tablas y cuadernas
+    else if ((I.estilo || (LUJO.has(b.id) ? 'lujo' : '')) === 'lujo') { g.fillStyle = I.tapiz || '#5a1a22'; g.fillRect(x, top, w, T + 8); for (let yy = top + 4; yy < top + T + 6; yy += 8) for (let xx = x + ((yy - top) / 8 % 2) * 6; xx < x + w; xx += 12) { g.fillStyle = 'rgba(232,192,96,.32)'; g.fillRect(xx, yy, 2, 2); g.fillRect(xx - 1, yy + 1, 4, 1); } // papel pintado de damasco
+      g.fillStyle = '#2a140c'; g.fillRect(x, top + T + 8, w, T - 8); g.fillStyle = '#4a2418'; for (let xx = x + 4; xx < x + w - 20; xx += 26) g.fillRect(xx, top + T + 12, 20, T - 16); g.fillStyle = '#c8a040'; g.fillRect(x, top + T + 6, w, 2); g.fillRect(x, top, w, 2); }
     else { g.fillStyle = pat(g, R.wallUp); g.fillRect(x, top, w, T); g.fillStyle = pat(g, R.wainscot); g.fillRect(x, top + T, w, T); }
     g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, top + 2 * T, w, 5); g.fillStyle = '#24160f'; g.fillRect(x - 4, top - 6, w + 8, 7); g.fillStyle = '#4e3424'; g.fillRect(x - 4, top - 6, w + 8, 2);
     blocks.push([x, top - 8, w, 2 * T + 2]); }
@@ -437,13 +485,15 @@ function buildScene(b, sc, all) {
   const add = { item: o => items.push(o), block: r => blocks.push(r), fire: f => fires.push(f) };
   for (const d of DECOR[b.id] || []) if (inS(...d.at)) d.fn(g, X, Y, add);
   // una puerta en el borde de arriba es una puerta en la cara de la pared; abajo, un umbral; a los lados, un hueco en el muro
-  sc.addDoor = (x, y, o, len, side) => { let r, look;
-    if (side === 'N') { const x0 = X(x) + (len * T - 32) / 2, top = Y(y) - 2 * T; put(g, R.door[b.id === 'casa' ? 'verde' : 'marron'], x0, top + 2 * T - 48); g.fillStyle = '#2a1a12'; g.fillRect(x0 - 2, top + 2 * T - 50, 36, 2); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
+  sc.addDoor = (x, y, o, len, side, lbl) => { let r, look; const esc = String(lbl || '').startsWith('esc:');
+    if (esc && side === 'N') { const top = Y(y) - 2 * T; escalones(g, X(x), len * T, top + 4, Y(y), true); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
+    else if (esc && side === 'S') { escalones(g, X(x), len * T, Y(y) - 0.8 * T, Y(y) + WALL, false); r = [X(x) - 6, Y(y) - 0.9 * T, len * T + 12, 0.9 * T + 4]; look = 'down'; }
+    else if (side === 'N') { const x0 = X(x) + (len * T - 32) / 2, top = Y(y) - 2 * T; put(g, R.door[b.id === 'casa' ? 'verde' : 'marron'], x0, top + 2 * T - 48); g.fillStyle = '#2a1a12'; g.fillRect(x0 - 2, top + 2 * T - 50, 36, 2); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
     else if (side === 'S') { const x0 = X(x), w = len * T, yy = Y(y); g.fillStyle = '#7a6a58'; g.fillRect(x0, yy, w, WALL); g.fillStyle = '#9a3a2a'; g.fillRect(x0 + 2, yy - 14, w - 4, 12); g.fillStyle = '#b8503a'; g.fillRect(x0 + 4, yy - 12, w - 8, 8); r = [x0 - 6, yy - 0.9 * T, w + 12, 0.9 * T + 4]; look = 'down'; }
     else { const leftWall = side === 'O', px = leftWall ? X(x) - WALL : X(x), y0 = Y(y), hh = Y(y + len) - Y(y); g.fillStyle = '#3a2418'; g.fillRect(px, y0, WALL, hh); g.fillStyle = '#7a5030'; g.fillRect(px + 2, y0 + 2, WALL - 4, hh - 4); r = leftWall ? [X(x), y0, 0.9 * T, hh] : [X(x) - 0.9 * T, y0, 0.9 * T, hh]; look = leftWall ? 'left' : 'right'; }
-    const d = { r, look, args: [x, y, o, len, side] }; doors.push(d); return d; };
+    const d = { r, look, args: [x, y, o, len, side], lbl }; doors.push(d); return d; };
   sc.doorArrival = (x, y, o, len, side) => side === 'N' ? [[X(x + len / 2), Y(y) + 0.8 * T], 'down'] : side === 'S' ? [[X(x + len / 2), Y(y) - 0.7 * T], 'up'] : side === 'O' ? [[X(x) + 0.8 * T, Y(y + len / 2) + 6], 'right'] : [[X(x) - 0.8 * T, Y(y + len / 2) + 6], 'left'];
-  Object.assign(sc, { canvas: c, w: W, h: H, blocks, items, fires, lights, doors, X, Y, area: [WALL, 0, W - 2 * WALL, H - WALL] });
+  Object.assign(sc, { lines, canvas: c, w: W, h: H, blocks, items, fires, lights, doors, X, Y, area: [WALL, 0, W - 2 * WALL, H - WALL] });
 }
 // cada etiqueta de la planta se dibuja con su pieza LPC, apoyada en la base de su caja
 function furniture(bid, label, [x, y, w, h], items, blocks, fires, g) {

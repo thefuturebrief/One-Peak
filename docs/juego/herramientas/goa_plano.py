@@ -27,18 +27,25 @@ def ed(id, n, x, y, w, d, techo, fachada, entra=None, **k):
     E.append(b)
 
 # ---------- Ciudad Alta (dentro de la muralla: x 4–66, y 1.5–24) ----------
-mansion = {'w': 16, 'h': 11, 'cuartos': [
-    ['Despacho del marqués', 0, 0, 5, 4.5, 'madera'], ['Salón de baile', 5, 0, 11, 6.5, 'piedra'], ['Comedor', 0, 4.5, 5, 6.5, 'madera'],
-    ['Vestíbulo', 5, 6.5, 6, 4.5, 'piedra'], ['Cocina', 11, 6.5, 5, 4.5, 'piedra']],
-    'paredes': [[5, 0, 5, 6.5], [0, 4.5, 5, 4.5], [5, 6.5, 16, 6.5], [11, 6.5, 11, 11], [5, 6.5, 5, 11]],
-    'puertas': [[7.5, 6.5, 'h', 1.5, 'al salón'], [5, 8, 'v', 1, 'al comedor'], [2, 4.5, 'h', 1, 'al despacho'], [11, 8.5, 'v', 1, 'a la cocina'], [7.5, 11, 'h', 1.5, 'jardín']],
-    'ventanas': [[1.2, 0, 'h', 1.5, 'N'], [7, 0, 'h', 1.5, 'N'], [12, 0, 'h', 1.5, 'N'], [1, 11, 'h', 1.5, 'S'], [13, 11, 'h', 1.5, 'S']],
-    'muebles': [['Escritorio', 1, 1.4, 2.6, 1.2], ['Libros', .3, .2, 1.6, .8], ['Cofre', 3.5, .3, 1.2, .9], ['Estante', 2.1, .2, 1.3, .8],
-                ['Alfombra', 7, 1.5, 7, 3.5], ['Planta', 5.4, .3, .7, .7], ['Planta', 15, .3, .7, .7], ['Banco', 5.6, 5.4, 2.4, .7], ['Banco', 13, 5.4, 2.4, .7],
-                ['Mesa', 1, 6.4, 3, 2.2], ['Silla', .4, 7, .8, .8], ['Silla', 3.9, 7, .8, .8], ['Alacena', .3, 4.7, 1.6, .8], ['Botellero', 2.3, 4.7, 1.4, .8],
-                ['Alfombra', 6.5, 7.5, 3, 2.5], ['Planta', 5.3, 6.8, .7, .7], ['Planta', 10.1, 6.8, .7, .7],
-                ['Fogón', 11.3, 6.8, 1.8, .9], ['Despensa', 13.6, 6.8, 1.6, .8], ['Mesa', 12, 8.6, 2.6, 1.2], ['Sacos', 14.6, 9.6, 1.1, 1]],
-    'notas': 'La mansión del marqués Teodoro de Albamar. En el despacho, la invitación a la subasta y la escritura de la costa.'}
+# la mansión: planta baja (vestíbulo de mármol, salón de baile, comedor de gala, cocina, galería de retratos) y, por la escalera de servicio,
+# la planta alta (pasillo, dormitorio, biblioteca y, solo a través de la biblioteca, el despacho). Las escaleras se emparejan por su etiqueta 'esc:'.
+mansion = {'w': 54, 'h': 18, 'estilo': 'lujo', 'tapiz': '#4a1820', 'cuartos': [
+    ['Comedor de gala', 0, 0, 8, 11, 'parquet'], ['Salón de baile', 8, 0, 14, 11, 'parquet'], ['Cocina', 0, 11, 8, 7, 'piedra'], ['Vestíbulo', 8, 11, 8, 7, 'marmol'], ['Galería de retratos', 16, 11, 10, 3, 'marmol'],
+    ['Dormitorio del marqués', 30, 0, 8, 6, 'madera'], ['Biblioteca', 38, 0, 10, 6, 'madera'], ['Despacho del marqués', 48, 0, 6, 6, 'madera'], ['Pasillo alto', 30, 6, 18, 3, 'parquet']],
+    'paredes': [[8, 0, 8, 11], [0, 11, 8, 11], [8, 11, 16, 11], [16, 11, 22, 11], [8, 11, 8, 18], [16, 11, 16, 18], [30, 6, 48, 6], [38, 0, 38, 6], [48, 0, 48, 6]],
+    'puertas': [[11.25, 18, 'h', 1.5, 'jardín'], [11.25, 11, 'h', 1.5, 'al salón'], [8, 4.5, 'v', 1.5, 'al comedor'], [3.5, 11, 'h', 1, 'a la cocina'], [8, 15, 'v', 1, 'servicio'], [16, 12, 'v', 1.2, 'a la galería'],
+      [24, 11, 'h', 1.5, 'esc:servicio'], [33, 9, 'h', 1.5, 'esc:servicio'], [33.5, 6, 'h', 1, 'al dormitorio'], [42.5, 6, 'h', 1, 'a la biblioteca'], [48, 2.5, 'v', 1, 'al despacho']],
+    'ventanas': [[2.5, 0, 'h', 1.5, 'N'], [10.5, 0, 'h', 2, 'N'], [18, 0, 'h', 2, 'N'], [2, 18, 'h', 1.5, 'S'], [14.5, 18, 'h', 1.5, 'S'], [20, 14, 'h', 1.5, 'S'], [32, 0, 'h', 1.5, 'N'], [40.5, 0, 'h', 1.5, 'N'], [50.5, 0, 'h', 1.5, 'N']],
+    'muebles': [['Mesa', 1, 2.4, 6, 1.5], ['Mesa', 1, 6.6, 6, 1.5], ['Alacena', .3, .2, 1.6, .8], ['Botellero', 5.9, .2, 1.6, .8], ['Planta', .3, 9.9, .7, .8], ['Planta', 7, 9.9, .7, .8],
+      ['Alfombra', 10.5, 2.4, 9, 5.6], ['Tarima', 18.6, .3, 3.1, 1.7], ['Planta', 8.3, .3, .7, .8], ['Planta', 21, 9.9, .7, .8], ['Banco', 8.4, 9.9, 2.4, .7], ['Mesa', 13, 9.4, 4.2, 1.2], ['Banco', 18.6, 9.9, 2.4, .7],
+      ['Fogón', .3, 11.2, 1.8, .9], ['Horno', 2.4, 11.2, 1.4, 1], ['Despensa', 4.2, 11.2, 1.6, .8], ['Mesa', 1.4, 13.8, 3.6, 1.2], ['Barriles', 6.4, 15.8, 1.2, 1.3], ['Sacos', .4, 16, 1.2, 1],
+      ['Alfombra', 10.6, 12.4, 2.8, 5.4], ['Planta', 8.3, 16.8, .7, .8], ['Planta', 15, 16.8, .7, .8], ['Mesita', 9.2, 15, .9, .9],
+      ['Banco', 17.4, 13, 2.2, .6], ['Planta', 21.2, 11.2, .7, .8],
+      ['Cama', 30.4, 2.6, 2, 2.6], ['Comoda', 34.2, .2, 1.8, .8], ['Alfombra', 32.6, 2.4, 3.6, 2.6], ['Biombo', 36.2, .3, 1.4, 1], ['Mesita', 30.4, 1.4, .9, .9],
+      ['Libros', 38.3, .2, 2.2, .9], ['Libros', 44.5, .2, 2.2, .9], ['Mesa', 40.4, 2.6, 3, 1.3], ['Mecedora', 46.4, 3.4, 1, 1], ['Alfombra', 39.8, 2.2, 4.2, 2.6],
+      ['Escritorio', 49.2, 1.6, 2.6, 1.2], ['Libros', 52, .2, 1.8, .9], ['Cofre', 48.4, 4.4, 1.2, .9], ['Mapa', 48.4, .2, 1.6, .9], ['Alfombra', 49, 3.2, 3, 2.2],
+      ['Planta', 30.3, 6.3, .7, .8], ['Banco', 37, 8.2, 2.2, .6], ['Planta', 47.1, 6.3, .7, .8]],
+    'notas': 'La mansión del marqués Teodoro de Albamar. El despacho está arriba, al fondo, y solo se llega por la biblioteca.'}
 ed('mansion', 'Mansión del marqués de Albamar', 5.5, 3, 14, 8, 'pizarra-azul', 'estuco', mansion, color='blanco', pisos=3, puerta=7,
    ventanas=[1.6, 4, 10, 12.4], ventanasAlto=[1.6, 4, 7, 10, 12.4], balcon=[7], emblema='corona', chimenea=11.6, puertaColor='azul')
 ed('palacio', 'Palacio Real de Goa', 23, 2.6, 24, 7, 'pizarra-azul', 'columnas', None, pisos=3, puerta=12, ventanas=[3, 6.5, 17.5, 21],
