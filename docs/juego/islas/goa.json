@@ -1408,7 +1408,7 @@
 "puertaColor": "azul"
 },
 "int": {
-"w": 54,
+"w": 61,
 "h": 18,
 "estilo": "lujo",
 "tapiz": "#4a1820",
@@ -1484,6 +1484,14 @@
 18,
 3,
 "parquet"
+],
+[
+"Cámara del tesoro",
+57,
+0,
+4,
+4,
+"marmol"
 ]
 ],
 "paredes": [
@@ -1619,6 +1627,20 @@
 "v",
 1,
 "al despacho"
+],
+[
+43.6,
+0,
+"h",
+1,
+"pas:secreto"
+],
+[
+58.5,
+4,
+"h",
+1,
+"pas:secreto"
 ]
 ],
 "ventanas": [
@@ -1987,6 +2009,20 @@
 6.3,
 0.7,
 0.8
+],
+[
+"Alfombra",
+57.6,
+1.4,
+2.8,
+2
+],
+[
+"Mesita",
+58.5,
+0.4,
+1,
+0.9
 ]
 ],
 "notas": "La mansión del marqués Teodoro de Albamar. El despacho está arriba, al fondo, y solo se llega por la biblioteca."

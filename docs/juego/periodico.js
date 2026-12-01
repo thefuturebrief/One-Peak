@@ -10,6 +10,7 @@ const NOTICIAS = [
     txt: () => `Se ignora qué buscaban en la base. Uno de ellos iba acompañado de ${COMPLICE[F.stCompa] || 'un forastero'}. El capitán Brisco no ha querido hacer declaraciones.` },
   { id: 'goa_botadura', tipo: 'tuyo', si: () => typeof progresoBarco === 'function' && typeof barcoDe === 'function' && barcoDe() && progresoBarco() >= 2, grab: 'barco', tit: 'La Terminal Gris bota un barco nuevo a días del desalojo',
     txt: () => 'Los vecinos de la Terminal celebraron la botadura con lo poco que tienen. El barco, de unos forasteros muy jóvenes, aún no tiene bandera conocida.' },
+  { id: 'goa_collar', tipo: 'tuyo', si: () => F.goaCollar, tit: 'Desaparece el collar de bodas de la marquesa de Albamar durante la fiesta de su esposo', txt: () => 'Perlas grises y un zafiro «del tamaño de un huevo de paloma». El marqués ha pedido ayuda a la Marina; se habla de un capitán enviado desde Loguetown. Los invitados describen a un joven «demasiado bien vestido para ser de aquí».' },
   // lo local
   { id: 'goa_edicto', tipo: 'local', si: () => S.isla === 'goa', grab: 'ciudad', tit: 'Goa: la Terminal Gris, desalojada en cinco días por orden del Consejo',
     txt: () => 'El edicto lo firma el marqués Teodoro de Albamar como «administrador de la costa», un cargo que nadie recuerda que existiera. La Guardia Real ejecutará la orden.' },

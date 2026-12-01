@@ -69,11 +69,12 @@ function poblarFiesta() { FIESTA.length = 0; const NOB = i => 'g_noble' + (i % 8
   [[2, 4.4, 'up'], [4, 4.4, 'up'], [6, 4.4, 'up'], [2, 2.2, 'down'], [4.6, 2.2, 'down'], [2.4, 8.6, 'up'], [5, 8.6, 'up'], [3.6, 6.4, 'down']].forEach(([x, y, d], k) => npcFiesta('fiesta_c' + k, NOB(k + 1), 'Invitado', 'Comedor de gala', x, y, d, { greet: charla }));
   [['Salón de baile', [[10, 9.4], [20, 9.4], [20, 2.2], [10, 2.2]]], ['Comedor de gala', [[.8, 5.4], [7.2, 5.4]]], ['Salón de baile', [[11, 8.8], [11, 1.8]]]].forEach(([sala, ruta], k) => { const n = npcFiesta('fiesta_w' + k, CRI(k), 'Camarero', sala, ...ruta[0], 'down', { greet: () => '¿Una copa? ¿Ostras? (Ni te mira a la cara.)' }); n.ruta = ruta.map(([x, y]) => enSala(sala, x, y).slice(1)); n.paso_i = 0; });
   [[1.2, 12.4, 'up'], [3, 14.6, 'down']].forEach(([x, y, d], k) => npcFiesta('fiesta_k' + k, CRI(k + 2), 'Cocinero', 'Cocina', x, y, d, { greet: () => '¡Fuera de mi cocina si no llevas bandeja!' }));
-  [[18.2, 12.4], [19.2, 12.4]].forEach(([x, y], k) => npcFiesta('fiesta_g' + k, NOB(k + 6), 'Invitado', 'Galería de retratos', x, y, 'up', { greet: () => 'El abuelo del marqués. Dicen que vendió media isla para pagarse ese retrato.' }));
+  [[18.2, 12.4], [19.2, 12.4]].forEach(([x, y], k) => npcFiesta('fiesta_g' + k, NOB(k + 6), 'Invitado', 'Galería de retratos', x, y, 'up', { greet: () => k ? 'El marqués adoraba a su abuelo. Tiene un busto suyo en la biblioteca y, cada noche, le gira la cabeza «para que mire el mar». Manías de ricos.' : 'El abuelo del marqués. Dicen que vendió media isla para pagarse ese retrato... y el collar de bodas de la marquesa. Nadie lo ha vuelto a ver.' }));
   npcFiesta('fiesta_dormido', CRI(1), 'Lacayo', 'Pasillo alto', 39.6, 7.4, 'down', { duerme: true, greet: () => '(Ronca. Tiene una botella vacía en el regazo.)' });
   const V = sumarNpc('vardan', 'vardan', 'Celso Vardán', enSala('Salón de baile', 0, 0)[0], [0, 0]); const pv = enSala('Salón de baile', 20.6, 5.4); V.x = pv[1]; V.y = pv[2]; V.dir = 'left'; V.greet = () => 'Hay corazones que suenan a mentira. El suyo, por ejemplo.';
   const Mq = P('marques'); if (Mq) { const pm = enSala('Salón de baile', 15.4, 8.8); Object.assign(Mq, { scene: pm[0], x: pm[1], y: pm[2], dir: 'up', cita: true, quieto: true, goal: null }); }
   const Sv = sumarNpc('severin', 'severin', 'Cadete Darío Severin', enSala('Vestíbulo', 0, 0)[0], [0, 0]); const ps = enSala('Vestíbulo', 10.6, 14.6); Sv.x = ps[1]; Sv.y = ps[2]; Sv.dir = 'down'; Sv.greet = () => 'No me hables. Esta noche no te conozco.';
+  secretosMansion();
   if (!OBJS.some(o => o.id === 'h_escritorio')) { const [sid, x, y] = enSala('Despacho del marqués', 50.5, 3.3); OBJS.push({ id: 'h_escritorio', scene: sid, x, y, label: 'Abrir el escritorio', si: () => F.goaFiesta === 'dentro', act: robo }); } }
 function fiestaTick(now) { if (F.goaFiesta !== 'dentro' && F.goaFiesta !== 'huida') return;
   for (const n of FIESTA) { if (n.scene !== G.scene) continue;
@@ -131,6 +132,16 @@ function finActo2() { const b = barcoDe(), nb = b.nombre || MODELOS[b.modelo].co
     { d: ESC.goa, t: `Goa se hizo pequeña detrás. En el otro muelle, el barco del marqués zarpaba también, con Severin a bordo. ${c ? c.n + ' miraba la invitación negra sin decir nada.' : ''} Rumbo a Loguetown.` }], null,
     { cierre: `<b>Fin del Acto 2</b><span>${fullName()} · a bordo de ${laDe(nb)}${c ? ' · con ' + c.nc : ''}</span><small>El Acto 3 empieza en Loguetown: la subasta, Vardán y tu fruta.</small><div class="row"><button type="button" class="btn ghost" id="finmenu">Volver al menú</button></div>`, semilla: 61 });
   const m = document.getElementById('finmenu'); if (m) m.onclick = () => location.reload(); keyHandler = null; }
+// ---------- el secreto de la mansión: el busto del abuelo abre la estantería; detrás, el collar de bodas ----------
+function secretosMansion() { const B = bld('mansion'); for (const sc of B.scenes) for (const d of sc.doors) if (String(d.lbl).startsWith('pas:') && d.args[4] === 'N') d.cerrada = () => !F.goaPasadizo && 'Una estantería llena de libros. Uno de los estantes suena hueco cuando lo golpeas.';
+  if (!OBJS.some(o => o.id === 'h_busto')) { const [sb, xb, yb] = enSala('Biblioteca', 47.3, 2), [sc2, xc, yc] = enSala('Cámara del tesoro', 59, 2.2);
+    OBJS.push({ id: 'h_busto', scene: sb, x: xb, y: yb, label: 'Mirar el busto', act: () => { if (F.goaPasadizo) return note('El abuelo del marqués mira hacia la ventana, al mar. La estantería sigue abierta.');
+        elige({ name: '', sprite: 'grumete' }, ['Un busto de mármol del abuelo del marqués, con peluca y cara de pocos amigos. Mira a la pared.'], ['Girarle la cabeza hacia la ventana.', 'Dejarlo en paz.']).then(i => { if (i) return; F.goaPasadizo = true; sfx('puerta'); temblor(400, 3);
+          narr(['(La cabeza gira con un chasquido de engranajes. Detrás de ti, una estantería se separa de la pared un palmo.)', 'Un pasadizo. Huele a cerrado y a perfume viejo.']); learn(['goa', 'El pasadizo de la biblioteca', 'Girando la cabeza del busto del abuelo, una estantería de la biblioteca del marqués se abre como una puerta.']); }); } },
+      { id: 'h_collar', scene: sc2, x: xc, y: yc, label: 'Abrir el joyero', si: () => !F.goaCollar, act: () => { F.goaCollar = true; darObjeto('collar_bodas'); S.infamia = (S.infamia || 0) + 2;
+        narr(['(Sobre un pedestal, un joyero de terciopelo. Dentro, el collar de bodas de la marquesa: perlas grises y un zafiro como un huevo de paloma.)', '(Lo guardas. Pesa poco y vale una fortuna. Mañana lo echarán en falta, y alguien hará preguntas.)']);
+        learn(['goa', 'El collar de bodas', 'Me llevé el collar de bodas de la marquesa de la cámara secreta. Diez mil berries que en Goa no puedo vender. Esto tendrá consecuencias.']); } }); }
+}
 // ---------- cada cuadro ----------
 function historiaTick(now) { temasHistoria(); cazaTick(now); fiestaTick(now);
   if (!F.goaTasacion && !CINE.on && !G.talking && !G.paused && G.scene === 'town' && G.x > 74 * T && G.y > 44 * T && (pistasGoa() === 3 || diaG() >= 2) && F.goaTerminal) { const h = hourNow() % 24; if (h > 8 && h < 19) tasacion(); } }

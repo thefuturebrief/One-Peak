@@ -229,3 +229,12 @@ La primera tienda de ropa del juego:
 - **El amanecer:** la Abuela Coque quema la escritura en el Memorial, Duval retira a la Guardia, Vardán se quita el guante y Ama Sel suelta los calzos: tu barco baja por la grada. Si no elegiste barco, sale una Liebre de serie.
 - **Cierre:** tiza de la botadura y del rumbo a Loguetown, y fin del Acto 2.
 - **Escenas sueltas para probar:** «llega el Tasador», «la fiesta del marqués» y «el desalojo y la botadura».
+
+
+## 10. Robar y sus consecuencias
+- **En cualquier casa:** cofres, baúles, cómodas, alacenas, escritorios y despensas se pueden registrar una vez. Si alguien te ve, grita y sube tu mala fama (en la ficha: Limpia, Se murmura, Ladrón conocido, Buscado). Robarle a la Terminal te endurece el corazón.
+- **En la mansión:** el anillo en la cómoda del dormitorio, 600 ฿ en el cofre del despacho, la plata del comedor y, escondido, **el collar de bodas de la marquesa (10 000 ฿)**. Pista en la galería: el marqués «le gira la cabeza» al busto de su abuelo. El busto de la biblioteca abre una estantería; detrás, la cámara del tesoro.
+- **Consecuencias que el Acto 3 tiene que recoger:**
+  - `F.goaCollar`: al día siguiente sale en el periódico. En Loguetown, además de Severin, te busca el **capitán** que la Marina mandó por el collar; el collar solo se vende allí, en el mercado negro de la subasta.
+  - `S.infamia` alta (Ladrón conocido o más): un **vicealmirante** pasa por Loguetown esos días y la ciudad tiene más patrullas.
+  - `F.goaVisto`: alguien te vio robar durante la fiesta; el marqués te reconoce en la subasta.

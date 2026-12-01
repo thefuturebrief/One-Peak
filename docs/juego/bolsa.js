@@ -84,7 +84,7 @@ const RASGO_N = { temerario: 'Temerario', cauto: 'Cauto', compasivo: 'Compasivo'
 function fichaHTML() { const L = player.look || {}, top = Object.entries(S.of || {}).sort((a, b) => b[1] - a[1])[0], of = top && top[1] > 0 ? OFICIOS[top[0]] : 'Sin oficio fijo', b = typeof barcoDe === 'function' && barcoDe();
   const dato = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   return `<div class="ficha"><div class="perfil"><div class="cara-g"><canvas data-cara="grumete" width="150" height="150" aria-label="Tu cara"></canvas></div><b class="nom">${fullName()}</b>
-    <dl>${dato('Edad', '17 años')}${dato('Altura', (L.altura || 172) + ' cm')}${dato('Peso', (L.peso || 66) + ' kg')}${dato('Nació en', 'Kalé, East Blue')}${dato('Oficio', of)}${dato('Carácter', RASGO_N[rasgo()] || 'Por descubrir')}${b ? dato('Barco', b.nombre || MODELOS[b.modelo].corto) : ''}${dato('Sueño', S.dream || '—')}</dl></div>${cuerpoHTML()}</div>`; }
+    <dl>${dato('Edad', '17 años')}${dato('Altura', (L.altura || 172) + ' cm')}${dato('Peso', (L.peso || 66) + ' kg')}${dato('Nació en', 'Kalé, East Blue')}${dato('Oficio', of)}${dato('Carácter', RASGO_N[rasgo()] || 'Por descubrir')}${dato('Fama', famaDe())}${b ? dato('Barco', b.nombre || MODELOS[b.modelo].corto) : ''}${dato('Sueño', S.dream || '—')}</dl></div>${cuerpoHTML()}</div>`; }
 // ---------- tripulación ----------
 const OFICIO_COMPA = { rufo: 'Cocinero', nerea: 'Navegante', niklas: 'Lancero' };
 function tripulacionHTML() { const id = F.stCompa; if (!id) return '<p class="empty">Todavía navegas solo. Eso va a cambiar.</p>'; const c = COMPA[id], n = P(id);

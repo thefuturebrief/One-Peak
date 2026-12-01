@@ -149,5 +149,10 @@ Object.assign(DECOR, {
 });
 
 // la escalera de honor del vestíbulo: dos tramos de mármol contra la pared, con barandilla dorada (un lacayo la vigila: no se sube por aquí)
-DECOR.mansion = [{ at: [12, 12], fn: (g, X, Y, add) => { for (const x0 of [8.25, 13.95]) { const xa = X(x0), w = 1.8 * T, top = Y(11) - 2 * T + 6, bot = Y(13.9); escalones(g, xa, w, top, bot, true);
+DECOR.mansion = [{ at: [47.3, 1.5], fn: (g, X, Y, add) => { const x = X(47.3), y = Y(1.6), O = '#140c08'; // el busto del abuelo sobre su pedestal
+  g.fillStyle = O; g.fillRect(x - 9, y - 4, 18, 18); g.fillStyle = '#d8d2c8'; g.fillRect(x - 8, y - 3, 16, 16); g.fillStyle = '#b8b0a4'; g.fillRect(x - 8, y + 9, 16, 4);
+  g.fillStyle = O; g.beginPath(); g.ellipse(x, y - 14, 8, 10, 0, 0, 7); g.fill(); g.fillStyle = '#ece6dc'; g.beginPath(); g.ellipse(x, y - 14, 7, 9, 0, 0, 7); g.fill(); g.fillStyle = '#d8d2c8'; g.fillRect(x - 7, y - 20, 14, 5);
+  g.fillStyle = '#ece6dc'; g.fillRect(x - 10, y - 6, 20, 4); g.fillStyle = '#a8a094'; g.fillRect(x - 3, y - 12, 1, 1); g.fillRect(x + 2, y - 12, 1, 1); add.block([x - 9, y - 4, 18, 16]); } },
+  { at: [59, 1], fn: (g, X, Y, add) => { const x = X(59), y = Y(.9), O = '#140c08'; g.fillStyle = O; g.fillRect(x - 8, y - 4, 16, 10); g.fillStyle = '#5a1a2a'; g.fillRect(x - 7, y - 3, 14, 8); g.fillStyle = '#c8a040'; g.fillRect(x - 7, y - 3, 14, 1); g.fillRect(x - 1, y, 2, 2); } },
+  { at: [12, 12], fn: (g, X, Y, add) => { for (const x0 of [8.25, 13.95]) { const xa = X(x0), w = 1.8 * T, top = Y(11) - 2 * T + 6, bot = Y(13.9); escalones(g, xa, w, top, bot, true);
   g.fillStyle = '#e8e2d8'; for (let k = 0; k < 7; k++) g.fillRect(xa + 2, top + k * (bot - top) / 7, w - 4, 2); add.block([xa - 3, Y(11) - 4, w + 6, bot - Y(11) + 4]); } } }];

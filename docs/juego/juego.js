@@ -18,7 +18,7 @@ ISLAS.kale = { n: 'Kalé', plano: 'plano.json', gente: () => makePeople(), objet
 const ISLA = () => ISLAS[S.isla || 'kale'];
 // gente y objetos de la isla actual, puestos en su sitio
 function poblar() { PEOPLE = ISLA().gente().map(n => { const [scene, [x, y]] = n.route ? ['town', [0, 0]] : place(n.scene, n.at); return { ...n, scene, x, y, frame: 0, nextBark: performance.now() + 3000 + rnd() * 6000 }; });
-  OBJS = [...ISLA().objetos(), ...objetosBarcos()].map(o => { const [scene, [x, y]] = place(o.scene, o.at); return { ...o, scene, x, y }; }); }
+  OBJS = [...ISLA().objetos(), ...objetosBarcos(), ...objetosRobo()].map(o => { const [scene, [x, y]] = place(o.scene, o.at); return { ...o, scene, x, y }; }); }
 // cambiar de isla: se arma su mundo, se olvidan los interiores de la anterior (no los barcos) y se puebla
 async function irAIsla(id) { const I = ISLAS[id]; if (!I.datos) I.datos = await (await fetch(I.plano)).json(); if (I.sprites) await Promise.all(I.sprites.filter(k => !SHEETS[k]).map(k => loadImg('assets/personajes/' + k + '.png').then(i => SHEETS[k] = i)));
   PLANO = I.datos; S.isla = id; CALLES = null; if (G.scene !== 'town' && !BARCOS[G.scene.split(':')[0]]) G.scene = 'town'; // los sprites de cada isla se cargan al llegar; el cuarto de la isla anterior ya no existe

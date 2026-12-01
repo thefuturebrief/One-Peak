@@ -435,8 +435,8 @@ function buildInteriors(b) {
     for (const [s, side] of sides) { const other = sides.find(([t]) => t !== s), d = s.addDoor(x, y, o, len, side, to); d.to = other ? other[0].id : 'town'; d.twin = other ? { s: other[0], side: other[1], x, y, o, len } : null; }
   }
   // escaleras: dos puertas al borde con la misma etiqueta 'esc:...' se unen entre sí (una planta con la otra)
-  const esc = {}; for (const s of scenes) for (const d of s.doors) if (String(d.lbl || '').startsWith('esc:') && d.to === 'town') (esc[d.lbl] = esc[d.lbl] || []).push([s, d]);
-  for (const par of Object.values(esc)) if (par.length === 2) par.forEach(([s, d], i) => { const [s2, d2] = par[1 - i], a = d2.args; d.to = s2.id; d.twin = { s: s2, side: a[4], x: a[0], y: a[1], o: a[2], len: a[3] }; d.etiqueta = d.args[4] === 'N' ? 'Subir la escalera' : 'Bajar la escalera'; });
+  const esc = {}; for (const s of scenes) for (const d of s.doors) if (/^(esc|pas):/.test(String(d.lbl || '')) && d.to === 'town') (esc[d.lbl] = esc[d.lbl] || []).push([s, d]); // pas: pasadizo secreto
+  for (const par of Object.values(esc)) if (par.length === 2) par.forEach(([s, d], i) => { const [s2, d2] = par[1 - i], a = d2.args; d.to = s2.id; d.twin = { s: s2, side: a[4], x: a[0], y: a[1], o: a[2], len: a[3] }; d.etiqueta = d.lbl.startsWith('pas:') ? (d.args[4] === 'N' ? 'Empujar la estantería' : 'Volver a la biblioteca') : d.args[4] === 'N' ? 'Subir la escalera' : 'Bajar la escalera'; });
   for (const s of scenes) for (const d of s.doors) if (d.twin) d.at = d.twin.s.doorArrival(d.twin.x, d.twin.y, d.twin.o, d.twin.len, d.twin.side);
   // una puerta al fondo que da a otro cuarto lleva una ventanita al lado: así se lee que detrás sigue la casa
   for (const s of scenes) decorarEscena(I, s, b.id);
@@ -487,6 +487,9 @@ function buildScene(b, sc, all) {
   // una puerta en el borde de arriba es una puerta en la cara de la pared; abajo, un umbral; a los lados, un hueco en el muro
   sc.addDoor = (x, y, o, len, side, lbl) => { let r, look; const esc = String(lbl || '').startsWith('esc:');
     if (esc && side === 'N') { const top = Y(y) - 2 * T; escalones(g, X(x), len * T, top + 4, Y(y), true); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
+    else if (String(lbl || '').startsWith('pas:') && side === 'N') { const top = Y(y) - 2 * T, x0 = X(x) - 6, w = len * T + 12; g.fillStyle = '#2a160c'; g.fillRect(x0, top + 2, w, 2 * T - 2); // la estantería que es puerta
+      for (let k = 0; k < 4; k++) { const yy = top + 6 + k * 14; g.fillStyle = '#4a2c18'; g.fillRect(x0 + 2, yy + 11, w - 4, 3); for (let bx = x0 + 3; bx < x0 + w - 4; bx += 4) { g.fillStyle = ['#6a1e24', '#24407a', '#2a5a3a', '#8a6420', '#5a3a6a'][(bx + k * 3) % 5]; g.fillRect(bx, yy + 1 + (bx % 3), 3, 10 - (bx % 3)); } }
+      r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
     else if (esc && side === 'S') { escalones(g, X(x), len * T, Y(y) - 0.8 * T, Y(y) + WALL, false); r = [X(x) - 6, Y(y) - 0.9 * T, len * T + 12, 0.9 * T + 4]; look = 'down'; }
     else if (side === 'N') { const x0 = X(x) + (len * T - 32) / 2, top = Y(y) - 2 * T; put(g, R.door[b.id === 'casa' ? 'verde' : 'marron'], x0, top + 2 * T - 48); g.fillStyle = '#2a1a12'; g.fillRect(x0 - 2, top + 2 * T - 50, 36, 2); r = [X(x) - 4, Y(y) - 6, len * T + 8, 0.9 * T]; look = 'up'; }
     else if (side === 'S') { const x0 = X(x), w = len * T, yy = Y(y); g.fillStyle = '#7a6a58'; g.fillRect(x0, yy, w, WALL); g.fillStyle = '#9a3a2a'; g.fillRect(x0 + 2, yy - 14, w - 4, 12); g.fillStyle = '#b8503a'; g.fillRect(x0 + 4, yy - 12, w - 8, 8); r = [x0 - 6, yy - 0.9 * T, w + 12, 0.9 * T + 4]; look = 'down'; }
