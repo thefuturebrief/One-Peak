@@ -117,6 +117,12 @@ const ESC = {
     tzC([[0, 170], [100, 170], [100, 140], [0, 140]], { w: 1.6, h: .5 }), tzS([[60, 140], [60, 118]], { w: 1.6 }), tzC([[60, 118], [78, 122], [60, 126]], { w: 1.2, c: 'z', polvo: true }),
     ...tzBarco(330, 266, 230, { velas: 2 }), ...tzMar(240, 4), ...tzMuelle(0, 230, 300, [30, 90, 150, 210]),
     ...tzFigura(206, 300, 60, { gorra: 'z', der: 'señala' }), ...tzFigura(398, 236, 30, { der: 'saluda' }), ...tzFigura(424, 237, 34, { izq: 'saluda' }), tzPajaro(520, 80), tzPajaro(548, 96, .8)],
+  botadura: () => [ // tu barco baja por la grada entre humo y antorchas; en el muelle, una figura de guantes blancos
+    tzS([[0, 236], [640, 236]], { w: 1 }), ...[[520, 70], [560, 90]].map(([x, y]) => tzPajaro(x, y)), ...[90, 140, 190].map((x, k) => tzHumo(x, 200, 70 + k * 10, 1)),
+    tzC([[0, 300], [0, 200], [60, 196], [120, 210], [200, 236], [250, 236]], { w: 2, h: -.5 }), tzS([[60, 248], [330, 300]], { w: 3 }), tzS([[40, 262], [310, 318]], { w: 3 }),
+    ...tzBarco(250, 268, 190, { palos: [.42, .68], velas: 2 }), ...tzMar(256, 4, 0, TZW, 4), ...[[226, 242], [300, 226], [372, 214]].map(([x, y]) => tzS(tzCirc(x + 200, y + 70, 10, 4, 12), { w: 1.4 })),
+    ...[40, 120].flatMap(x => [tzS([[x, 214], [x, 190]], { w: 2 }), tzC([[x - 4, 190], [x + 4, 190], [x + 2, 178], [x - 2, 178]], { w: 1.2, c: 'a', polvo: true })]),
+    ...tzMuelle(470, 640, 300, [500, 560, 620]), ...tzFigura(560, 300, 58, { capa: true }), tzS([[548, 266], [544, 272]], { w: 2.4 }), tzS([[572, 266], [576, 272]], { w: 2.4 })],
   goa: () => [ // rumbo a Goa: desde la cubierta, de espaldas; al fondo, lejísimos, el humo de la Terminal Gris
     ...tzSol(420, 212, 40), tzS([[0, 212], [640, 212]], { w: 1 }), tzIsla(560, 680, 212, [[620, 12, 40]], { h: -.4 }).trazo, ...[588, 606, 624].map((x, k) => tzHumo(x, 204, 40 + k * 8, .6)), ...tzMar(222, 4),
     tzS([[70, 0], [70, 300]], { w: 4 }), tzS([[70, 30], [240, 290]], { w: 1.2 }), tzS([[70, 70], [190, 290]], { w: 1.2 }),

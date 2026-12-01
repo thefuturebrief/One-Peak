@@ -2,6 +2,8 @@
 // Cubierta según el modelo, con tus colores, tus cañones y tu mascarón; abajo, cocina, camarote y bodega.
 // Al subir, tu compañero deja de seguirte y se pone a lo suyo: Rufo cocina, Nerea estudia las cartas, Niklas entrena en cubierta.
 const PLANTA_PROPIO = { liebre: { L: 13, H: 5, mastiles: [6.2], ancho: [4, 3, 3] }, albatros: { L: 16, H: 6, mastiles: [5.4, 10.6], ancho: [5, 4, 3] }, tortuga: { L: 17, H: 7, mastiles: [4.8, 9, 13], ancho: [5, 4, 5] } };
+// «la Liebre», pero «La Gaviota Terca» sin doble artículo
+const laDe = n => /^(la|el|los|las)\s/i.test(n) ? n.replace(/^./, m => m.toLowerCase()) : 'la ' + n;
 function defPropio() { const b = barcoDe() || { modelo: 'liebre', vela: 'crudo', casco: 'natural', canones: 0 }, M = MODELOS[b.modelo], P = PLANTA_PROPIO[b.modelo], { L, H } = P, [wc, wk, wb] = P.ancho, W = wc + wk + wb;
   const nc = (M.can + (b.canones || 0)) / 2, canones = Array.from({ length: Math.ceil(nc) }, (_, i) => 3.2 + i * (L - 6) / Math.max(1, Math.ceil(nc) - 1 || 1)).slice(0, Math.ceil(nc));
   return { n: b.nombre || M.corto, isla: 'goa', estilo: M.tipo, L, H, mastiles: P.mastiles, timon: [2.2, H / 2], escotilla: [L * .55, H / 2], canones, cabrestante: [L - 2.4, H / 2], ancla: L - 1.2, farol: [1, 1.3], bandera: [1.7, H - .6],
@@ -17,7 +19,7 @@ Object.defineProperty(BARCOS, 'propio', { get: () => defPropio(), enumerable: tr
 // si cambias velas, casco o cañones en el astillero, el barco se vuelve a armar
 let FIRMA_PROPIO = ''; function refrescarPropio() { const f = JSON.stringify(barcoDe()); if (f === FIRMA_PROPIO) return; FIRMA_PROPIO = f; if (BLD.propio) { for (const s of BLD.propio.scenes) delete SC[s.id]; delete BLD.propio; } }
 Object.defineProperty(MIRAR_BARCO, 'propio', { enumerable: true, configurable: true, get: () => { if (S.isla !== 'goa' || !barcoDe()) return []; const D = bld('propio').entrance, n = BARCOS.propio.n, t = v => v / T - MARGEN, b = barcoDe();
-  return [['Mirar el timón', t(D.cx), t(D.ty + 14), () => [`El timón de la ${n}. Todavía huele a resina y a las manos de Ama Sel.`, '(Lo giras un poco. Cruje. Es tuyo.)']],
+  return [['Mirar el timón', t(D.cx), t(D.ty + 14), () => [`El timón de ${laDe(n)}. Todavía huele a resina y a las manos de Ama Sel.`, '(Lo giras un poco. Cruje. Es tuyo.)']],
     ['Mirar la bandera', t(D.cx + 24), t(D.y0 + 22), () => ['Una bandera negra, sin dibujo todavía.', 'Habrá que pensarla. Lo que se pinta ahí no se borra.']],
     ['Mirar el cabrestante', t(D.cx), t(D.kyc + 16), () => ['El cabrestante es nuevo; el ancla, no. Ama Sel dice que un ancla con historia agarra mejor.']],
     ['Asomarse a la proa', t(D.cx), t(D.y1 - 34), () => [b.mascaron && b.mascaron !== 'ninguno' ? `Abajo, en la roda, el mascarón: ${{ ave: 'un ave con las alas abiertas', sol: 'un sol de madera dorada', sirena: 'una sirena con los ojos cerrados', calavera: 'una calavera que sonríe', medusa: 'una medusa tallada, con los tentáculos pegados al casco' }[b.mascaron]}.` : 'La roda desnuda, sin mascarón. El agua rompe contra ella limpia.', '(El viento te da en la cara. Desde aquí se ve la Terminal entera.)']],
@@ -31,7 +33,7 @@ function sitioPuesto(p) { const I = BLD.propio; if (!I) return null; const D = I
 function tripulacionBarco(now) { refrescarPropio(); const c = F.stCompa && P(F.stCompa), p = c && PUESTO[F.stCompa]; if (!c || !p) return false;
   if (!G.scene.startsWith('propio:')) { if (c.aBordo) { c.aBordo = false; c.act = null; } return false; }
   const s = sitioPuesto(p); if (!s) return false; if (!c.aBordo) { c.aBordo = true; Object.assign(c, { scene: s[0], x: s[1], y: s[2], dir: p.dir, goal: null, quieto: true, proxAnim: now + 1200, proxDice: now + 3500 });
-    if (!F.barcoPisado) { F.barcoPisado = true; later(600, () => narr([`(Subes a la ${BARCOS.propio.n}. La madera nueva cruje bajo tus pies.)`, 'Es tuyo. Bueno, vuestro.'])); learn(['goa', 'Nuestro barco', `Subí por primera vez a la ${BARCOS.propio.n}. Tiene cocina, camarote y bodega. Es lo más parecido a una casa desde Kalé.`]); } }
+    if (!F.barcoPisado) { F.barcoPisado = true; later(600, () => narr([`(Subes a ${laDe(BARCOS.propio.n)}. La madera nueva cruje bajo tus pies.)`, 'Es tuyo. Bueno, vuestro.'])); learn(['goa', 'Nuestro barco', `Subí por primera vez a ${laDe(BARCOS.propio.n)}. Tiene cocina, camarote y bodega. Es lo más parecido a una casa desde Kalé.`]); } }
   if (c.scene === G.scene && now > c.proxAnim && !G.talking) { if (p.anim) act(c, p.anim, { fps: 10 }); else emote(c, '…', 1200); c.dir = p.dir; c.proxAnim = now + p.cada + Math.random() * 900; }
   if (c.scene === G.scene && now > c.proxDice && !G.talking && Math.hypot(c.x - G.x, c.y - G.y) < 200) { bubble(c, pick(p.dice), 2600); c.proxDice = now + 14000 + Math.random() * 8000; }
   return true; }

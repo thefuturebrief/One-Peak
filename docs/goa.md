@@ -218,3 +218,14 @@ La primera tienda de ropa del juego:
 - Efectos: humo y brasas, hogueras, palomas que se espantan, niebla matinal, destellos en el agua, tono por barrio y viñeta.
 
 **Lo que sigue:** los días 1 a 4: la investigación, Vardán, la fiesta y la huida, el desalojo y la botadura. Más adelante, la capa de WebGL.
+
+
+## 9. Estado (v1.0): la historia completa
+- **Pistas (días 1 y 2):** Fina («vendió algo que no es suyo»), el archivero (con ropa fina o 50 ฿: la escritura a nombre de Casa Vardán) y los Gorriones (el barco negro). Con las tres, la historia sigue.
+- **La tasación:** al entrar en la Terminal con las tres pistas, o desde el día 2. Vardán deshace una torre de chatarra, el marqués habla de la fiesta y Severin aparece de escolta.
+- **El plan:** con tu compañero, se elige entre la ropa fina (hay que ir bien vestido), entrar como criado o ir por los tejados con los Gorriones. Se puede esperar a la noche.
+- **La fiesta (a partir de las 20):** el escritorio del despacho guarda la invitación y la escritura. Vardán te oye el corazón, revienta la lámpara y te persigue de cuarto en cuarto. Si te alcanza, tu compañero lo frena una vez.
+- **El jardín:** Severin te corta el paso. Si le pedís que se aparte, decide según lo que pasó en Shells Town y tu corazón; si no, hay pelea.
+- **El amanecer:** la Abuela Coque quema la escritura en el Memorial, Duval retira a la Guardia, Vardán se quita el guante y Ama Sel suelta los calzos: tu barco baja por la grada. Si no elegiste barco, sale una Liebre de serie.
+- **Cierre:** tiza de la botadura y del rumbo a Loguetown, y fin del Acto 2.
+- **Escenas sueltas para probar:** «llega el Tasador», «la fiesta del marqués» y «el desalojo y la botadura».

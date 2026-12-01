@@ -249,7 +249,7 @@ function abrirTerminal() { F.goaTerminal = true; const b = P('bram'); if (b) { b
 function echarDelTaller() { const s = P('ama_sel'); if (G.scene.startsWith('taller_sel')) { fade(() => { enter('town', tPx(88.5, 60.2), 'down'); }); }
   else { G.y += 40; } if (s) bubble(s, '¡Y no vuelvas sin barba!', 2000); }
 function goaBloquea(d) { const to = String(d.to);
-  if (to.startsWith('mansion:')) return 'Un criado de librea entreabre la puerta: «La casa del marqués no recibe visitas.» Y la cierra.';
+  if (to.startsWith('mansion:') && !F.goaFiesta) return 'Un criado de librea entreabre la puerta: «La casa del marqués no recibe visitas.» Y la cierra.';
   if (to.startsWith('guardia_real:')) return 'Un guardia te corta el paso: «Cuartel de la Guardia Real. Si no llevas uniforme, no entras.»';
   return null; }
 function goaObjetivo() { const at = id => { const n = P(id); return n && n.scene !== 'none' ? { scene: n.scene, x: n.x, y: n.y } : null; };
@@ -277,7 +277,7 @@ function goaTick(now) { if (G.lapse) return;
   if (!F.goaTerminal && G.scene === 'town' && G.x > 71.2 * T && G.y > 38.6 * T && G.y < 41.6 * T) { G.x = 70.4 * T; const b = P('bram'); if (b) { b.dir = 'left'; bubble(b, pick(['Alto. Forasteros, no.', 'Ni un paso más. Hoy no.', 'Que no. Que te des la vuelta.']), 2000); } }
   // el compañero te sigue de escena en escena
   const c = F.stCompa && F.goaSigue !== false && P(F.stCompa);
-  if (c && !c.ocupado && !tripulacionBarco(performance.now())) seguirCompa(c); compaCitaTick();
+  if (c && !c.ocupado && !c.cita && !CINE.on && !tripulacionBarco(performance.now())) seguirCompa(c); compaCitaTick(); historiaTick(performance.now());
   // a veces, dos vecinos se paran a charlar
   if (Math.random() < .08) charlaGoa(); }
 const CHARLAS = [['¿Te has enterado de lo del edicto?', 'Cinco días. Pobre gente.'], ['Dicen que el marqués da una fiesta.', 'El marqués siempre da una fiesta.'], ['¿Has visto el barco de la Marina?', '¿Qué barco? Yo no he visto nada.'], ['El pan ha subido otra vez.', 'Todo sube menos mi paga.'],

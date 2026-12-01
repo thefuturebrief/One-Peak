@@ -80,7 +80,8 @@ function mascaron(g, m, x, y) { const O = '#120c0e', D = '#d6a83a', C = '#f0e6cc
 // en la grada del astillero: el esqueleto antes de elegir; tu barco, con las piezas, después
 function dibujarGrada(g, x, y, w, h, now) { const b = barcoDe(); if (F.barcoBotado) return; const wl = y + h - 8;
   if (!b) { dibujarBarcoPropio(g, { modelo: 'albatros' }, x + (w - MODELOS.albatros.L) / 2, wl, 0); return; }
-  const M = MODELOS[b.modelo]; dibujarBarcoPropio(g, b, x + (w - M.L) / 2 - 20, wl, progresoBarco(), now); }
+  const M = MODELOS[b.modelo], k = F.goaBotando ? Math.min(1, (now - F.goaBotando) / 3000) : 0; if (k >= 1) return; // la botadura: baja por la grada hasta el agua
+  g.save(); g.globalAlpha = 1 - k * k * .9; dibujarBarcoPropio(g, b, x + (w - M.L) / 2 - 20 + k * k * 30, wl + k * k * 4 * T, progresoBarco(), now); g.restore(); }
 // el equipo de Ama Sel lo termina en un día: casco el día que lo eliges, palos y velas a la mañana siguiente
 const progresoBarco = () => { const b = barcoDe(); if (!b) return 0; return G.minutes - b.desde >= 18 * 60 ? 2 : 1; };
 
