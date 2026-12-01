@@ -45,8 +45,8 @@ function cornisa() { return new Promise(fin => { const [box, cerrar] = minijuego
       if (anim.ok) { px = ax + (bx - ax) * k; py = ay + (by - ay) * k - Math.sin(k * Math.PI) * 42; }
       else if (k < .45) { const q = k / .45; px = ax + (TEJ[paso + 1][0] - 2 - ax) * q; py = ay - Math.sin(q * Math.PI) * 30 + q * 26; colgado = q > .9; } // no llega: se agarra del alero
       else { px = TEJ[paso + 1][0] - 2; py = by + 26 - (k - .45) / .55 * 26; colgado = k < .95; if (k < .6) { g.fillStyle = '#6a3a30'; g.fillRect(hueco() - 2, by + 30 + (k - .45) * 600, 5, 3); } } } // la teja cae
-    if (paso < 3) sil(TEJ[Math.min(paso + 1, 3)][0] + (anim && !anim.ok ? 6 : 34), TEJ[Math.min(paso + 1, 3)][1], .75, '#8a3a2a', !anim); // Pina
-    sil(px, py, 1.25, '#c8402e', colgado);
+    if (paso < 3) sil(TEJ[Math.min(paso + 1, 3)][0] + (anim && !anim.ok ? 6 : 34), TEJ[Math.min(paso + 1, 3)][1], 1.1, '#8a3a2a', !anim); // Pina
+    sil(px, py, 1.6, '#c8402e', colgado);
     if (paso < 3 && !anim) { const ok = seguro(now); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(16, 14, 200, 12); g.fillStyle = ok ? '#6ad08a' : '#e0604a'; g.fillRect(16, 14, 200 * Math.max(0, Math.min(1, Math.abs(haz(now) - hueco()) / 300)), 12);
       g.fillStyle = '#fff'; g.font = '600 11px sans-serif'; g.fillText(ok ? 'AHORA' : 'ESPERA', 222, 24); } };
   const listo = () => { anim = null; paso++; if (paso >= 3) { cancelAnimationFrame(raf); setTimeout(() => { cerrar(); fin(ruido); }, 900); } };
@@ -61,7 +61,7 @@ function cornisa() { return new Promise(fin => { const [box, cerrar] = minijuego
 // Baraja española de cuarenta. Del 1 al 7 valen lo que dicen; sota, caballo y rey, medio punto. Pasarse de siete y media es perder.
 // La banca es el conde: pide hasta llegar a seis y deja los empates al invitado. Nerea lee al conde y te sopla cómo es la siguiente carta.
 // Con la pista se gana la partida (al mejor de tres) unas seis veces de cada diez; sin ella, cinco (simulado).
-const PALOS = { oros: '#c8962e', copas: '#b83a3a', espadas: '#3a5a8a', bastos: '#5a7a3a' }, FIG = { 10: 'Sota', 11: 'Caballo', 12: 'Rey' };
+const PALOS = { oros: '#9a6a10', copas: '#a82a2a', espadas: '#2a4a7a', bastos: '#3a6a2a' }, FIG = { 10: 'Sota', 11: 'Caballo', 12: 'Rey' };
 const valorCarta = c => c.v <= 7 ? c.v : .5, sumaMano = m => m.reduce((s, c) => s + valorCarta(c), 0);
 const cartaHTML = (c, tapada) => tapada ? '<i class="carta tapada"></i>' : `<i class="carta" style="--palo:${PALOS[c.p]}"><b>${c.v <= 7 ? c.v : FIG[c.v][0]}</b><small>${c.v <= 7 ? '' : FIG[c.v] + ' de '}${c.p}</small></i>`;
 function sieteYMedia() { return new Promise(fin => { const [box, cerrar] = minijuego('Siete y media');
