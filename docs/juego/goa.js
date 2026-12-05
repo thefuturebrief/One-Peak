@@ -173,7 +173,7 @@ const GENTE_GOA = () => [
     ['perfumista', 'perfumeria', [2.5, 1.1], 'g_noble8', 'Perfumista', 'perfumeria', 'Bienvenido. Huele, huele sin miedo.'], ['frutera', 'mercado', [1.9, 1.3], 'g_mercader3', 'Frutera', 'mercado_goa', '¡Fruta, pan y guiso! ¡Todo fresco!'],
     ['posadero', 'posada_goa', [2.6, 3.2], 'g_mercader6', 'Posadero', 'ballena', 'Camas limpias y guiso caliente. Lo uno no quita lo otro.'], ['pescadera', 'lonja', [1.9, 1.3], 'g_marinero5', 'Pescadera', 'mercado_goa', '¡Pescado de la bahía!'],
     ['herrero', 'herreria', [3.5, 2.2], 'g_marinero4', 'Herrero', null, '(Martillazos.) ¡Ahora no! ¡Ahora sí! ¿Qué quieres?'], ['archivero', 'archivo', [2.3, 2], 'g_criado3', 'Archivero real', null, 'El Archivo Real solo atiende con cita. ¿Tiene cita? No tiene cita.']]
-    .map(([id, b, at, sprite, name, tienda, hola]) => ({ id, casa: b, agenda: AG([0, 'casa'], [8, ['dentro', b, ...at, 'down']], [20, 'casa']), scene: b, at, sprite, dir: 'down', name, barks: { dia: [], tarde: [], noche: [] }, greet: () => hola, topics: tienda ? [{ id: 'tienda', ask: '¿Qué vendes?', tienda }] : [] })),
+    .map(([id, b, at, sprite, name, tienda, hola]) => ({ id, casa: b, agenda: id === 'posadero' ? AG([0, 'casa'], [6, ['dentro', b, ...at, 'down']], [23.5, 'casa']) : AG([0, 'casa'], [8, ['dentro', b, ...at, 'down']], [20, 'casa']), /* la posada abre hasta tarde */ scene: b, at, sprite, dir: 'down', name, barks: { dia: [], tarde: [], noche: [] }, greet: () => hola, topics: tienda ? [{ id: 'tienda', ask: '¿Qué vendes?', tienda }] : [] })),
   ...(F.stCompa ? [compaGoa()] : []),
 ];
 // tu compañero: te sigue y opina de lo que ve

@@ -26,6 +26,8 @@ Necesitan el juego servido en local: `cd docs/juego && python3 -m http.server 87
 - **`goa-historia-test.js`:** recorre el Acto 2 entero: pistas, tasación, plan, fiesta, robo, huida, Severin, desalojo y fin.
 - **`goa-arcos-test.js`:** los arcos de Rufo, Nerea y Niklas, y el camino de los tejados.
 - **`robo-test.js`:** registrar cajones con y sin testigos, el busto, la estantería y el collar de bodas.
+- **`guardado-test.js`:** un guardado viejo se convierte, se carga, se guarda en una ranura, se baja como archivo y se vuelve a subir; un archivo cualquiera se rechaza.
+- **`dormir-test.js`:** pagar la cama de la posada de Goa, dormir y despertar a las siete con lo tratado curado.
 - **`globales.js`:** sin navegador. Falla si dos scripts definen el mismo nombre global (el último pisa al otro sin avisar).
 
 Antes de cada entrega: `node --check` de los scripts tocados, `globales.js` y `todas.js`. Las capturas de las pruebas van a la carpeta temporal del sistema, nunca al repositorio.

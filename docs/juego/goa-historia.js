@@ -152,5 +152,5 @@ function secretosMansion() { const B = bld('mansion'); for (const sc of B.scenes
         learn(['goa', 'El collar de bodas', 'Me llevé el collar de bodas de la marquesa de la cámara secreta. Diez mil berries que en Goa no puedo vender. Esto tendrá consecuencias.']); } }); }
 }
 // ---------- cada cuadro ----------
-function historiaTick(now) { temasHistoria(); condeTick(); cazaTick(now); fiestaTick(now);
+function historiaTick(now) { temasHistoria(); condeTick(); camaGoa(); cazaTick(now); fiestaTick(now);
   if (!F.goaTasacion && !CINE.on && !G.talking && !G.paused && G.scene === 'town' && G.x > 74 * T && G.y > 44 * T && (pistasGoa() === 3 || diaG() >= 2) && F.goaTerminal) { const h = hourNow() % 24; if (h > 8 && h < 19) tasacion(); } }

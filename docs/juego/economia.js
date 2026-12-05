@@ -62,3 +62,12 @@ function cerrarTienda() { const el = document.querySelector('.tienda-ov'); el &&
 // ---------- encargos: se apuntan en el diario y se tachan al cumplirlos ----------
 function encargo(titulo, txt) { learn(['encargos', titulo, txt]); }
 function encargoHecho(titulo, extra) { const e = DIARY.encargos.find(x => x.title === titulo); if (e && !e.hecho) { e.hecho = true; e.txt += ' ' + (extra || 'Hecho.'); } guardarAuto(); }
+
+// ---------- dormir: una cama segura en cada isla ----------
+// En la posada (pagando la noche) o en tu camarote. Se duerme hasta las siete; lo que ya estaba tratado o vendado se cura, y se guarda.
+// No se duerme en mitad de un momento de historia (cuando tampoco se puede guardar).
+const diaDe = (m = G.minutes) => Math.floor(m / 1440);
+function pasarNoche(txt, despertar) { if (CINE.on || (!sePuedeGuardar() && !PRUEBA)) return note('Ahora no es momento de dormir.');
+  narr([txt], () => { G.paused = true; const d = diaDe() + (G.minutes % 1440 >= 7 * 60 ? 1 : 0);
+    timelapse(d * 1440 + 7 * 60, 2800, () => { G.paused = false; for (const [z, e] of Object.entries(S.cuerpo || {})) if (e === 'tratada' || e === 'vendada') S.cuerpo[z] = 'sana';
+      refrescarJugador(); vecinosTick(true); guardarAuto(); narr([despertar]); }); }); }

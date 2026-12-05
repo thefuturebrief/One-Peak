@@ -142,3 +142,9 @@ Object.assign(TEMAS_HISTORIA, {
 function condeTick() { if (F.goaNerea !== 'sabe' || S.isla !== 'goa') return; const c = P('conde'), h = hourNow(), toca = h >= 14 && h < 22;
   if (!c) { const s = bld('posada_goa').scenes.find(s => s.rooms.some(r => r.n === 'Posada')); if (!s) return; const n = sumarNpc('conde', 'g_noble3', 'Conde de Brisa', toca ? s.id : 'none', [s.X(6.5) / T, s.Y(3.75) / T]); n.greet = () => '¿Juega, joven? Tiene cara de suerte. O de no tenerla.'; n.casaEscena = s.id; return; }
   const dentro = toca ? c.casaEscena : 'none'; if (c.scene !== dentro && !G.talking) c.scene = dentro; }
+
+// ---------- la posada El Farol Azul: cama para la noche ----------
+const camaPagada = () => F.goaCama === diaDe() || (hourNow() < 7 && F.goaCama === diaDe() - 1); // la noche pagada sigue valiendo pasada la medianoche
+TEMAS_HISTORIA.posadero = [{ id: 'cama', need: () => S.isla === 'goa' && !camaPagada(), ask: 'Quiero una cama para esta noche. (25 ฿)', a: () => pagar(25) ? (F.goaCama = diaDe(), ['(Te da una llave con una borla azul.) La del fondo, la que da al patio. El desayuno no está incluido, pero el olor sí.']) : ['Veinticinco berries la noche. Aquí no se fía, que esto es una posada, no una iglesia.'] }];
+function camaGoa() { if (S.isla !== 'goa' || OBJS.some(o => o.id === 'g_cama')) return; const [sc, [x, y]] = place('posada_goa', [1.1, 2.55]);
+  OBJS.push({ id: 'g_cama', scene: sc, x, y, label: 'Dormir', si: camaPagada, act: () => pasarNoche('Te tumbas en la cama del Farol Azul. Por la ventana entra el ruido del puerto, cada vez más lejos.', 'Te despiertas con las campanas de la Ciudad Alta y olor a pan. Un día nuevo en Goa.') }); }

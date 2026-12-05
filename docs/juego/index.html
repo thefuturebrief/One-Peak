@@ -213,6 +213,8 @@ input.name:focus{border-color:var(--gold)}
 .dlg .ch.wait{visibility:hidden}
 .pausa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));padding:22px 24px;display:grid;gap:16px}
 .pausa dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:14px}.pausa dt{font-weight:800;color:var(--gold)}.pausa dd{margin:0;color:var(--dim)}
+.ranuras{display:grid;gap:8px;min-width:min(440px,calc(100vw - 48px))}.ranura{display:grid;gap:2px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
+.ranura:hover:not(:disabled),.ranura:focus-visible{border-color:var(--gold);background:rgba(242,193,78,.08)}.ranura:disabled{opacity:.45;cursor:default}.ranura b{color:var(--gold2);font-size:13px;letter-spacing:.04em}.ranura span{font-size:15px}.ranura small,.ranura .vacia{color:var(--dim);font-size:12px}.aviso-carga{min-height:1.2em;color:#f0a090;margin:0}
 .pausa .pb{display:flex;gap:10px;flex-wrap:wrap}.pausa small{color:var(--dim);font-size:12px}
 .tip{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:18px;padding:10px 16px;font-size:13px;white-space:nowrap;transition:opacity .8s}.tip.out{opacity:0}
 .tip span{display:flex;align-items:center;gap:7px;color:var(--dim)}.tip kbd{font:800 11px var(--f);padding:2px 6px;border-radius:5px;border:1.5px solid var(--edge);color:#fff6e8}
