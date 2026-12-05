@@ -285,7 +285,20 @@ Son plantillas que aparecen según el barrio y la hora, una a tres por día. No 
 6. Bloques 7 y 8: música y arcos.
 7. Recién entonces, Loguetown.
 
-## Preguntas abiertas
+## Decisiones tomadas (5 de diciembre)
+- **Tripulación:** cada oficio aparece una sola vez.
+  - El primero se elige entre Rufo, Nerea y Niklas.
+  - Los siguientes llegan al azar entre los oficios que faltan, en ciudades de reclutamiento.
+  - Cada uno aparece en el lugar natural de su oficio en esa ciudad (la navegante en el puerto o en la cartografía, el músico en la taberna, el carpintero en una obra).
+  - Los personajes son siempre los mismos; cambia dónde y cómo te los encuentras.
+- **Música:** el punto medio entre calidad y facilidad. Nuestro secuenciador, con muestras de instrumentos reales de licencia libre (a confirmar la licencia antes de usarlas).
+- **Orden:** primero los cimientos; después la pelea.
+- **Hecho del bloque 0:**
+  - guardado con 3 ranuras más la automática, versiones, conversión de las partidas viejas, y bajar y subir la partida como archivo;
+  - cama en la posada de Goa (25 ฿, se duerme hasta las 7, cura lo tratado).
+- **Del bloque 0 queda:** viajes con días (diseño pendiente de aprobación).
+
+## Preguntas abiertas (antes)
 1. Cuando aparezca un segundo cocinero (o navegante, o luchador), ¿conviven los dos en la tripulación o hay que elegir?
 2. ¿Te sirven *Chrono Trigger*, *Sea of Stars*, *Slay the Spire* y *Octopath* como referencias de pelea, o tienes otros juegos en mente?
 3. Música: ¿mejoramos el sintetizador o vamos a archivos? Si son archivos, ¿de dónde salen?
